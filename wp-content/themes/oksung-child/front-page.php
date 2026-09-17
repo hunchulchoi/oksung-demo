@@ -9,14 +9,13 @@ get_header();
 	<section class="oksung-hero">
 		<h1><?php bloginfo( 'name' ); ?></h1>
 		<p class="oksung-notice">
-			본 쇼룸은 제품 소개용입니다. 이미지를 클릭하면 부품 상세로 이동합니다.
-			온라인 주문·결제·3D 뷰어는 제공하지 않습니다.
+			<?php echo esc_html( oksung_t( '본 쇼룸은 제품 소개용입니다. 이미지를 클릭하면 부품 상세로 이동합니다. 온라인 주문·결제·3D 뷰어는 제공하지 않습니다.' ) ); ?>
 		</p>
 		<?php get_template_part( 'template-parts/bag', 'map' ); ?>
 	</section>
 
 	<section class="oksung-types">
-		<h2>부품 유형</h2>
+		<h2><?php echo esc_html( oksung_t( '부품 유형' ) ); ?></h2>
 		<ul class="oksung-type-list">
 			<?php
 			$types = get_terms( [
@@ -41,7 +40,7 @@ get_header();
 	</section>
 
 	<section class="oksung-cta">
-		<a class="oksung-inquiry-cta" href="<?php echo esc_url( home_url( '/inquiry/' ) ); ?>">부품 문의하기</a>
+		<a class="oksung-inquiry-cta" href="<?php echo esc_url( home_url( '/inquiry/' ) ); ?>"><?php echo esc_html( oksung_t( '부품 문의하기' ) ); ?></a>
 	</section>
 </main>
 <?php

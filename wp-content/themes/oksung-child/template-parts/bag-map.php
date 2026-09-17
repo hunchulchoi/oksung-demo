@@ -22,7 +22,7 @@ $visible = array_values( array_filter(
 	<?php
 	echo wp_get_attachment_image( $map['bag_image'], 'full', false, [
 		'class' => 'oksung-bag-img',
-		'alt'   => get_the_title( $map_id ) . ' 부품 위치도',
+		'alt'   => get_the_title( $map_id ) . ' ' . oksung_t( '부품 위치도' ),
 	] );
 	?>
 	<?php foreach ( $visible as $h ) : ?>
@@ -37,7 +37,7 @@ $visible = array_values( array_filter(
 </div>
 
 <?php if ( $visible ) : ?>
-	<nav class="oksung-hotspot-list" aria-label="가방 부품 바로가기">
+	<nav class="oksung-hotspot-list" aria-label="<?php echo esc_attr( oksung_t('가방 부품 바로가기') ); ?>">
 		<ul>
 			<?php foreach ( $visible as $h ) : ?>
 				<li>

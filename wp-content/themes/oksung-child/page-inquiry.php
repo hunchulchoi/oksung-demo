@@ -28,7 +28,7 @@ $forms = get_posts( [
 					<?php echo do_shortcode( '[contact-form-7 id="' . $forms[0] . '"]' ); ?>
 				</div>
 			<?php else : ?>
-				<p>문의 폼 준비 중입니다.</p>
+				<p><?php echo esc_html( oksung_t('문의 폼 준비 중입니다.') ); ?></p>
 			<?php endif; ?>
 		</article>
 	<?php endwhile; ?>

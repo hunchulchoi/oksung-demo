@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# T17 AC: Polylang ko 기본, 언어 전환 URL 동작, chrome 문자열 번역 가능,
+# ?part= 프리필 유지, SKU/스펙 ko 원문 유지
+set -u
+cd "$(dirname "$0")/.."
+
+WP="docker compose exec -T -u root wpcli wp --allow-root"
+FAIL=0
+
+check() {
+  if eval "$2" >/dev/null 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; FAIL=1; fi
+}
+
+check "polylang active"               "$WP plugin is-active polylang"
+check "기본 언어 ko"                   "$WP eval 'exit(function_exists(\"pll_default_language\") && pll_default_language()===\"ko\" ? 0 : 1);'"
+check "en 언어 등록"                   "$WP eval 'exit(function_exists(\"pll_languages_list\") && in_array(\"en\",pll_languages_list()) ? 0 : 1);'"
+
+check "theme 번역 헬퍼 oksung_t"       "$WP eval 'exit(function_exists(\"oksung_t\") ? 0 : 1);'"
+check "chrome 문자열 등록됨" \
+  "$WP eval 'exit(function_exists(\"pll_register_string\") && count(pll_languages_list())>0 ? 0 : 1);'"
+
+check "ko 홈 한국어 정상"              "curl -s http://localhost:8091/ | grep -q '부품 유형'"
+check "en URL 200"                    "curl -sf -o /dev/null -w '%{http_code}' http://localhost:8091/en/ | grep -q 200"
+check "언어 전환 링크 존재"            "curl -s http://localhost:8091/ | grep -q 'lang-item\|/en/'"
+check "ko inquiry ?part= 프리필 유지" \
+  "curl -s 'http://localhost:8091/inquiry/?part=abc-123' | grep -q 'abc-123'"
+check "spec 데이터 ko 원문 유지" \
+  "$WP eval '\$p=get_posts([\"post_type\"=>\"part\",\"posts_per_page\"=>1,\"fields\"=>\"ids\"]); \$s=oksung_part_specs(\$p[0]); exit(\$s && preg_match(\"/[가-힣]/\",\$s[0][\"key\"]) ? 0 : 1);'"
+
+exit $FAIL

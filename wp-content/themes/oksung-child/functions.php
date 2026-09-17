@@ -16,11 +16,14 @@ require_once __DIR__ . '/inc/cpt.php';
 require_once __DIR__ . '/inc/taxonomies.php';
 require_once __DIR__ . '/inc/fields.php';
 require_once __DIR__ . '/inc/mail.php';
+require_once __DIR__ . '/inc/i18n.php';
 
 add_filter( 'generate_copyright', function ( $copyright ) {
 	$notice = sprintf(
-		'<p class="oksung-footer-notice">본 사이트는 제품 쇼룸입니다. 온라인 주문·결제는 제공하지 않습니다. <a href="%s">부품 문의</a></p>',
-		esc_url( home_url( '/inquiry/' ) )
+		'<p class="oksung-footer-notice">%s <a href="%s">%s</a></p>',
+		esc_html( oksung_t( '본 사이트는 제품 쇼룸입니다. 온라인 주문·결제는 제공하지 않습니다.' ) ),
+		esc_url( home_url( '/inquiry/' ) ),
+		esc_html( oksung_t( '부품 문의' ) )
 	);
 	return $copyright . $notice;
 } );

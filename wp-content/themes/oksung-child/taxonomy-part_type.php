@@ -25,7 +25,7 @@ $term = get_queried_object();
 		</div>
 		<?php the_posts_pagination(); ?>
 	<?php else : ?>
-		<p>등록된 부품이 없습니다.</p>
+		<p><?php echo esc_html( oksung_t('등록된 부품이 없습니다.') ); ?></p>
 	<?php endif; ?>
 </main>
 <?php
