@@ -5,3 +5,13 @@ Description:  가방 부품 디지털 쇼룸 — GeneratePress child theme
 Template:     generatepress
 Version:      0.1.0
 */
+
+.oksung-part-main img { max-width: 100%; height: auto; }
+.oksung-no-image { display: block; aspect-ratio: 4/3; background: #ececec; }
+.oksung-part-gallery { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+.oksung-part-gallery img { width: 96px; height: 96px; object-fit: cover; }
+.oksung-specs table { border-collapse: collapse; width: 100%; max-width: 640px; }
+.oksung-specs th, .oksung-specs td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+.oksung-inquiry-cta { display: inline-block; padding: 12px 28px; background: #1a1a1a; color: #fff; text-decoration: none; }
+.oksung-part-card { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; }
+.oksung-card-img .oksung-no-image { aspect-ratio: 1/1; }
