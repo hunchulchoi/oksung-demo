@@ -100,6 +100,29 @@ function oksung_bag_map( $post_id ) {
 	];
 }
 
+// 홈에서 사용할 게시된 bag_map 1건
+function oksung_default_bag_map() {
+	$maps = get_posts( [
+		'post_type'      => 'bag_map',
+		'post_status'    => 'publish',
+		'posts_per_page' => 1,
+		'orderby'        => 'date',
+		'order'          => 'DESC',
+	] );
+	return $maps ? $maps[0]->ID : 0;
+}
+
+// publish + 숨김 유형 미포함일 때만 핫스팟 렌더 대상
+function oksung_part_is_public_visible( $part_id ) {
+	$part = get_post( $part_id );
+	if ( ! $part || $part->post_type !== 'part' || $part->post_status !== 'publish' ) {
+		return false;
+	}
+	$terms  = wp_get_post_terms( $part_id, 'part_type', [ 'fields' => 'ids' ] );
+	$hidden = oksung_hidden_part_type_ids();
+	return ! is_wp_error( $terms ) && ! array_intersect( $terms, $hidden );
+}
+
 add_action( 'add_meta_boxes', function () {
 	add_meta_box( 'oksung-part-fields', '부품 정보', 'oksung_part_meta_box', 'part', 'normal', 'high' );
 	add_meta_box( 'oksung-bag-map-fields', '가방 맵 설정', 'oksung_bag_map_meta_box', 'bag_map', 'normal', 'high' );
