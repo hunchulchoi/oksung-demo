@@ -17,6 +17,14 @@ require_once __DIR__ . '/inc/taxonomies.php';
 require_once __DIR__ . '/inc/fields.php';
 require_once __DIR__ . '/inc/mail.php';
 
+add_filter( 'generate_copyright', function ( $copyright ) {
+	$notice = sprintf(
+		'<p class="oksung-footer-notice">본 사이트는 제품 쇼룸입니다. 온라인 주문·결제는 제공하지 않습니다. <a href="%s">부품 문의</a></p>',
+		esc_url( home_url( '/inquiry/' ) )
+	);
+	return $copyright . $notice;
+} );
+
 // ACF Local JSON: acf-json/ 필드 그룹 버전관리
 add_filter( 'acf/settings/save_json', fn() => __DIR__ . '/acf-json' );
 add_filter( 'acf/settings/load_json', function ( $paths ) {
