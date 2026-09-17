@@ -20,6 +20,17 @@ Version:      0.2.1
 	.oksung-brand-logo { height: 44px; max-width: 260px; }
 }
 
+/* 워드마크 로고가 타이틀 역할 — 텍스트 타이틀은 스크린리더용 */
+.site-header .site-branding .main-title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
 /* --- design tokens --- */
 :root {
 	--oksung-bg: #f7f7f6;
