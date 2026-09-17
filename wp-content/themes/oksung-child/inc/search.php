@@ -52,6 +52,71 @@ add_action( 'pre_get_posts', function ( $q ) {
 	}
 } );
 
+// 헤더(primary 메뉴)에 검색 폼 추가
+add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
+	if ( ( $args->theme_location ?? '' ) !== 'primary' ) {
+		return $items;
+	}
+	ob_start();
+	get_search_form();
+	return $items . '<li class="menu-item oksung-search-item">' . ob_get_clean() . '</li>';
+}, 10, 2 );
+
+// 자동완성 REST: /wp-json/oksung/v1/search-parts?q=…
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'oksung/v1', '/search-parts', [
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'args'                => [ 'q' => [ 'type' => 'string', 'required' => true ] ],
+		'callback'            => function ( $req ) {
+			$q = trim( (string) $req->get_param( 'q' ) );
+			if ( $q === '' || ! function_exists( 'relevanssi_do_query' ) ) {
+				return rest_ensure_response( [] );
+			}
+			$args = [
+				's'              => $q,
+				'post_type'      => 'part',
+				'post_status'    => 'publish',
+				'posts_per_page' => 8,
+				'relevanssi'     => true,
+			];
+			$hidden = oksung_hidden_part_type_ids();
+			if ( $hidden ) {
+				$args['tax_query'] = [ [
+					'taxonomy' => 'part_type',
+					'field'    => 'term_id',
+					'terms'    => $hidden,
+					'operator' => 'NOT IN',
+				] ];
+			}
+			$out = [];
+			foreach ( ( new WP_Query( $args ) )->posts as $p ) {
+				$types = wp_get_post_terms( $p->ID, 'part_type', [ 'fields' => 'names' ] );
+				$thumb = get_post_thumbnail_id( $p->ID );
+				$src   = $thumb ? wp_get_attachment_image_src( $thumb, 'thumbnail' ) : null;
+				$out[] = [
+					'id'    => $p->ID,
+					'title' => get_the_title( $p ),
+					'type'  => is_wp_error( $types ) ? [] : $types,
+					'thumb' => $src ? $src[0] : null,
+					'url'   => get_permalink( $p ),
+				];
+			}
+			return rest_ensure_response( $out );
+		},
+	] );
+} );
+
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_script(
+		'oksung-search',
+		get_stylesheet_directory_uri() . '/assets/search.js',
+		[],
+		wp_get_theme()->get( 'Version' ),
+		true
+	);
+}, 30 );
+
 // Relevanssi 미설치/비활성 → 관리자 경고 (조용한 폴백 금지)
 add_action( 'admin_notices', function () {
 	if ( ! function_exists( 'relevanssi_do_query' ) ) {

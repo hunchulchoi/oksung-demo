@@ -310,6 +310,15 @@ body.home::before {
 	text-align: center;
 }
 
+.oksung-cta-heading {
+	margin: 0 0 1.25rem;
+	font-family: var(--oksung-display);
+	font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: #f5f5f3;
+}
+
 .oksung-inquiry-cta {
 	display: inline-block;
 	padding: 1rem 2.5rem;
@@ -364,14 +373,17 @@ body.home::before {
 	transition: border-color 0.3s var(--oksung-ease), box-shadow 0.3s var(--oksung-ease);
 }
 
-.oksung-search input[type="search"]:focus {
-	outline: none;
+.oksung-search input[type="search"]:focus,
+.oksung-search input[type="search"]:focus-visible {
+	outline: 3px solid #1a6fd4;
+	outline-offset: 2px;
 	border-color: var(--oksung-ink);
-	box-shadow: 0 0 0 3px var(--oksung-accent-soft);
+	box-shadow: none;
 }
 
 .oksung-search button {
 	min-height: 44px;
+	min-width: 44px;
 	padding: 0 20px;
 	border: 1px solid var(--oksung-ink);
 	background: var(--oksung-ink);
@@ -388,6 +400,11 @@ body.home::before {
 	transform: translateY(-1px);
 }
 
+.oksung-search button:focus-visible {
+	outline: 3px solid #1a6fd4;
+	outline-offset: 2px;
+}
+
 .oksung-search-header {
 	margin-bottom: 1.5rem;
 }
@@ -401,6 +418,129 @@ body.home::before {
 
 .oksung-search-empty {
 	padding: 2.5rem 0;
+	color: var(--oksung-muted);
+}
+
+/* --- header nav search + autocomplete --- */
+.main-navigation .oksung-search-item {
+	display: flex;
+	align-items: center;
+	padding: 0 0 0 12px;
+}
+
+.main-navigation .oksung-search-item .oksung-search {
+	margin: 0;
+}
+
+.main-navigation .oksung-search-item label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.main-navigation .oksung-search-item input[type="search"] {
+	width: 180px;
+	flex: 0 1 auto;
+	min-height: 38px;
+	padding: 6px 12px;
+	font-size: 0.875rem;
+}
+
+.main-navigation .oksung-search-item button {
+	min-height: 38px;
+	padding: 0 14px;
+	font-size: 0.875rem;
+}
+
+.oksung-search {
+	position: relative;
+}
+
+.oksung-search-suggest {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 0;
+	right: 0;
+	z-index: 100;
+	background: var(--oksung-surface);
+	border: 1px solid var(--oksung-line);
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+	max-height: 320px;
+	overflow-y: auto;
+}
+
+.main-navigation .oksung-search-suggest {
+	min-width: 280px;
+	right: auto;
+}
+
+.oksung-suggest-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 12px;
+	min-height: 44px;
+	text-decoration: none;
+	color: var(--oksung-ink);
+	border-bottom: 1px solid var(--oksung-line);
+}
+
+.oksung-suggest-item:last-child {
+	border-bottom: none;
+}
+
+.oksung-suggest-item[aria-selected="true"],
+.oksung-suggest-item:hover {
+	background: var(--oksung-accent-soft);
+}
+
+.oksung-suggest-item img {
+	width: 44px;
+	height: 44px;
+	object-fit: cover;
+	flex: 0 0 auto;
+}
+
+.oksung-suggest-noimg {
+	display: block;
+	width: 44px;
+	height: 44px;
+	background: var(--oksung-line);
+	flex: 0 0 auto;
+}
+
+.oksung-suggest-body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.oksung-suggest-title {
+	font-weight: 600;
+	font-size: 0.9375rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.oksung-suggest-title mark {
+	background: var(--oksung-accent-soft);
+	color: inherit;
+	padding: 0;
+}
+
+.oksung-suggest-type {
+	font-size: 0.75rem;
+	color: var(--oksung-muted);
+}
+
+.oksung-suggest-empty {
+	padding: 12px;
+	font-size: 0.875rem;
 	color: var(--oksung-muted);
 }
 
@@ -456,7 +596,7 @@ body.home::before {
 	word-break: keep-all;
 }
 
-/* --- scroll reveal --- */
+/* --- scroll reveal (progressive: visible without JS) --- */
 @keyframes oksung-reveal {
 	from {
 		opacity: 0;
@@ -469,12 +609,17 @@ body.home::before {
 }
 
 .oksung-reveal {
+	opacity: 1;
+	transform: none;
+}
+
+html.js .oksung-reveal:not(.is-visible) {
 	opacity: 0;
 	transform: translateY(18px);
 	transition: opacity 0.7s var(--oksung-ease), transform 0.7s var(--oksung-ease);
 }
 
-.oksung-reveal.is-visible {
+html.js .oksung-reveal.is-visible {
 	opacity: 1;
 	transform: translateY(0);
 	animation: oksung-reveal 0.7s var(--oksung-ease) both;
@@ -482,8 +627,10 @@ body.home::before {
 
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }
+	body.home::before { display: none; }
 	.oksung-reveal,
-	.oksung-reveal.is-visible {
+	html.js .oksung-reveal:not(.is-visible),
+	html.js .oksung-reveal.is-visible {
 		opacity: 1;
 		transform: none;
 		animation: none;
@@ -492,7 +639,11 @@ body.home::before {
 	.oksung-inquiry-cta:hover,
 	.oksung-inquiry-cta:active,
 	.oksung-part-card:hover,
-	.oksung-type-list a:hover {
+	.oksung-type-list a:hover,
+	.oksung-hotspot-list a:hover,
+	.oksung-search button:hover,
+	.oksung-hotspot:hover .oksung-hotspot-dot,
+	.oksung-hotspot:focus .oksung-hotspot-dot {
 		transform: none;
 	}
 }
