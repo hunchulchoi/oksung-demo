@@ -8,8 +8,7 @@ services:
       WORDPRESS_DB_USER: ${DB_USER}
       WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
       WORDPRESS_DB_NAME: ${DB_NAME}
-      WORDPRESS_CONFIG_EXTRA: |
-        define('WP_ENVIRONMENT_TYPE', 'local');
+      WP_ENVIRONMENT_TYPE: local
     volumes:
       - wp_data:/var/www/html
       - ./wp-content/themes/oksung-child:/var/www/html/wp-content/themes/oksung-child
@@ -23,10 +22,16 @@ services:
       WORDPRESS_DB_USER: ${DB_USER}
       WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
       WORDPRESS_DB_NAME: ${DB_NAME}
+      WP_ENVIRONMENT_TYPE: local
     volumes:
       - wp_data:/var/www/html
       - ./wp-content/themes/oksung-child:/var/www/html/wp-content/themes/oksung-child
     entrypoint: ["tail", "-f", "/dev/null"]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
 
 volumes:
   wp_data:
