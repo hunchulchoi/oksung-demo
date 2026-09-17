@@ -26,6 +26,7 @@ services:
     volumes:
       - wp_data:/var/www/html
       - ./wp-content/themes/oksung-child:/var/www/html/wp-content/themes/oksung-child
+      - ./scripts:/scripts
     entrypoint: ["tail", "-f", "/dev/null"]
 
   mailpit:
