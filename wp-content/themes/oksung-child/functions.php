@@ -45,6 +45,7 @@ require_once __DIR__ . '/inc/fields.php';
 require_once __DIR__ . '/inc/mail.php';
 require_once __DIR__ . '/inc/i18n.php';
 require_once __DIR__ . '/inc/search.php';
+require_once __DIR__ . '/inc/storage.php';
 
 /**
  * Brand asset URL under assets/brand/.
