@@ -22,8 +22,13 @@ Version:      0.1.0
 .oksung-hero { max-width: 1280px; margin: 0 auto; }
 .oksung-bag-map { position: relative; }
 .oksung-bag-map > img { width: 100%; height: auto; display: block; }
-.oksung-hotspot { position: absolute; display: block; min-width: 32px; min-height: 32px; }
+.oksung-hotspot { position: absolute; display: block; min-width: 44px; min-height: 44px; }
 .oksung-hotspot-dot { position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: rgba(255,255,255,.9); border: 2px solid #1a1a1a; }
 .oksung-hotspot:focus .oksung-hotspot-dot, .oksung-hotspot:hover .oksung-hotspot-dot { background: #e8b93d; }
+.oksung-hotspot:focus-visible, .oksung-part-card:focus-visible, .oksung-type-list a:focus-visible, .oksung-inquiry-cta:focus-visible { outline: 3px solid #1a6fd4; outline-offset: 2px; }
+.oksung-hotspot-label { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 6px; padding: 4px 8px; background: #1a1a1a; color: #fff; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.oksung-hotspot:hover .oksung-hotspot-label, .oksung-hotspot:focus .oksung-hotspot-label { opacity: 1; }
+.oksung-hotspot-list ul { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; }
+.oksung-hotspot-list a { display: block; padding: 10px 14px; min-height: 44px; border: 1px solid #ddd; text-decoration: none; color: #1a1a1a; }
 .oksung-type-list { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; }
 .oksung-type-list a { display: block; padding: 10px 18px; border: 1px solid #ddd; text-decoration: none; color: inherit; }
