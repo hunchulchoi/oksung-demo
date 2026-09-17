@@ -68,12 +68,12 @@ add_action( 'wp_head', function () {
 }, 1 );
 
 // GeneratePress: logo URL + class (옥성공업 워드마크)
-add_filter( 'generate_logo', fn() => oksung_brand_asset( 'oksung-logo.jpg' ) );
+add_filter( 'generate_logo', fn() => oksung_brand_asset( 'oksung-logo.png' ) );
 
 add_filter( 'generate_logo_attributes', function ( $attr ) {
 	$attr['class'] = trim( ( $attr['class'] ?? '' ) . ' oksung-brand-logo custom-logo oksung-logo' );
-	$attr['width'] = '196';
-	$attr['height'] = '55';
+	$attr['width'] = '991';
+	$attr['height'] = '315';
 	$attr['decoding'] = 'async';
 	return $attr;
 } );
