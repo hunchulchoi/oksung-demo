@@ -3,16 +3,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Relevanssi 인덱스 설정: part 제목 + specs + part_type 유형명 (최초 1회)
+// Relevanssi 인덱스 설정: part 제목 + specs + part_type 유형명 (매 요청 assert — 동일 값이면 쓰기 없음)
 add_action( 'init', function () {
-	if ( get_option( 'oksung_search_configured' ) ) {
-		return;
+	if ( get_option( 'relevanssi_index_post_types' ) !== [ 'part' ] ) {
+		update_option( 'relevanssi_index_post_types', [ 'part' ] );
 	}
-	update_option( 'relevanssi_index_post_types', [ 'part' ] );
-	update_option( 'relevanssi_index_taxonomies_list', [ 'part_type' ] );
-	update_option( 'relevanssi_index_fields', 'specs' );
-	update_option( 'relevanssi_min_word_length', 2 ); // 한글 2글자 토큰(재질/부품 등) 인덱스
-	update_option( 'oksung_search_configured', 1 );
+	if ( get_option( 'relevanssi_index_taxonomies_list' ) !== [ 'part_type' ] ) {
+		update_option( 'relevanssi_index_taxonomies_list', [ 'part_type' ] );
+	}
+	if ( get_option( 'relevanssi_index_fields' ) !== 'specs' ) {
+		update_option( 'relevanssi_index_fields', 'specs' );
+	}
+	if ( (int) get_option( 'relevanssi_min_word_length' ) !== 2 ) {
+		update_option( 'relevanssi_min_word_length', 2 ); // 한글 2글자 토큰(재질/부품 등) 인덱스
+	}
 } );
 
 // specs 메타 배열 → 인덱스용 텍스트
@@ -27,9 +31,13 @@ add_filter( 'relevanssi_custom_field_value', function ( $value, $field, $post_id
 	return $out;
 }, 10, 3 );
 
-// 검색은 part만 + 숨김 유형 제외
+// 검색은 part만 + 숨김 유형 제외. Relevanssi 비활성 시 네이티브 폴백 차단(결과 0건)
 add_action( 'pre_get_posts', function ( $q ) {
 	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() ) {
+		return;
+	}
+	if ( ! function_exists( 'relevanssi_do_query' ) ) {
+		$q->set( 'post__in', [ 0 ] );
 		return;
 	}
 	$q->set( 'post_type', [ 'part' ] );

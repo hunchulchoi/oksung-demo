@@ -36,9 +36,9 @@ check "유형명 검색 (바스켓)" \
 check "숨김 유형 part 결과 제외" \
   "curl -s 'http://localhost:8091/?s=내부부속' | python3 -c 'import sys,re; t=sys.stdin.read(); m=re.findall(r\"oksung-part-card\",t); exit(0 if len(m)==0 else 1)'"
 
-HOME=$(curl -s http://localhost:8091/)
-check "홈에 검색 폼"                  "echo \"\$HOME\" | grep -q 'oksung-search'"
-check "폼에 label+submit"             "echo \"\$HOME\" | grep -q 'oksung-search' && echo \"\$HOME\" | grep -qE '<label[^>]*>[^<]*검색' && echo \"\$HOME\" | grep -q 'type=\"submit\"'"
+HP=$(curl -s http://localhost:8091/)
+check "홈에 검색 폼"                  "echo \"\$HP\" | grep -q 'oksung-search'"
+check "폼에 label+submit"             "echo \"\$HP\" | grep -q 'oksung-search' && echo \"\$HP\" | grep -qE '<label[^>]*>[^<]*검색' && echo \"\$HP\" | grep -q 'type=\"submit\"'"
 
 TA=$(curl -s "http://localhost:8091/type/basket/")
 check "유형 archive에 검색 폼"         "echo \"\$TA\" | grep -q 'oksung-search'"
@@ -52,5 +52,14 @@ check "빈 결과 메시지"                 "echo \"\$EMPTY\" | grep -q '검색
 
 check "Relevanssi 미설치 경고 훅 존재" \
   "grep -q 'admin_notices' wp-content/themes/oksung-child/inc/search.php && grep -q 'relevanssi' wp-content/themes/oksung-child/inc/search.php"
+
+# 비활성 시 네이티브 폴백 금지
+$WP plugin deactivate relevanssi >/dev/null 2>&1
+check "Relevanssi 비활성 시 결과 0건 (폴백 없음)" \
+  "! curl -s 'http://localhost:8091/?s=스트랩' | grep -q 'oksung-part-card'"
+$WP plugin activate relevanssi >/dev/null 2>&1
+for i in 1 2 3; do $WP plugin is-active relevanssi >/dev/null 2>&1 && break; sleep 1; done
+check "재활성 후 검색 복구" \
+  "curl -s 'http://localhost:8091/?s=스트랩' | grep -q 'oksung-part-card'"
 
 exit $FAIL
