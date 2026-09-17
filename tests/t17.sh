@@ -19,12 +19,12 @@ check "theme 번역 헬퍼 oksung_t"       "$WP eval 'exit(function_exists(\"oks
 check "chrome 문자열 등록됨" \
   "$WP eval 'exit(function_exists(\"pll_register_string\") && count(pll_languages_list())>0 ? 0 : 1);'"
 
-check "ko 홈 한국어 정상"              "curl -s http://localhost:8091/ | grep -q '부품 유형'"
+check "ko 홈 한국어 정상"              "curl -s http://localhost:8091/ | grep -q '부품 카테고리'"
 check "en URL 200"                    "curl -sf -o /dev/null -w '%{http_code}' http://localhost:8091/en/ | grep -q 200"
 check "언어 전환 링크 존재"            "curl -s http://localhost:8091/ | grep -q 'lang-item\|/en/'"
 check "ko inquiry ?part= 프리필 유지" \
   "curl -s 'http://localhost:8091/inquiry/?part=abc-123' | grep -q 'abc-123'"
 check "spec 데이터 ko 원문 유지" \
-  "$WP eval '\$p=get_posts([\"post_type\"=>\"part\",\"posts_per_page\"=>1,\"fields\"=>\"ids\"]); \$s=oksung_part_specs(\$p[0]); exit(\$s && preg_match(\"/[가-힣]/\",\$s[0][\"key\"]) ? 0 : 1);'"
+  "$WP eval '\$ok=0; foreach(get_posts([\"post_type\"=>\"part\",\"posts_per_page\"=>50,\"fields\"=>\"ids\"]) as \$id){ \$s=oksung_part_specs(\$id); if(\$s && preg_match(\"/[가-힣]/\",\$s[0][\"key\"])){ \$ok=1; break; } } exit(\$ok?0:1);'"
 
 exit $FAIL

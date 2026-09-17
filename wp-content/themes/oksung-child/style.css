@@ -3,7 +3,7 @@ Theme Name:   Oksung Child
 Theme URI:    https://devfor.link
 Description:  가방 부품 디지털 쇼룸 — GeneratePress child theme
 Template:     generatepress
-Version:      0.2.1
+Version:      0.2.2
 */
 
 /* --- brand logo / favicon --- */
@@ -174,19 +174,24 @@ body.home::before {
 
 .oksung-hotspot {
 	position: absolute;
-	display: block;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	min-width: 44px;
 	min-height: 44px;
+	box-sizing: border-box;
 	transition: transform 0.3s var(--oksung-ease);
+	z-index: 2;
 }
 
 .oksung-hotspot-dot {
-	position: absolute;
-	top: 50%;
-	left: 50%;
+	position: relative;
+	top: auto;
+	left: auto;
 	width: 14px;
 	height: 14px;
-	margin: -7px 0 0 -7px;
+	margin: 0;
+	flex-shrink: 0;
 	border-radius: 50%;
 	background: rgba(255, 255, 255, 0.95);
 	border: 2px solid var(--oksung-ink);
@@ -195,7 +200,8 @@ body.home::before {
 }
 
 .oksung-hotspot:focus .oksung-hotspot-dot,
-.oksung-hotspot:hover .oksung-hotspot-dot {
+.oksung-hotspot:hover .oksung-hotspot-dot,
+.oksung-hotspot.is-active .oksung-hotspot-dot {
 	background: var(--oksung-accent);
 	border-color: var(--oksung-ink);
 	box-shadow: 0 0 0 8px var(--oksung-accent-soft);
@@ -206,10 +212,10 @@ body.home::before {
 
 .oksung-hotspot-label {
 	position: absolute;
-	bottom: 100%;
+	bottom: calc(50% + 14px);
 	left: 50%;
 	transform: translateX(-50%);
-	margin-bottom: 6px;
+	margin-bottom: 0;
 	padding: 6px 10px;
 	background: var(--oksung-ink);
 	color: #fff;
@@ -222,7 +228,8 @@ body.home::before {
 }
 
 .oksung-hotspot:hover .oksung-hotspot-label,
-.oksung-hotspot:focus .oksung-hotspot-label {
+.oksung-hotspot:focus .oksung-hotspot-label,
+.oksung-hotspot.is-active .oksung-hotspot-label {
 	opacity: 1;
 }
 
@@ -249,12 +256,15 @@ body.home::before {
 	text-decoration: none;
 	color: var(--oksung-ink);
 	font-weight: 500;
-	transition: border-color 0.3s var(--oksung-ease), background 0.3s var(--oksung-ease), transform 0.3s var(--oksung-ease);
+	transition: border-color 0.3s var(--oksung-ease), background 0.3s var(--oksung-ease), transform 0.3s var(--oksung-ease), box-shadow 0.3s var(--oksung-ease);
 }
 
-.oksung-hotspot-list a:hover {
+.oksung-hotspot-list a:hover,
+.oksung-hotspot-list a:focus,
+.oksung-hotspot-list a.is-active {
 	border-color: var(--oksung-ink);
 	transform: translateY(-1px);
+	box-shadow: 0 0 0 3px var(--oksung-accent-soft);
 }
 
 /* --- types: horizontal strip (not equal cards) --- */
@@ -658,9 +668,973 @@ html.js .oksung-reveal.is-visible {
 	.oksung-part-card:hover,
 	.oksung-type-list a:hover,
 	.oksung-hotspot-list a:hover,
+	.oksung-hotspot-list a.is-active,
 	.oksung-search button:hover,
 	.oksung-hotspot:hover .oksung-hotspot-dot,
-	.oksung-hotspot:focus .oksung-hotspot-dot {
+	.oksung-hotspot:focus .oksung-hotspot-dot,
+	.oksung-hotspot.is-active .oksung-hotspot-dot {
 		transform: none;
 	}
 }
+
+/* ==========================================================================
+   Interactive 3D Bag Showroom (front-page)
+   Scoped to .oksung-showroom to prevent token/style conflicts
+   ========================================================================== */
+
+body.home .site-main.oksung-showroom {
+	max-width: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+.oksung-showroom {
+	--ink: #141616;
+	--muted: #6e7370;
+	--line: #dfe2dc;
+	--paper: #f4f5f0;
+	--white: #ffffff;
+	--acid: #e5ff48;
+	--blue: #3157ef;
+	--panel: #e9ebe5;
+	--shadow: 0 24px 70px rgba(15, 18, 16, 0.16);
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--oksung-font);
+}
+
+.oksung-showroom * {
+	box-sizing: border-box;
+}
+
+.oksung-showroom button,
+.oksung-showroom input,
+.oksung-showroom select {
+	font: inherit;
+}
+
+.oksung-showroom button {
+	color: inherit;
+}
+
+.oksung-showroom button:focus-visible,
+.oksung-showroom input:focus-visible,
+.oksung-showroom select:focus-visible,
+.oksung-showroom a:focus-visible {
+	outline: 3px solid rgba(49, 87, 239, 0.45);
+	outline-offset: 2px;
+}
+
+/* 3D Showroom Hero */
+.oksung-showroom .showroom {
+	min-height: calc(100vh - 74px);
+	background: #111313;
+	color: white;
+	display: grid;
+	grid-template-columns: minmax(0, 1.55fr) minmax(360px, 0.75fr);
+	overflow: hidden;
+}
+
+.oksung-showroom .showroom-stage {
+	position: relative;
+	min-height: 660px;
+	background: radial-gradient(circle at 48% 44%, #59635d 0, #38403c 42%, #222625 100%);
+}
+
+.oksung-showroom .showroom-stage::after {
+	content: "";
+	position: absolute;
+	z-index: 2;
+	inset: 0;
+	background: linear-gradient(90deg, transparent 58%, rgba(17, 19, 19, 0.4) 100%),
+				linear-gradient(0deg, rgba(9, 10, 10, 0.55), transparent 30%);
+	pointer-events: none;
+}
+
+.oksung-showroom .bag-model {
+	position: absolute;
+	z-index: 3;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	--poster-color: transparent;
+	--progress-bar-color: var(--acid);
+	--progress-bar-height: 3px;
+}
+
+.oksung-showroom .showroom-note {
+	position: absolute;
+	z-index: 4;
+	left: 32px;
+	bottom: 28px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 0.8rem;
+	font-weight: 750;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	pointer-events: none;
+	color: white;
+}
+
+.oksung-showroom .showroom-note::before {
+	content: "";
+	width: 34px;
+	height: 1px;
+	background: var(--acid);
+}
+
+.oksung-showroom .model-badge {
+	position: absolute;
+	z-index: 4;
+	right: 24px;
+	top: 22px;
+	background: rgba(17, 19, 19, 0.68);
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	border-radius: 99px;
+	padding: 8px 12px;
+	font-size: 0.68rem;
+	font-weight: 850;
+	letter-spacing: 0.11em;
+	backdrop-filter: blur(10px);
+	pointer-events: none;
+	color: white;
+}
+
+.oksung-showroom .part-dot {
+	width: 29px;
+	height: 29px;
+	border-radius: 50%;
+	border: 6px solid white;
+	background: var(--acid);
+	cursor: pointer;
+	box-shadow: 0 0 0 9px rgba(229, 255, 72, 0.2);
+	transition: opacity 0.2s, box-shadow 0.2s;
+	background-clip: padding-box;
+	padding: 0;
+	position: relative;
+}
+
+.oksung-showroom .part-dot:hover,
+.oksung-showroom .part-dot.active {
+	box-shadow: 0 0 0 14px rgba(229, 255, 72, 0.2);
+}
+
+.oksung-showroom .part-dot span {
+	position: absolute;
+	left: 29px;
+	top: -7px;
+	background: rgba(17, 19, 19, 0.88);
+	color: white;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-radius: 8px;
+	padding: 7px 9px;
+	white-space: nowrap;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.03em;
+	backdrop-filter: blur(8px);
+	pointer-events: none;
+}
+
+.oksung-showroom .showroom-fallback {
+	display: none;
+	position: relative;
+	z-index: 3;
+	padding: 2rem;
+	background: #1a1a1a;
+	color: #ffffff;
+}
+
+.oksung-showroom noscript .showroom-fallback {
+	display: block;
+}
+
+.oksung-showroom .showroom-info {
+	padding: 52px 46px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	position: relative;
+	color: white;
+}
+
+.oksung-showroom .showroom-number {
+	font: 800 0.76rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+	color: var(--acid);
+	letter-spacing: 0.14em;
+}
+
+.oksung-showroom .showroom h1 {
+	font-size: clamp(3.2rem, 5vw, 6.6rem);
+	line-height: 0.86;
+	letter-spacing: -0.07em;
+	margin: 19px 0 25px;
+	font-family: var(--oksung-display);
+	color: white;
+}
+
+.oksung-showroom .showroom h1 span {
+	display: block;
+	color: var(--acid);
+}
+
+.oksung-showroom .showroom-lead {
+	color: #b9bfba;
+	font-size: 1rem;
+	max-width: 410px;
+	margin: 0 0 30px;
+	line-height: 1.6;
+}
+
+.oksung-showroom .showroom-lead strong {
+	color: white;
+}
+
+.oksung-showroom .selected-part {
+	border-top: 1px solid #373b38;
+	border-bottom: 1px solid #373b38;
+	padding: 21px 0;
+	margin-bottom: 26px;
+}
+
+.oksung-showroom .selected-part small {
+	color: #929893;
+	font-size: 0.7rem;
+	letter-spacing: 0.12em;
+	font-weight: 800;
+	text-transform: uppercase;
+	display: block;
+}
+
+.oksung-showroom .selected-part h2 {
+	margin: 7px 0 4px;
+	font-size: 1.55rem;
+	color: white;
+}
+
+.oksung-showroom .selected-part p {
+	margin: 0;
+	color: #aeb4af;
+	font-size: 0.87rem;
+	line-height: 1.5;
+}
+
+.oksung-showroom .showroom-actions {
+	display: flex;
+	gap: 10px;
+}
+
+.oksung-showroom .showroom-actions button {
+	border: 0;
+	border-radius: 11px;
+	padding: 14px 18px;
+	font-weight: 850;
+	cursor: pointer;
+	font-size: 0.95rem;
+}
+
+.oksung-showroom .find-products {
+	background: var(--acid);
+	color: var(--ink);
+}
+
+.oksung-showroom .browse-all {
+	background: #2a2e2c;
+	color: white;
+}
+
+.oksung-showroom .showroom-help {
+	margin-top: 22px;
+	color: #7f8580;
+	font-size: 0.75rem;
+}
+
+/* Shell & Catalog Section */
+.oksung-showroom .shell {
+	display: grid;
+	grid-template-columns: 264px minmax(0, 1fr);
+	min-height: calc(100vh - 74px);
+	background: var(--paper);
+}
+
+.oksung-showroom .sidebar {
+	border-right: 1px solid var(--line);
+	padding: 27px 22px;
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	overflow-y: auto;
+}
+
+.oksung-showroom .side-label {
+	font-size: 0.72rem;
+	font-weight: 850;
+	letter-spacing: 0.15em;
+	text-transform: uppercase;
+	color: var(--muted);
+	margin: 0 10px 13px;
+}
+
+.oksung-showroom .category {
+	width: 100%;
+	border: 0;
+	background: transparent;
+	padding: 11px 10px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	cursor: pointer;
+	text-align: left;
+	font-weight: 640;
+	color: var(--ink);
+	margin-bottom: 4px;
+	transition: background 0.15s;
+}
+
+.oksung-showroom .category:hover {
+	background: #ebece7;
+}
+
+.oksung-showroom .category.active {
+	background: var(--ink);
+	color: #fff;
+}
+
+.oksung-showroom .category span:last-child {
+	font-size: 0.75rem;
+	min-width: 29px;
+	text-align: center;
+	padding: 3px 7px;
+	border-radius: 99px;
+	background: rgba(125, 130, 126, 0.13);
+}
+
+.oksung-showroom .category.active span:last-child {
+	background: var(--acid);
+	color: var(--ink);
+}
+
+.oksung-showroom .group-divider {
+	height: 1px;
+	background: var(--line);
+	margin: 18px 10px;
+}
+
+.oksung-showroom .catalog-content {
+	min-width: 0;
+	padding: 34px 38px 70px;
+}
+
+.oksung-showroom .intro {
+	display: flex;
+	align-items: flex-end;
+	gap: 30px;
+	margin-bottom: 30px;
+}
+
+.oksung-showroom .eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.75rem;
+	font-weight: 850;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.oksung-showroom .eyebrow::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	background: var(--acid);
+	border: 5px solid var(--ink);
+	border-radius: 50%;
+}
+
+.oksung-showroom .intro h2 {
+	font-size: clamp(2.35rem, 5vw, 4.5rem);
+	line-height: 0.88;
+	letter-spacing: -0.065em;
+	margin: 13px 0 4px;
+	max-width: 750px;
+	font-family: var(--oksung-display);
+	color: var(--ink);
+}
+
+.oksung-showroom .intro h2 em {
+	font-style: normal;
+	color: var(--blue);
+}
+
+.oksung-showroom .intro-copy {
+	max-width: 320px;
+	margin-left: auto;
+	color: var(--muted);
+	font-size: 0.94rem;
+	line-height: 1.5;
+}
+
+.oksung-showroom .intro-copy strong {
+	color: var(--ink);
+}
+
+.oksung-showroom .toolbar {
+	display: grid;
+	grid-template-columns: minmax(240px, 1fr) repeat(3, 160px) auto;
+	gap: 10px;
+	padding: 13px;
+	background: var(--white);
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	box-shadow: 0 8px 28px rgba(30, 36, 31, 0.05);
+	position: sticky;
+	top: 16px;
+	z-index: 15;
+}
+
+.oksung-showroom .search {
+	position: relative;
+}
+
+.oksung-showroom .search::before {
+	content: "⌕";
+	position: absolute;
+	left: 15px;
+	top: 8px;
+	font-size: 1.3rem;
+	color: var(--muted);
+	pointer-events: none;
+}
+
+.oksung-showroom .search input,
+.oksung-showroom .toolbar select {
+	width: 100%;
+	height: 44px;
+	border: 1px solid var(--line);
+	border-radius: 11px;
+	background: #f7f8f4;
+	padding: 0 13px;
+	font-size: 0.92rem;
+	color: var(--ink);
+}
+
+.oksung-showroom .search input {
+	padding-left: 42px;
+}
+
+.oksung-showroom .clear {
+	border: 0;
+	background: var(--acid);
+	padding: 0 18px;
+	border-radius: 11px;
+	font-weight: 850;
+	cursor: pointer;
+	color: var(--ink);
+	font-size: 0.88rem;
+}
+
+.oksung-showroom .results-head {
+	display: flex;
+	align-items: center;
+	margin: 29px 2px 15px;
+}
+
+.oksung-showroom .results-head h3 {
+	margin: 0;
+	font-size: 1.12rem;
+	font-weight: 800;
+	color: var(--ink);
+}
+
+.oksung-showroom .results-head span {
+	margin-left: 8px;
+	color: var(--muted);
+	font-size: 0.87rem;
+}
+
+.oksung-showroom .grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.oksung-showroom .card {
+	background: var(--white);
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	overflow: hidden;
+	cursor: pointer;
+	transition: transform 0.22s ease, box-shadow 0.22s ease;
+	text-align: left;
+	padding: 0;
+	min-width: 0;
+	width: 100%;
+	display: block;
+}
+
+.oksung-showroom .card:hover {
+	transform: translateY(-4px);
+	box-shadow: 0 14px 34px rgba(20, 22, 22, 0.11);
+}
+
+.oksung-showroom .card-image {
+	aspect-ratio: 1.15;
+	position: relative;
+	overflow: hidden;
+	background: linear-gradient(145deg, #e5e8e2, #cfd4cc);
+}
+
+.oksung-showroom .card-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	filter: saturate(0.76) contrast(1.04);
+	transition: transform 0.4s;
+}
+
+.oksung-showroom .card:hover img {
+	transform: scale(1.04);
+}
+
+.oksung-showroom .card-no-img {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.82rem;
+	font-weight: 700;
+	color: var(--muted);
+	background: #e5e8e2;
+	letter-spacing: 0.05em;
+}
+
+.oksung-showroom .card-no {
+	position: absolute;
+	left: 12px;
+	top: 12px;
+	background: rgba(255, 255, 255, 0.88);
+	padding: 5px 8px;
+	border-radius: 7px;
+	font-size: 0.7rem;
+	font-weight: 850;
+	backdrop-filter: blur(5px);
+	color: var(--ink);
+}
+
+.oksung-showroom .swatch {
+	position: absolute;
+	right: 12px;
+	top: 12px;
+	width: 24px;
+	height: 24px;
+	border: 4px solid white;
+	border-radius: 50%;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.oksung-showroom .card-body {
+	padding: 15px 15px 17px;
+}
+
+.oksung-showroom .card-kicker {
+	color: var(--muted);
+	font-size: 0.72rem;
+	font-weight: 750;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+
+.oksung-showroom .arrow {
+	float: right;
+	font-size: 1.2rem;
+	color: var(--muted);
+}
+
+.oksung-showroom .card h3 {
+	font-size: 1rem;
+	margin: 6px 0 10px;
+	letter-spacing: -0.02em;
+	font-weight: 750;
+	color: var(--ink);
+}
+
+.oksung-showroom .specs {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.oksung-showroom .specs span {
+	font-size: 0.7rem;
+	font-weight: 700;
+	background: #f0f1ed;
+	border-radius: 6px;
+	padding: 5px 7px;
+	color: var(--ink);
+}
+
+.oksung-showroom .empty {
+	display: none;
+	padding: 70px 20px;
+	text-align: center;
+	border: 1px dashed #b8bdb6;
+	border-radius: 18px;
+	color: var(--muted);
+	margin-top: 20px;
+}
+
+.oksung-showroom .credit {
+	margin: 34px 2px 0;
+	color: var(--muted);
+	font-size: 0.72rem;
+}
+
+/* Product Detail Drawer & Overlay */
+.oksung-showroom .overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(12, 14, 13, 0.48);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.25s;
+	z-index: 1000;
+}
+
+.oksung-showroom .overlay.open {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.oksung-showroom .drawer {
+	position: fixed;
+	z-index: 1001;
+	right: 0;
+	top: 0;
+	height: 100vh;
+	width: min(610px, 94vw);
+	background: var(--white);
+	transform: translateX(102%);
+	transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+	overflow-y: auto;
+	box-shadow: var(--shadow);
+	color: var(--ink);
+}
+
+.oksung-showroom .drawer.open {
+	transform: none;
+}
+
+.oksung-showroom .drawer-close {
+	position: absolute;
+	z-index: 2;
+	right: 18px;
+	top: 18px;
+	width: 42px;
+	height: 42px;
+	border: 0;
+	border-radius: 50%;
+	background: white;
+	font-size: 1.35rem;
+	cursor: pointer;
+	box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--ink);
+}
+
+.oksung-showroom .detail-image {
+	height: 350px;
+	background: #dde1da;
+	position: relative;
+	overflow: hidden;
+}
+
+.oksung-showroom .detail-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: saturate(0.72);
+}
+
+.oksung-showroom .detail-image .tag {
+	position: absolute;
+	left: 23px;
+	bottom: 22px;
+	background: var(--acid);
+	color: var(--ink);
+	padding: 8px 11px;
+	border-radius: 8px;
+	font-size: 0.73rem;
+	font-weight: 850;
+}
+
+.oksung-showroom .detail {
+	padding: 28px;
+}
+
+.oksung-showroom .detail-code {
+	font-size: 0.78rem;
+	letter-spacing: 0.14em;
+	font-weight: 850;
+	color: var(--blue);
+}
+
+.oksung-showroom .detail h2 {
+	font-size: 2.2rem;
+	letter-spacing: -0.05em;
+	line-height: 1.1;
+	margin: 10px 0;
+	font-family: var(--oksung-display);
+	color: var(--ink);
+}
+
+.oksung-showroom .detail-desc {
+	color: var(--muted);
+	max-width: 500px;
+	font-size: 0.92rem;
+	line-height: 1.6;
+}
+
+.oksung-showroom .spec-table {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	margin: 24px 0;
+	border-top: 1px solid var(--line);
+	border-left: 1px solid var(--line);
+}
+
+.oksung-showroom .spec-cell {
+	padding: 14px;
+	border-right: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
+}
+
+.oksung-showroom .spec-cell small {
+	display: block;
+	color: var(--muted);
+	font-size: 0.71rem;
+	margin-bottom: 5px;
+}
+
+.oksung-showroom .spec-cell strong {
+	font-size: 0.94rem;
+	color: var(--ink);
+}
+
+.oksung-showroom .drawer-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 24px;
+}
+
+.oksung-showroom .drawer-btn {
+	flex: 1;
+	text-align: center;
+	text-decoration: none;
+	border-radius: 11px;
+	padding: 14px;
+	font-weight: 850;
+	font-size: 0.92rem;
+	display: inline-block;
+	transition: opacity 0.15s;
+}
+
+.oksung-showroom .drawer-btn:hover {
+	opacity: 0.9;
+}
+
+.oksung-showroom .drawer-btn-primary {
+	background: var(--blue);
+	color: white;
+}
+
+.oksung-showroom .drawer-btn-secondary {
+	background: #eef0eb;
+	color: var(--ink);
+	border: 1px solid var(--line);
+}
+
+/* Toast */
+.oksung-showroom .toast {
+	position: fixed;
+	left: 50%;
+	bottom: 24px;
+	transform: translate(-50%, 30px);
+	background: var(--ink);
+	color: white;
+	padding: 13px 18px;
+	border-radius: 10px;
+	opacity: 0;
+	pointer-events: none;
+	transition: 0.25s;
+	z-index: 1050;
+	font-size: 0.88rem;
+}
+
+.oksung-showroom .toast.show {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+/* Responsive Media Queries */
+@media (max-width: 1180px) {
+	.oksung-showroom .showroom {
+		grid-template-columns: 1.25fr 0.75fr;
+	}
+	.oksung-showroom .showroom-info {
+		padding: 40px 30px;
+	}
+	.oksung-showroom .grid {
+		grid-template-columns: repeat(3, 1fr);
+	}
+	.oksung-showroom .toolbar {
+		grid-template-columns: 1fr repeat(2, 140px) auto;
+	}
+	.oksung-showroom .toolbar select:nth-of-type(3) {
+		display: none;
+	}
+}
+
+@media (max-width: 850px) {
+	.oksung-showroom .showroom {
+		display: block;
+	}
+	.oksung-showroom .showroom-stage {
+		min-height: 62vh;
+	}
+	.oksung-showroom .showroom-info {
+		padding: 34px 24px 42px;
+	}
+	.oksung-showroom .showroom h1 {
+		font-size: 3.8rem;
+	}
+	.oksung-showroom .showroom-lead {
+		margin-bottom: 22px;
+	}
+	.oksung-showroom .shell {
+		display: block;
+	}
+	.oksung-showroom .sidebar {
+		position: sticky;
+		top: 0;
+		z-index: 18;
+		height: auto;
+		border: 0;
+		border-bottom: 1px solid var(--line);
+		padding: 10px 15px;
+		background: var(--paper);
+		display: flex;
+		gap: 7px;
+		overflow-x: auto;
+	}
+	.oksung-showroom .side-label,
+	.oksung-showroom .group-divider {
+		display: none;
+	}
+	.oksung-showroom .category {
+		width: auto;
+		flex: 0 0 auto;
+		gap: 8px;
+		padding: 9px 12px;
+		background: white;
+		border: 1px solid var(--line);
+	}
+	.oksung-showroom .catalog-content {
+		padding: 28px 18px 55px;
+	}
+	.oksung-showroom .intro {
+		display: block;
+	}
+	.oksung-showroom .intro-copy {
+		margin: 20px 0 0;
+	}
+	.oksung-showroom .toolbar {
+		top: 60px;
+		grid-template-columns: 1fr auto;
+	}
+	.oksung-showroom .toolbar select {
+		display: none;
+	}
+	.oksung-showroom .grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (max-width: 540px) {
+	.oksung-showroom .showroom-stage {
+		min-height: 480px;
+	}
+	.oksung-showroom .showroom h1 {
+		font-size: 3.1rem;
+	}
+	.oksung-showroom .showroom-info {
+		padding: 30px 20px 36px;
+	}
+	.oksung-showroom .part-dot span {
+		display: none;
+	}
+	.oksung-showroom .model-badge {
+		right: 14px;
+		top: 14px;
+	}
+	.oksung-showroom .showroom-actions {
+		flex-direction: column;
+	}
+	.oksung-showroom .catalog-content {
+		padding-top: 24px;
+	}
+	.oksung-showroom .intro h2 {
+		font-size: 2.8rem;
+	}
+	.oksung-showroom .intro-copy {
+		font-size: 0.87rem;
+	}
+	.oksung-showroom .toolbar {
+		top: 54px;
+	}
+	.oksung-showroom .grid {
+		gap: 10px;
+	}
+	.oksung-showroom .card {
+		border-radius: 14px;
+	}
+	.oksung-showroom .card-body {
+		padding: 12px;
+	}
+	.oksung-showroom .card-kicker {
+		font-size: 0.65rem;
+	}
+	.oksung-showroom .card h3 {
+		font-size: 0.9rem;
+	}
+	.oksung-showroom .specs span:nth-child(n+3) {
+		display: none;
+	}
+	.oksung-showroom .detail-image {
+		height: 275px;
+	}
+	.oksung-showroom .detail h2 {
+		font-size: 1.8rem;
+	}
+	.oksung-showroom .detail {
+		padding: 22px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.oksung-showroom .card,
+	.oksung-showroom .card-image img,
+	.oksung-showroom .drawer,
+	.oksung-showroom .overlay,
+	.oksung-showroom .part-dot {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+

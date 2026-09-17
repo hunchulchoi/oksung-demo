@@ -1,0 +1,392 @@
+/**
+ * Oksung Showroom Client Interaction Script
+ */
+document.addEventListener('DOMContentLoaded', () => {
+	const esc = (v) =>
+		String(v ?? '')
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+	const safeHex = (v) => (/^#[0-9a-fA-F]{3,8}$/.test(v) ? v : '#484b49');
+
+	const dataEl = document.getElementById('oksung-showroom-data');
+	if (!dataEl) {
+		return;
+	}
+
+	let showroomData;
+	try {
+		showroomData = JSON.parse(dataEl.textContent);
+	} catch (e) {
+		console.error('Failed to parse showroom data', e);
+		return;
+	}
+
+	const { categories = [], products = [], inquiryUrl = '/inquiry/' } = showroomData;
+
+	let selectedCategory = 'all';
+	let selectedHotspot = '';
+	let lastFocusedCard = null;
+
+	const $ = (s) => document.querySelector(s);
+	const $$ = (s) => [...document.querySelectorAll(s)];
+
+	// Check if reduced motion is requested
+	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	// Initial active hotspot
+	const activeDot = $('.oksung-showroom .part-dot.active') || $('.oksung-showroom .part-dot');
+	if (activeDot) {
+		selectedHotspot = activeDot.dataset.category || '';
+	}
+
+	function renderCategories() {
+		const catContainer = $('#categories');
+		if (!catContainer) return;
+
+		let lastGroup = '';
+		catContainer.innerHTML = categories
+			.map((c) => {
+				let head = '';
+				if (c.group && c.group !== lastGroup) {
+					head = (lastGroup ? '<div class="group-divider"></div>' : '') + `<p class="side-label">${esc(c.group)}</p>`;
+					lastGroup = c.group;
+				}
+				const isActive = c.id === selectedCategory ? ' active' : '';
+				return (
+					head +
+					`<button type="button" class="category${isActive}" data-id="${esc(c.id)}">` +
+					`<span>${esc(c.label)}</span>` +
+					`<span>${esc(c.count)}</span>` +
+					`</button>`
+				);
+			})
+			.join('');
+
+		$$('.category').forEach((b) => {
+			b.onclick = () => {
+				selectedCategory = b.dataset.id;
+				renderCategories();
+				filterProducts();
+			};
+		});
+	}
+
+	function filterProducts() {
+		const searchInput = $('#search');
+		const materialSelect = $('#material');
+		const sizeSelect = $('#size');
+		const colorSelect = $('#color');
+
+		const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+		const m = materialSelect ? materialSelect.value : '';
+		const s = sizeSelect ? sizeSelect.value : '';
+		const c = colorSelect ? colorSelect.value : '';
+
+		const list = products.filter((p) => {
+			const catMatch =
+				selectedCategory === 'all' ||
+				p.categorySlug === selectedCategory ||
+				p.category === selectedCategory;
+
+			const queryMatch =
+				!q ||
+				(p.name + ' ' + p.code + ' ' + p.category + ' ' + p.material + ' ' + p.size + ' ' + p.color)
+					.toLowerCase()
+					.includes(q);
+
+			const materialMatch = !m || p.material === m;
+			const sizeMatch = !s || p.size === s;
+			const colorMatch = !c || p.color === c;
+
+			return catMatch && queryMatch && materialMatch && sizeMatch && colorMatch;
+		});
+
+		const currentCat = categories.find((cat) => cat.id === selectedCategory);
+		const resultTitleEl = $('#resultTitle');
+		const resultCountEl = $('#resultCount');
+		const gridEl = $('#grid');
+		const emptyEl = $('#empty');
+
+		if (resultTitleEl) {
+			resultTitleEl.textContent = currentCat ? currentCat.label : '전체 부품';
+		}
+		if (resultCountEl) {
+			const totalInCat = currentCat ? currentCat.count : products.length;
+			resultCountEl.textContent = `${list.length}개 표시 / 총 ${totalInCat}개`;
+		}
+
+		if (gridEl) {
+			gridEl.innerHTML = list
+				.map((p) => {
+					const imgHtml = p.image
+						? `<img src="${esc(p.image)}" alt="${esc(p.name)} 제품 이미지" loading="lazy">`
+						: `<div class="card-no-img"><span>${esc(p.category)}</span></div>`;
+
+					const specsBadges = [p.material, p.size, p.color]
+						.filter(Boolean)
+						.map((val) => `<span>${esc(val)}</span>`)
+						.join('');
+
+					return (
+						`<button type="button" class="card" data-code="${esc(p.code)}" aria-label="${esc(p.name)} (${esc(p.code)}) 상세 보기">` +
+						`<div class="card-image">` +
+						imgHtml +
+						`<span class="card-no">${esc(p.code)}</span>` +
+						`<i class="swatch" style="background:${safeHex(p.swatch)}" aria-hidden="true"></i>` +
+						`</div>` +
+						`<div class="card-body">` +
+						`<span class="card-kicker">${esc(p.category)}</span>` +
+						`<span class="arrow" aria-hidden="true">↗</span>` +
+						`<h3>${esc(p.name)}</h3>` +
+						`<div class="specs">${specsBadges}</div>` +
+						`</div>` +
+						`</button>`
+					);
+				})
+				.join('');
+		}
+
+		if (emptyEl) {
+			emptyEl.style.display = list.length ? 'none' : 'block';
+		}
+
+		$$('.card').forEach((card) => {
+			card.onclick = () => openProduct(card.dataset.code);
+		});
+	}
+
+	function chooseHotspot(button) {
+		selectedHotspot = button.dataset.category;
+		const viewer = $('.bag-model');
+		if (viewer) {
+			viewer.autoRotate = false;
+		}
+		$$('.part-dot').forEach((dot) => {
+			dot.classList.toggle('active', dot === button);
+			dot.setAttribute('aria-pressed', dot === button ? 'true' : 'false');
+		});
+
+		const titleEl = $('#hotspotTitle');
+		const copyEl = $('#hotspotCopy');
+		const findBtn = $('#findProducts');
+
+		if (titleEl) titleEl.textContent = button.dataset.title || button.dataset.categoryName || '';
+		if (copyEl) copyEl.textContent = button.dataset.copy || '';
+
+		const cat = categories.find((c) => c.id === selectedHotspot);
+		const count = cat ? cat.count : button.dataset.count || 0;
+		if (findBtn) {
+			findBtn.textContent = `${button.dataset.title || '해당 부품'} ${count}개 보기`;
+		}
+	}
+
+	function moveToProducts(categorySlug) {
+		selectedCategory = categorySlug;
+		const searchInput = $('#search');
+		const materialSelect = $('#material');
+		const sizeSelect = $('#size');
+		const colorSelect = $('#color');
+
+		if (searchInput) searchInput.value = '';
+		if (materialSelect) materialSelect.value = '';
+		if (sizeSelect) sizeSelect.value = '';
+		if (colorSelect) colorSelect.value = '';
+
+		renderCategories();
+		filterProducts();
+
+		const catalog = $('#catalog');
+		if (catalog) {
+			catalog.scrollIntoView({
+				behavior: prefersReducedMotion ? 'auto' : 'smooth',
+				block: 'start',
+			});
+		}
+	}
+
+	function openProduct(code) {
+		const p = products.find((x) => x.code === code);
+		if (!p) return;
+
+		lastFocusedCard = document.activeElement;
+
+		const detailImg = $('#detailImg');
+		const detailCode = $('#detailCode');
+		const detailName = $('#detailName');
+		const detailDesc = $('#detailDesc');
+		const specTable = $('#specTable');
+		const detailPermalink = $('#detailPermalink');
+		const sampleBtn = $('#sampleBtn');
+
+		if (detailImg) {
+			detailImg.src = p.image || '';
+			detailImg.alt = `${p.name} 제품 이미지`;
+			detailImg.style.display = p.image ? 'block' : 'none';
+		}
+		if (detailCode) {
+			detailCode.textContent = `${p.code} / ${p.category.toUpperCase()}`;
+		}
+		if (detailName) {
+			detailName.textContent = p.name;
+		}
+		if (detailDesc) {
+			detailDesc.textContent = p.desc || '';
+		}
+
+		if (specTable) {
+			const rows = Array.isArray(p.specs) && p.specs.length > 0
+				? p.specs
+				: [
+						{ key: '재질', value: p.material || '-' },
+						{ key: '규격', value: p.size || '-' },
+						{ key: '색상', value: p.color || '-' },
+				  ];
+			specTable.innerHTML = rows
+				.map(
+					(s) =>
+						`<div class="spec-cell"><small>${esc(s.key)}</small><strong>${esc(s.value) || '-'}</strong></div>`
+				)
+				.join('');
+		}
+
+		if (detailPermalink) {
+			detailPermalink.href = p.url || '#';
+		}
+		if (sampleBtn) {
+			const targetInquiry = inquiryUrl.includes('?') ? `${inquiryUrl}&` : `${inquiryUrl}?`;
+			sampleBtn.href = `${targetInquiry}part=${encodeURIComponent(p.code)}`;
+		}
+
+		const overlay = $('#overlay');
+		const drawer = $('#drawer');
+		if (overlay) overlay.classList.add('open');
+		if (drawer) {
+			drawer.classList.add('open');
+			drawer.setAttribute('aria-hidden', 'false');
+		}
+		document.body.style.overflow = 'hidden';
+
+		const closeBtn = $('#closeDrawer');
+		if (closeBtn) {
+			closeBtn.focus();
+		}
+	}
+
+	function closeDrawer() {
+		const overlay = $('#overlay');
+		const drawer = $('#drawer');
+		if (overlay) overlay.classList.remove('open');
+		if (drawer) {
+			drawer.classList.remove('open');
+			drawer.setAttribute('aria-hidden', 'true');
+		}
+		document.body.style.overflow = '';
+
+		if (lastFocusedCard && typeof lastFocusedCard.focus === 'function') {
+			lastFocusedCard.focus();
+		}
+	}
+
+	function toast(msg) {
+		let toastEl = $('#toast');
+		if (!toastEl) {
+			toastEl = document.createElement('div');
+			toastEl.id = 'toast';
+			toastEl.className = 'toast';
+			document.body.appendChild(toastEl);
+		}
+		toastEl.textContent = msg;
+		toastEl.classList.add('show');
+		setTimeout(() => toastEl.classList.remove('show'), 2200);
+	}
+
+	// Initialize categories and products
+	renderCategories();
+	filterProducts();
+
+	// Hotspot events
+	$$('.part-dot').forEach((dot) => {
+		dot.onclick = () => chooseHotspot(dot);
+	});
+
+	const findBtn = $('#findProducts');
+	if (findBtn) {
+		findBtn.onclick = () => moveToProducts(selectedHotspot || 'all');
+	}
+
+	const browseAllBtn = $('#browseAll');
+	if (browseAllBtn) {
+		browseAllBtn.onclick = () => moveToProducts('all');
+	}
+
+	// Search and filter events
+	const searchInput = $('#search');
+	if (searchInput) {
+		searchInput.addEventListener('input', filterProducts);
+	}
+
+	['material', 'size', 'color'].forEach((id) => {
+		const el = $('#' + id);
+		if (el) {
+			el.addEventListener('change', filterProducts);
+		}
+	});
+
+	const clearBtn = $('#clear');
+	if (clearBtn) {
+		clearBtn.onclick = () => {
+			if (searchInput) searchInput.value = '';
+			['material', 'size', 'color'].forEach((id) => {
+				const el = $('#' + id);
+				if (el) el.value = '';
+			});
+			selectedCategory = 'all';
+			renderCategories();
+			filterProducts();
+		};
+	}
+
+	// Drawer close events
+	const closeBtn = $('#closeDrawer');
+	if (closeBtn) closeBtn.onclick = closeDrawer;
+
+	const overlay = $('#overlay');
+	if (overlay) overlay.onclick = closeDrawer;
+
+	document.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape') {
+			const drawer = $('#drawer');
+			if (drawer && drawer.classList.contains('open')) {
+				closeDrawer();
+			}
+		}
+	});
+
+	// Support fallback check if model-viewer failed or unsupported
+	const modelViewer = $('.bag-model');
+	if (modelViewer) {
+		modelViewer.addEventListener('error', (err) => {
+			console.warn('model-viewer failed to load 3D model, showing fallback:', err);
+			showFallback();
+		});
+		modelViewer.addEventListener('load', () => {
+			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				modelViewer.autoRotate = false;
+			}
+		});
+	}
+	if (!window.customElements || !customElements.get('model-viewer')) {
+		window.addEventListener('load', () => {
+			if (!customElements.get('model-viewer')) showFallback();
+		});
+	}
+
+	function showFallback() {
+		const fallback = $('.showroom-fallback');
+		if (fallback) fallback.hidden = false;
+		if (modelViewer) modelViewer.style.display = 'none';
+	}
+});

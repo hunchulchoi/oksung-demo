@@ -31,7 +31,30 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_get_theme()->get( 'Version' ),
 		true
 	);
+	if ( is_front_page() ) {
+		wp_enqueue_script(
+			'oksung-model-viewer',
+			get_stylesheet_directory_uri() . '/assets/vendor/model-viewer.min.js',
+			[],
+			'3.4.0',
+			true
+		);
+		wp_enqueue_script(
+			'oksung-showroom',
+			get_stylesheet_directory_uri() . '/assets/showroom.js',
+			[ 'oksung-front' ],
+			wp_get_theme()->get( 'Version' ),
+			true
+		);
+	}
 }, 20 );
+
+add_filter( 'script_loader_tag', function ( $tag, $handle ) {
+	if ( $handle === 'oksung-model-viewer' ) {
+		$tag = str_replace( '<script ', '<script type="module" ', $tag );
+	}
+	return $tag;
+}, 10, 2 );
 
 add_action( 'wp_head', function () {
 	echo '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' . "\n";
@@ -79,10 +102,23 @@ add_filter( 'generate_logo_attributes', function ( $attr ) {
 	return $attr;
 } );
 
+// front-page 단일 H1 유지 (GP 헤더의 숨김 타이틀은 p로 출력)
+add_filter( 'generate_site_title_output', function ( $output ) {
+	if ( is_front_page() ) {
+		return sprintf(
+			'<p class="main-title"%3$s><a href="%1$s" rel="home">%2$s</a></p>',
+			esc_url( apply_filters( 'generate_site_title_href', home_url( '/' ) ) ),
+			esc_html( get_bloginfo( 'name' ) ),
+			'microdata' === ( function_exists( 'generate_get_schema_type' ) ? generate_get_schema_type() : '' ) ? ' itemprop="headline"' : ''
+		);
+	}
+	return $output;
+} );
+
 add_filter( 'generate_copyright', function ( $copyright ) {
 	$notice = sprintf(
 		'<p class="oksung-footer-notice">%s <a href="%s">%s</a></p>',
-		esc_html( oksung_t( '본 사이트는 제품 쇼룸입니다. 온라인 주문·결제·3D 뷰어는 제공하지 않습니다.' ) ),
+		esc_html( oksung_t( '본 사이트는 가방 부품 인터랙티브 쇼룸 데모입니다.' ) ),
 		esc_url( home_url( '/inquiry/' ) ),
 		esc_html( oksung_t( '부품 문의' ) )
 	);

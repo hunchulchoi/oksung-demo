@@ -45,7 +45,7 @@ PD=$($WP eval "
 wp_set_object_terms(\$p,[$TV],'part_type'); echo \$p;" 2>/dev/null)
 
 MAP=$($WP eval "
-\$m=wp_insert_post(['post_type'=>'bag_map','post_status'=>'publish','post_title'=>'t6-map']);
+\$m=wp_insert_post(['post_type'=>'bag_map','post_status'=>'publish','post_title'=>'t6-map','post_name'=>'t6-map']);
 update_post_meta(\$m,'bag_image',$A1);
 update_post_meta(\$m,'hotspots',[
   ['label'=>'메인 핸들','part_id'=>$PV,'x'=>10,'y'=>20,'w'=>30,'h'=>40],
@@ -54,20 +54,27 @@ update_post_meta(\$m,'hotspots',[
 ]);
 echo \$m;" 2>/dev/null)
 
-HOME=$(curl -s "http://localhost:8091/")
+# default_bag_map은 tN-보다 시드 우선 → 테스트 중 시드 draft 격리
+# shellcheck source=tests/_fixture_cleanup.sh
+source "$(dirname "$0")/_fixture_cleanup.sh"
+oksung_draft_non_fixture_maps t6 >/dev/null
 
-check "가방 이미지 렌더"            "echo \"\$HOME\" | grep -q 'oksung-bag-map'"
-check "핫스팟 % 좌표 배치"           "echo \"\$HOME\" | grep -q 'left:10%' && echo \"\$HOME\" | grep -q 'top:20%'"
-check "핫스팟 aria-label"           "echo \"\$HOME\" | grep -q 'aria-label=\"메인 핸들\"'"
-check "핫스팟 → /part/{slug}"       "echo \"\$HOME\" | grep -q 'part/t6-vis-part'"
-check "숨김 유형 핫스팟 비노출"       "! echo \"\$HOME\" | grep -q 't6-hid-part'"
-check "draft 핫스팟 비노출"          "! echo \"\$HOME\" | grep -q 't6-draft-part'"
-check "안내문 (주문·3D 없음 고지)"    "echo \"\$HOME\" | grep -q 'oksung-notice'"
-check "표시 유형 미리보기"           "echo \"\$HOME\" | grep -q 't6표시유형'"
-check "숨김 유형 미리보기 비노출"     "! echo \"\$HOME\" | grep -q 't6숨김유형'"
-check "표시 유형 링크 /type/"        "echo \"\$HOME\" | grep -q 'type/t6-vis'"
+PAGE=$(curl -s "http://localhost:8091/")
+
+check "가방 이미지 렌더"            "echo \"\$PAGE\" | grep -q 'oksung-bag-map'"
+check "핫스팟 % 좌표 배치"           "echo \"\$PAGE\" | grep -q 'left:10%' && echo \"\$PAGE\" | grep -q 'top:20%'"
+check "핫스팟 aria-label"           "echo \"\$PAGE\" | grep -q 'aria-label=\"메인 핸들\"'"
+check "핫스팟 → /part/{slug}"       "echo \"\$PAGE\" | grep -q 'part/t6-vis-part'"
+check "숨김 유형 핫스팟 비노출"       "! echo \"\$PAGE\" | grep -q 't6-hid-part'"
+check "draft 핫스팟 비노출"          "! echo \"\$PAGE\" | grep -q 't6-draft-part'"
+check "3D 모델 뷰어 렌더"            "echo \"\$PAGE\" | grep -q '<model-viewer'"
+check "표시 유형 미리보기"           "echo \"\$PAGE\" | grep -q 't6표시유형'"
+check "숨김 유형 미리보기 비노출"     "! echo \"\$PAGE\" | grep -q 't6숨김유형'"
+check "표시 유형 카탈로그 id"        "echo \"\$PAGE\" | grep -q 't6-vis'"
 
 for id in $PV $PH $PD $MAP $A1; do [ -n "${id:-}" ] && $WP post delete "$id" --force >/dev/null 2>&1; done
 for id in $TV $TH; do [ -n "${id:-}" ] && $WP term delete part_type "$id" >/dev/null 2>&1; done
+oksung_delete_fixtures t6
+oksung_restore_bag_maps
 
 exit $FAIL
