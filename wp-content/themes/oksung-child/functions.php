@@ -18,6 +18,7 @@ add_action( 'wp_enqueue_scripts', function () {
 
 require_once __DIR__ . '/inc/cpt.php';
 require_once __DIR__ . '/inc/taxonomies.php';
+require_once __DIR__ . '/inc/fields.php';
 
 // ACF Local JSON: acf-json/ 필드 그룹 버전관리
 add_filter( 'acf/settings/save_json', fn() => __DIR__ . '/acf-json' );
