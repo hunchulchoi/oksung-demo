@@ -1,0 +1,32 @@
+services:
+  wordpress:
+    image: wordpress:6.8-php8.2-apache
+    ports:
+      - "8091:80"
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST}:${DB_PORT}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+    volumes:
+      - wp_data:/var/www/html
+      - ./wp-content/themes/oksung-child:/var/www/html/wp-content/themes/oksung-child
+
+  wpcli:
+    image: wordpress:cli-php8.2
+    depends_on:
+      - wordpress
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST}:${DB_PORT}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+    volumes:
+      - wp_data:/var/www/html
+      - ./wp-content/themes/oksung-child:/var/www/html/wp-content/themes/oksung-child
+    entrypoint: ["tail", "-f", "/dev/null"]
+
+volumes:
+  wp_data:
