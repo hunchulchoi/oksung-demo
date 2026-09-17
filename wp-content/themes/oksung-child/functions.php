@@ -5,23 +5,83 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style(
-		'oksung-child',
-		get_stylesheet_uri(),
+		'oksung-pretendard',
+		'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css',
 		[],
-		wp_get_theme()->get( 'Version' )
+		'1.3.9'
 	);
-} );
+	wp_enqueue_style(
+		'oksung-outfit',
+		'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap',
+		[],
+		null
+	);
+	// GP가 generate-child로 style.css 로드 — 중복 enqueue 금지, 폰트 의존만 연결
+	$styles = wp_styles();
+	if ( isset( $styles->registered['generate-child'] ) ) {
+		$deps   = $styles->registered['generate-child']->deps;
+		$deps[] = 'oksung-pretendard';
+		$deps[] = 'oksung-outfit';
+		$styles->registered['generate-child']->deps = array_values( array_unique( $deps ) );
+	}
+	wp_enqueue_script(
+		'oksung-front',
+		get_stylesheet_directory_uri() . '/assets/front.js',
+		[],
+		wp_get_theme()->get( 'Version' ),
+		true
+	);
+}, 20 );
+
+add_action( 'wp_head', function () {
+	echo '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' . "\n";
+	echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
+	echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+}, 0 );
 
 require_once __DIR__ . '/inc/cpt.php';
 require_once __DIR__ . '/inc/taxonomies.php';
 require_once __DIR__ . '/inc/fields.php';
 require_once __DIR__ . '/inc/mail.php';
 require_once __DIR__ . '/inc/i18n.php';
+require_once __DIR__ . '/inc/search.php';
+
+/**
+ * Brand asset URL under assets/brand/.
+ */
+function oksung_brand_asset( $file ) {
+	return get_stylesheet_directory_uri() . '/assets/brand/' . ltrim( $file, '/' );
+}
+
+add_action( 'wp_head', function () {
+	$ver = wp_get_theme()->get( 'Version' );
+	$ico = esc_url( oksung_brand_asset( 'favicon.ico' ) );
+	$png16 = esc_url( oksung_brand_asset( 'favicon-16.png' ) );
+	$png32 = esc_url( oksung_brand_asset( 'favicon-32.png' ) );
+	$png192 = esc_url( oksung_brand_asset( 'favicon-192.png' ) );
+	$apple = esc_url( oksung_brand_asset( 'apple-touch-icon.png' ) );
+	echo '<link rel="icon" href="' . $ico . '?v=' . esc_attr( $ver ) . '" sizes="16x16 32x32">' . "\n";
+	echo '<link rel="icon" type="image/png" href="' . $png16 . '?v=' . esc_attr( $ver ) . '" sizes="16x16">' . "\n";
+	echo '<link rel="icon" type="image/png" href="' . $png32 . '?v=' . esc_attr( $ver ) . '" sizes="32x32">' . "\n";
+	echo '<link rel="icon" type="image/png" href="' . $png192 . '?v=' . esc_attr( $ver ) . '" sizes="192x192">' . "\n";
+	echo '<link rel="apple-touch-icon" href="' . $apple . '?v=' . esc_attr( $ver ) . '">' . "\n";
+}, 1 );
+
+// GeneratePress: logo URL + class (옥성공업 워드마크)
+add_filter( 'generate_logo', fn() => oksung_brand_asset( 'oksung-logo.jpg' ) );
+
+add_filter( 'generate_logo_attributes', function ( $attr ) {
+	$attr['class'] = trim( ( $attr['class'] ?? '' ) . ' oksung-brand-logo custom-logo oksung-logo' );
+	$attr['width'] = '196';
+	$attr['height'] = '55';
+	$attr['decoding'] = 'async';
+	return $attr;
+} );
 
 add_filter( 'generate_copyright', function ( $copyright ) {
 	$notice = sprintf(
 		'<p class="oksung-footer-notice">%s <a href="%s">%s</a></p>',
-		esc_html( oksung_t( '본 사이트는 제품 쇼룸입니다. 온라인 주문·결제는 제공하지 않습니다.' ) ),
+		esc_html( oksung_t( '본 사이트는 제품 쇼룸입니다. 온라인 주문·결제·3D 뷰어는 제공하지 않습니다.' ) ),
 		esc_url( home_url( '/inquiry/' ) ),
 		esc_html( oksung_t( '부품 문의' ) )
 	);

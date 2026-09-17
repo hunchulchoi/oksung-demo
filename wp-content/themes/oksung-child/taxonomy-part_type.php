@@ -12,6 +12,7 @@ $term = get_queried_object();
 		<?php if ( $term->description ) : ?>
 			<p class="oksung-tax-desc"><?php echo esc_html( $term->description ); ?></p>
 		<?php endif; ?>
+		<?php get_search_form(); ?>
 	</header>
 
 	<?php if ( have_posts() ) : ?>
