@@ -15,3 +15,7 @@ Version:      0.1.0
 .oksung-inquiry-cta { display: inline-block; padding: 12px 28px; background: #1a1a1a; color: #fff; text-decoration: none; }
 .oksung-part-card { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; }
 .oksung-card-img .oksung-no-image { aspect-ratio: 1/1; }
+.oksung-card-grid { display: grid; gap: 24px; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .oksung-card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .oksung-card-grid { grid-template-columns: repeat(3, 1fr); } }
+.oksung-card-img img, .oksung-card-img .oksung-no-image { width: 100%; height: auto; display: block; }

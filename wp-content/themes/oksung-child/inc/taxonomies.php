@@ -77,6 +77,19 @@ foreach ( [ 'created_part_type', 'edited_part_type' ] as $hook ) {
 	} );
 }
 
+// 숨김 유형의 archive는 404
+add_action( 'template_redirect', function () {
+	if ( ! is_tax( 'part_type' ) ) {
+		return;
+	}
+	$term = get_queried_object();
+	if ( $term && get_term_meta( $term->term_id, 'is_visible', true ) === '0' ) {
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+	}
+} );
+
 add_filter( 'manage_edit-part_type_columns', fn( $c ) => $c + [ 'oksung_visible' => '표시' ] );
 add_filter( 'manage_part_type_custom_column', function ( $out, $col, $term_id ) {
 	if ( $col === 'oksung_visible' ) {
