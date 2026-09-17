@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // ACF Pro 도입 시 acf-json/ 그룹으로 전환 가능하도록 meta 키는 동일 명칭 유지.
 
 add_action( 'init', function () {
+	$can_edit = fn( $allowed, $key, $post_id ) => current_user_can( 'edit_post', $post_id );
 	$row_schema = fn( $props ) => [
 		'schema' => [ 'type' => 'array', 'items' => [ 'type' => 'object', 'properties' => $props ] ],
 	];
@@ -14,10 +15,13 @@ add_action( 'init', function () {
 	register_post_meta( 'part', 'inquiry_label', [
 		'type' => 'string', 'single' => true, 'show_in_rest' => true,
 		'sanitize_callback' => 'sanitize_text_field',
+		'auth_callback'     => $can_edit,
 	] );
 	register_post_meta( 'part', 'gallery', [
 		'type' => 'array', 'single' => true,
 		'show_in_rest' => [ 'schema' => [ 'type' => 'array', 'items' => [ 'type' => 'integer' ] ] ],
+		'sanitize_callback' => fn( $v ) => array_values( array_filter( array_map( 'absint', (array) $v ) ) ),
+		'auth_callback'     => $can_edit,
 	] );
 	register_post_meta( 'part', 'specs', [
 		'type' => 'array', 'single' => true,
@@ -25,11 +29,24 @@ add_action( 'init', function () {
 			'key'   => [ 'type' => 'string' ],
 			'value' => [ 'type' => 'string' ],
 		] ),
+		'sanitize_callback' => function ( $rows ) {
+			$out = [];
+			foreach ( (array) $rows as $r ) {
+				$k = sanitize_text_field( $r['key'] ?? '' );
+				if ( $k === '' ) {
+					continue;
+				}
+				$out[] = [ 'key' => $k, 'value' => sanitize_text_field( $r['value'] ?? '' ) ];
+			}
+			return $out;
+		},
+		'auth_callback' => $can_edit,
 	] );
 
 	register_post_meta( 'bag_map', 'bag_image', [
 		'type' => 'integer', 'single' => true, 'show_in_rest' => true,
 		'sanitize_callback' => 'absint',
+		'auth_callback'     => $can_edit,
 	] );
 	register_post_meta( 'bag_map', 'hotspots', [
 		'type' => 'array', 'single' => true,
@@ -41,8 +58,29 @@ add_action( 'init', function () {
 			'w'       => [ 'type' => 'number' ],
 			'h'       => [ 'type' => 'number' ],
 		] ),
+		'sanitize_callback' => 'oksung_sanitize_hotspots',
+		'auth_callback'     => $can_edit,
 	] );
 } );
+
+function oksung_sanitize_hotspots( $rows ) {
+	$clamp = fn( $v ) => max( 0, min( 100, (float) $v ) );
+	$out   = [];
+	foreach ( (array) $rows as $r ) {
+		$pid = absint( $r['part_id'] ?? 0 );
+		if ( ! $pid || get_post_type( $pid ) !== 'part' ) {
+			continue;
+		}
+		$label = sanitize_text_field( $r['label'] ?? '' );
+		$out[] = [
+			'label'   => $label !== '' ? $label : get_the_title( $pid ),
+			'part_id' => $pid,
+			'x' => $clamp( $r['x'] ?? 0 ), 'y' => $clamp( $r['y'] ?? 0 ),
+			'w' => $clamp( $r['w'] ?? 0 ), 'h' => $clamp( $r['h'] ?? 0 ),
+		];
+	}
+	return $out;
+}
 
 function oksung_part_specs( $post_id ) {
 	$rows = get_post_meta( $post_id, 'specs', true );
@@ -83,6 +121,14 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 		wp_get_theme()->get( 'Version' ),
 		true
 	);
+	wp_register_style( 'oksung-admin', false, [], wp_get_theme()->get( 'Version' ) );
+	wp_enqueue_style( 'oksung-admin' );
+	wp_add_inline_style( 'oksung-admin', '
+		.oksung-gallery-previews { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+		.oksung-thumb img { width:60px; height:60px; object-fit:cover; border:1px solid #c3c4c7; }
+		.oksung-image-preview img { max-width:300px; height:auto; display:block; margin-bottom:6px; }
+		.oksung-rows input[type=number] { width:70px; }
+	' );
 } );
 
 function oksung_part_meta_box( $post ) {
@@ -129,7 +175,7 @@ function oksung_part_meta_box( $post ) {
 function oksung_bag_map_meta_box( $post ) {
 	wp_nonce_field( 'oksung_bag_map_fields', 'oksung_bag_map_nonce' );
 	$map   = oksung_bag_map( $post->ID );
-	$parts = get_posts( [ 'post_type' => 'part', 'post_status' => 'publish', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC' ] );
+	$parts = get_posts( [ 'post_type' => 'part', 'post_status' => 'publish', 'posts_per_page' => 500, 'orderby' => 'title', 'order' => 'ASC' ] );
 	?>
 	<p><strong>가방 전체 이미지</strong></p>
 	<div class="oksung-image">
@@ -138,6 +184,7 @@ function oksung_bag_map_meta_box( $post ) {
 			<?php echo $map['bag_image'] ? wp_get_attachment_image( $map['bag_image'], 'medium' ) : ''; ?>
 		</div>
 		<button type="button" class="button oksung-pick-image">이미지 선택</button>
+		<button type="button" class="button oksung-clear-image">삭제</button>
 	</div>
 
 	<p><strong>핫스팟</strong> — 좌표·크기는 % 값</p>
@@ -159,10 +206,10 @@ function oksung_bag_map_meta_box( $post ) {
 							<?php endforeach; ?>
 						</select>
 					</td>
-					<td><input type="number" step="0.1" name="hs_x[]" value="<?php echo esc_attr( $r['x'] ?? '' ); ?>" size="5"></td>
-					<td><input type="number" step="0.1" name="hs_y[]" value="<?php echo esc_attr( $r['y'] ?? '' ); ?>" size="5"></td>
-					<td><input type="number" step="0.1" name="hs_w[]" value="<?php echo esc_attr( $r['w'] ?? '' ); ?>" size="5"></td>
-					<td><input type="number" step="0.1" name="hs_h[]" value="<?php echo esc_attr( $r['h'] ?? '' ); ?>" size="5"></td>
+					<td><input type="number" step="0.1" min="0" max="100" name="hs_x[]" value="<?php echo esc_attr( $r['x'] ?? '' ); ?>" size="5"></td>
+					<td><input type="number" step="0.1" min="0" max="100" name="hs_y[]" value="<?php echo esc_attr( $r['y'] ?? '' ); ?>" size="5"></td>
+					<td><input type="number" step="0.1" min="0" max="100" name="hs_w[]" value="<?php echo esc_attr( $r['w'] ?? '' ); ?>" size="5"></td>
+					<td><input type="number" step="0.1" min="0" max="100" name="hs_h[]" value="<?php echo esc_attr( $r['h'] ?? '' ); ?>" size="5"></td>
 					<td><button type="button" class="button oksung-row-del">삭제</button></td>
 				</tr>
 			<?php endforeach; ?>
@@ -176,7 +223,7 @@ add_action( 'save_post_part', function ( $post_id, $post ) {
 	if ( ! isset( $_POST['oksung_part_nonce'] ) || ! wp_verify_nonce( $_POST['oksung_part_nonce'], 'oksung_part_fields' ) ) {
 		return;
 	}
-	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) ) {
 		return;
 	}
 	if ( ! current_user_can( 'edit_post', $post_id ) ) {
@@ -185,7 +232,10 @@ add_action( 'save_post_part', function ( $post_id, $post ) {
 
 	update_post_meta( $post_id, 'inquiry_label', sanitize_text_field( $_POST['inquiry_label'] ?? '' ) );
 
-	$gallery = array_filter( array_map( 'absint', explode( ',', $_POST['gallery_ids'] ?? '' ) ) );
+	$gallery = array_filter(
+		array_map( 'absint', explode( ',', $_POST['gallery_ids'] ?? '' ) ),
+		'wp_attachment_is_image'
+	);
 	update_post_meta( $post_id, 'gallery', array_values( $gallery ) );
 
 	$keys   = array_map( 'sanitize_text_field', (array) ( $_POST['spec_key'] ?? [] ) );
@@ -204,32 +254,29 @@ add_action( 'save_post_bag_map', function ( $post_id, $post ) {
 	if ( ! isset( $_POST['oksung_bag_map_nonce'] ) || ! wp_verify_nonce( $_POST['oksung_bag_map_nonce'], 'oksung_bag_map_fields' ) ) {
 		return;
 	}
-	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) ) {
 		return;
 	}
 	if ( ! current_user_can( 'edit_post', $post_id ) ) {
 		return;
 	}
 
-	update_post_meta( $post_id, 'bag_image', absint( $_POST['bag_image'] ?? 0 ) );
+	$bag_image = absint( $_POST['bag_image'] ?? 0 );
+	update_post_meta( $post_id, 'bag_image', wp_attachment_is_image( $bag_image ) ? $bag_image : 0 );
 
-	$labels = array_map( 'sanitize_text_field', (array) ( $_POST['hs_label'] ?? [] ) );
-	$parts  = array_map( 'absint', (array) ( $_POST['hs_part'] ?? [] ) );
-	$num    = fn( $arr ) => array_map( 'floatval', (array) $arr );
-	$xs = $num( $_POST['hs_x'] ?? [] ); $ys = $num( $_POST['hs_y'] ?? [] );
-	$ws = $num( $_POST['hs_w'] ?? [] ); $hs = $num( $_POST['hs_h'] ?? [] );
+	$labels = (array) ( $_POST['hs_label'] ?? [] );
+	$parts  = (array) ( $_POST['hs_part'] ?? [] );
+	$num    = fn( $k ) => (array) ( $_POST[ $k ] ?? [] );
+	$xs = $num( 'hs_x' ); $ys = $num( 'hs_y' ); $ws = $num( 'hs_w' ); $hs = $num( 'hs_h' );
 
-	$hotspots = [];
+	$rows = [];
 	foreach ( $labels as $i => $l ) {
-		if ( ! $parts[ $i ] ) {
-			continue;
-		}
-		$hotspots[] = [
+		$rows[] = [
 			'label'   => $l,
-			'part_id' => $parts[ $i ],
+			'part_id' => $parts[ $i ] ?? 0,
 			'x' => $xs[ $i ] ?? 0, 'y' => $ys[ $i ] ?? 0,
 			'w' => $ws[ $i ] ?? 0, 'h' => $hs[ $i ] ?? 0,
 		];
 	}
-	update_post_meta( $post_id, 'hotspots', $hotspots );
+	update_post_meta( $post_id, 'hotspots', oksung_sanitize_hotspots( $rows ) );
 }, 10, 2 );

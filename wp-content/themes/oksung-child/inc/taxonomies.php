@@ -17,26 +17,30 @@ add_action( 'init', function () {
 	] );
 
 	register_term_meta( 'part_type', 'is_visible', [
-		'type'         => 'boolean',
-		'single'       => true,
-		'default'      => true,
-		'show_in_rest' => true,
+		'type'              => 'boolean',
+		'single'            => true,
+		'default'           => true,
+		'show_in_rest'      => true,
+		'sanitize_callback' => fn( $v ) => filter_var( $v, FILTER_VALIDATE_BOOLEAN ) ? '1' : '0',
+		'auth_callback'     => fn( $allowed, $key, $term_id ) => current_user_can( 'edit_term', $term_id ),
 	] );
 } );
 
 // is_visible=false 유형 ID 목록 — 프론트 tax_query 제외용
 function oksung_hidden_part_type_ids() {
-	return get_terms( [
+	$ids = get_terms( [
 		'taxonomy'   => 'part_type',
 		'hide_empty' => false,
 		'fields'     => 'ids',
 		'meta_query' => [ [ 'key' => 'is_visible', 'value' => '0' ] ],
 	] );
+	return is_wp_error( $ids ) ? [] : $ids;
 }
 
 add_action( 'part_type_add_form_fields', function () {
 	?>
 	<div class="form-field">
+		<?php wp_nonce_field( 'oksung_part_type_visible', 'oksung_part_type_nonce' ); ?>
 		<input type="hidden" name="oksung_is_visible_present" value="1">
 		<label for="oksung-is-visible">
 			<input type="checkbox" name="oksung_is_visible" id="oksung-is-visible" value="1" checked>
@@ -53,8 +57,9 @@ add_action( 'part_type_edit_form_fields', function ( $term ) {
 	<tr class="form-field">
 		<th scope="row"><label for="oksung-is-visible">프론트 표시</label></th>
 		<td>
+			<?php wp_nonce_field( 'oksung_part_type_visible', 'oksung_part_type_nonce' ); ?>
 			<input type="hidden" name="oksung_is_visible_present" value="1">
-			<input type="checkbox" name="oksung_is_visible" id="oksung-is-visible" value="1" <?php checked( $visible !== '0' && $visible !== '' ); ?>>
+			<input type="checkbox" name="oksung_is_visible" id="oksung-is-visible" value="1" <?php checked( $visible !== '0' ); ?>>
 			<p class="description">체크 해제 시 프론트 전체에서 숨깁니다. Admin·기존 부품 연결은 유지됩니다.</p>
 		</td>
 	</tr>
@@ -63,7 +68,9 @@ add_action( 'part_type_edit_form_fields', function ( $term ) {
 
 foreach ( [ 'created_part_type', 'edited_part_type' ] as $hook ) {
 	add_action( $hook, function ( $term_id ) {
-		if ( ! isset( $_POST['oksung_is_visible_present'] ) ) {
+		if ( ! isset( $_POST['oksung_is_visible_present'], $_POST['oksung_part_type_nonce'] )
+			|| ! wp_verify_nonce( $_POST['oksung_part_type_nonce'], 'oksung_part_type_visible' )
+			|| ! current_user_can( 'edit_term', $term_id ) ) {
 			return;
 		}
 		update_term_meta( $term_id, 'is_visible', isset( $_POST['oksung_is_visible'] ) ? '1' : '0' );
