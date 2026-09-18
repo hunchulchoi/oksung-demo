@@ -432,13 +432,23 @@ if ( ! $hero_img_url ) {
 
 		<div class="showroom-info">
 			<span class="showroom-number">INTERACTIVE VIEW / 01</span>
-			<!-- 페이지 최상위 단일 H1 -->
-			<h1>EXPLORE<br><span>THE BAG.</span></h1>
-			<p class="showroom-lead oksung-notice">
-
-				<strong><?php echo esc_html( oksung_t( '가방 위의 핫스팟을 선택하세요.' ) ); ?></strong><br>
-				<?php echo esc_html( oksung_t( '적용 위치를 확인한 뒤 관련 부품 컬렉션으로 바로 이동할 수 있습니다.' ) ); ?>
-			</p>
+			<h1 class="screen-reader-text"><?php echo esc_html( oksung_t( '가방 부품 디지털 쇼룸' ) ); ?></h1>
+			<ol class="showroom-hotspot-list" id="hotspotList">
+				<?php foreach ( $active_hotspots as $i => $ah ) : ?>
+					<?php $is_act = ( $initial_hotspot && $initial_hotspot['slot'] === $ah['slot'] ); ?>
+					<li>
+						<button type="button"
+								class="hotspot-item<?php echo $is_act ? ' active' : ''; ?>"
+								data-category="<?php echo esc_attr( $ah['category_slug'] ); ?>"
+								data-title="<?php echo esc_attr( $ah['title'] ); ?>"
+								aria-pressed="<?php echo $is_act ? 'true' : 'false'; ?>">
+							<span class="hotspot-num"><?php echo esc_html( $ah['badge'] ); ?></span>
+							<span class="hotspot-name"><?php echo esc_html( $ah['title'] ); ?></span>
+							<span class="hotspot-count"><?php echo esc_html( sprintf( oksung_t( '%d개' ), $ah['count'] ) ); ?></span>
+						</button>
+					</li>
+				<?php endforeach; ?>
+			</ol>
 			<div class="selected-part" aria-live="polite">
 				<small>Selected component</small>
 				<h2 id="hotspotTitle"><?php echo esc_html( $initial_hotspot ? $initial_hotspot['title'] : oksung_t( '부품을 선택하세요' ) ); ?></h2>

@@ -952,6 +952,73 @@ html.no-webgl .oksung-showroom .showroom-note {
 	color: white;
 }
 
+.oksung-showroom .showroom-hotspot-list {
+	list-style: none;
+	margin: 14px 0 26px;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.oksung-showroom .hotspot-item {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
+	padding: 10px 14px;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	color: #d5d9d6;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s;
+}
+
+.oksung-showroom .hotspot-item:hover {
+	background: rgba(255, 255, 255, 0.05);
+	border-color: #373b38;
+}
+
+.oksung-showroom .hotspot-item:focus-visible {
+	outline: 2px solid var(--acid);
+	outline-offset: 2px;
+}
+
+.oksung-showroom .hotspot-item.active {
+	background: rgba(214, 245, 66, 0.1);
+	border-color: rgba(214, 245, 66, 0.45);
+	color: white;
+}
+
+.oksung-showroom .hotspot-num {
+	font: 800 0.7rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+	color: var(--acid);
+	letter-spacing: 0.08em;
+	min-width: 24px;
+}
+
+.oksung-showroom .hotspot-name {
+	font-size: 0.95rem;
+	font-weight: 600;
+	flex: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.oksung-showroom .hotspot-count {
+	font-size: 0.75rem;
+	color: #929893;
+	flex: 0 0 auto;
+}
+
+.oksung-showroom .hotspot-item.active .hotspot-count {
+	color: var(--acid);
+}
+
 .oksung-showroom .selected-part {
 	border-top: 1px solid #373b38;
 	border-bottom: 1px solid #373b38;

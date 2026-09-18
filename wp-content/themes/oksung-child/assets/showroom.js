@@ -199,15 +199,20 @@ document.addEventListener('DOMContentLoaded', () => {
 		});
 	}
 
-	function chooseHotspot(button) {
+	function chooseHotspot(button, opts) {
 		selectedHotspot = button.dataset.category;
 		const viewer = $('.bag-model');
-		if (viewer) {
+		if (viewer && !(opts && opts.keepRotation)) {
 			viewer.autoRotate = false;
 		}
 		$$('.part-dot').forEach((dot) => {
 			dot.classList.toggle('active', dot === button);
 			dot.setAttribute('aria-pressed', dot === button ? 'true' : 'false');
+		});
+		$$('#hotspotList .hotspot-item').forEach((item) => {
+			const on = item.dataset.category === selectedHotspot;
+			item.classList.toggle('active', on);
+			item.setAttribute('aria-pressed', on ? 'true' : 'false');
 		});
 
 		const titleEl = $('#hotspotTitle');
@@ -545,6 +550,36 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	initModel();
+
+	// 핫스팟 목록 클릭 → 해당 마커 선택
+	let tourPausedUntil = 0;
+	const pauseTour = () => { tourPausedUntil = Date.now() + 15000; };
+	$$('#hotspotList .hotspot-item').forEach((item) => {
+		item.addEventListener('click', () => {
+			pauseTour();
+			const dot = $(`#modelMount .part-dot[data-category="${item.dataset.category}"]`);
+			const fb = $(`.oksung-bag-map .oksung-hotspot[data-category="${item.dataset.category}"]`);
+			if (dot) {
+				chooseHotspot(dot);
+			} else if (fb) {
+				fb.click();
+			}
+		});
+	});
+
+	// 자동 투어: 마커를 순서대로 순회 (reduced-motion이면 비활성)
+	if (!prefersReducedMotion) {
+		let tourIdx = -1;
+		const stage = $('.showroom-stage');
+		if (stage) stage.addEventListener('pointerdown', pauseTour);
+		setInterval(() => {
+			if (document.hidden || Date.now() < tourPausedUntil) return;
+			const dots = $$('#modelMount .part-dot');
+			if (dots.length < 2) return;
+			tourIdx = (tourIdx + 1) % dots.length;
+			chooseHotspot(dots[tourIdx], { keepRotation: true });
+		}, 3500);
+	}
 
 	// Global error safety net for WebGL / model-viewer unhandled errors & promise rejections
 	const mvAlive = () => {
