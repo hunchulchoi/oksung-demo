@@ -133,6 +133,23 @@ if ( ! empty( $hidden_type_ids ) ) {
 }
 $parts_query = new WP_Query( $parts_args );
 
+// as3cf 오프로드 맵 일괄 로드 — attachment당 원격 검증 호출(느림)을 일회 쿼리로 대체
+$as3cf_map  = [];
+$as3cf_base = '';
+{
+	global $wpdb;
+	$items_table = $wpdb->prefix . 'as3cf_items';
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $items_table ) ) === $items_table ) {
+		foreach ( $wpdb->get_results( "SELECT source_id, path FROM {$items_table} WHERE source_type = 'media-library' AND is_verified = 1" ) as $row ) {
+			$as3cf_map[ (int) $row->source_id ] = $row->path;
+		}
+		$s3_endpoint = getenv( 'S3_PUBLIC_URL' ) ?: getenv( 'S3_ENDPOINT' );
+		if ( $s3_endpoint && getenv( 'S3_BUCKET' ) ) {
+			$as3cf_base = rtrim( $s3_endpoint, '/' ) . '/' . getenv( 'S3_BUCKET' ) . '/';
+		}
+	}
+}
+
 $products         = [];
 $unique_materials = [];
 $unique_sizes     = [];
@@ -206,9 +223,17 @@ if ( $parts_query->have_posts() ) {
 			$unique_colors[ $color ] = true;
 		}
 
-		$thumb_url = get_the_post_thumbnail_url( $pid, 'medium' );
+		$thumb_url = '';
+		$att_id    = (int) get_post_thumbnail_id( $pid );
+		if ( $as3cf_base && $att_id && isset( $as3cf_map[ $att_id ] ) ) {
+			$path = $as3cf_map[ $att_id ];
+			$meta = get_post_meta( $att_id, '_wp_attachment_metadata', true );
+			$file = is_array( $meta ) ? ( $meta['sizes']['medium']['file'] ?? null ) : null;
+			// 오프로드된 리사이즈는 원본과 같은 디렉터리 — 없으면 원본 사용
+			$thumb_url = $as3cf_base . ( $file ? dirname( $path ) . '/' . $file : $path );
+		}
 		if ( ! $thumb_url ) {
-			$thumb_url = '';
+			$thumb_url = get_the_post_thumbnail_url( $pid, 'medium' ) ?: '';
 		}
 
 		$clean_title = html_entity_decode( get_the_title(), ENT_QUOTES, 'UTF-8' );
@@ -329,7 +354,7 @@ if ( ! is_wp_error( $all_terms ) ) {
 		'unique_colors'     => $unique_colors,
 		'categories'        => $categories,
 	];
-	set_transient( 'oksung_showroom_payload_' . ( $payload_lang ?: 'ko' ), $payload, 10 * MINUTE_IN_SECONDS );
+	set_transient( 'oksung_showroom_payload_' . ( $payload_lang ?: 'ko' ), $payload, 0 );
 	}
 
 	$payload['hidden_type_ids'] = $hidden_type_ids;
