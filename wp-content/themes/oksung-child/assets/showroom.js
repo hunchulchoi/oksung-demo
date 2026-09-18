@@ -199,11 +199,25 @@ document.addEventListener('DOMContentLoaded', () => {
 		});
 	}
 
+	let baseRadius = null;
+
+	function focusCamera(dot) {
+		const viewer = $('.bag-model');
+		if (!viewer || !dot || !dot.dataset.position || typeof viewer.getCameraOrbit !== 'function') return;
+		const orbit = viewer.getCameraOrbit();
+		if (!baseRadius) baseRadius = orbit.radius;
+		viewer.cameraTarget = dot.dataset.position;
+		viewer.cameraOrbit = `${orbit.theta}rad ${orbit.phi}rad ${(baseRadius * 0.62).toFixed(3)}m`;
+	}
+
 	function chooseHotspot(button, opts) {
 		selectedHotspot = button.dataset.category;
 		const viewer = $('.bag-model');
 		if (viewer && !(opts && opts.keepRotation)) {
 			viewer.autoRotate = false;
+		}
+		if (opts && opts.focus) {
+			focusCamera(button);
 		}
 		$$('.part-dot').forEach((dot) => {
 			dot.classList.toggle('active', dot === button);
@@ -560,7 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const dot = $(`#modelMount .part-dot[data-category="${item.dataset.category}"]`);
 			const fb = $(`.oksung-bag-map .oksung-hotspot[data-category="${item.dataset.category}"]`);
 			if (dot) {
-				chooseHotspot(dot);
+				chooseHotspot(dot, { focus: true });
 			} else if (fb) {
 				fb.click();
 			}
@@ -577,7 +591,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const dots = $$('#modelMount .part-dot');
 			if (dots.length < 2) return;
 			tourIdx = (tourIdx + 1) % dots.length;
-			chooseHotspot(dots[tourIdx], { keepRotation: true });
+			chooseHotspot(dots[tourIdx], { keepRotation: true, focus: true });
 		}, 3500);
 	}
 
