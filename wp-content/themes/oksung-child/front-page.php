@@ -206,6 +206,7 @@ if ( $parts_query->have_posts() ) {
 			$thumb_url = '';
 		}
 
+		$clean_title = html_entity_decode( get_the_title(), ENT_QUOTES, 'UTF-8' );
 		$desc = get_the_excerpt();
 		if ( ! $desc ) {
 			$spec_summary = [];
@@ -214,16 +215,17 @@ if ( $parts_query->have_posts() ) {
 					$spec_summary[] = $sp['key'] . ': ' . $sp['value'];
 				}
 			}
-			$desc = ! empty( $spec_summary ) ? implode( ' · ', $spec_summary ) : get_the_title();
+			$desc = ! empty( $spec_summary ) ? implode( ' · ', $spec_summary ) : $clean_title;
 		}
+		$desc = html_entity_decode( $desc, ENT_QUOTES, 'UTF-8' );
 
 		$lower_col  = strtolower( trim( $color ) );
 		$swatch_hex = $color_swatch_map[ $lower_col ] ?? '#484b49';
 
 		$products[] = [
 			'code'         => get_post_field( 'post_name', $pid ),
-			'name'         => get_the_title(),
-			'category'     => $first_term_name,
+			'name'         => $clean_title,
+			'category'     => html_entity_decode( $first_term_name, ENT_QUOTES, 'UTF-8' ),
 			'categorySlug' => $first_term_slug,
 			'material'     => $material,
 			'size'         => $size,

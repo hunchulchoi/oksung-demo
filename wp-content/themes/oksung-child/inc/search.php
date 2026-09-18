@@ -98,7 +98,7 @@ add_action( 'rest_api_init', function () {
 				$src   = $thumb ? wp_get_attachment_image_src( $thumb, 'thumbnail' ) : null;
 				$out[] = [
 					'id'    => $p->ID,
-					'title' => get_the_title( $p ),
+					'title' => html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
 					'type'  => is_wp_error( $types ) ? [] : $types,
 					'thumb' => $src ? $src[0] : null,
 					'url'   => get_permalink( $p ),
