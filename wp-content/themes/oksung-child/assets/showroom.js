@@ -364,8 +364,14 @@ document.addEventListener('DOMContentLoaded', () => {
 	function hasWebGL() {
 		try {
 			const canvas = document.createElement('canvas');
-			const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-			return Boolean(gl && gl instanceof WebGLRenderingContext);
+			const gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true }) ||
+			         canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: true });
+			const ok = Boolean(gl && gl instanceof WebGLRenderingContext);
+			if (gl && gl.getExtension) {
+				const ext = gl.getExtension('WEBGL_lose_context');
+				if (ext) ext.loseContext();
+			}
+			return ok;
 		} catch (e) {
 			return false;
 		}
@@ -395,18 +401,30 @@ document.addEventListener('DOMContentLoaded', () => {
 		const hotspots = $$('.oksung-bag-map .oksung-hotspot');
 		hotspots.forEach((hs) => {
 			hs.onclick = (e) => {
-				const label = (hs.getAttribute('aria-label') || hs.textContent || '').trim();
-				const matchedCat = categories.find((c) =>
-					c.label.toLowerCase().includes(label.toLowerCase()) ||
-					label.toLowerCase().includes(c.label.toLowerCase())
-				);
+				const catSlug = hs.dataset.category || '';
+				const title = hs.dataset.title || hs.getAttribute('aria-label') || '';
+
+				// Direct 1:1 match by category slug, fallback to exact label match
+				let matchedCat = catSlug ? categories.find((c) => c.id === catSlug) : null;
+				if (!matchedCat && title) {
+					matchedCat = categories.find((c) => c.label.trim().toLowerCase() === title.trim().toLowerCase());
+				}
+
 				if (matchedCat) {
 					e.preventDefault();
+					selectedHotspot = matchedCat.id;
 					moveToProducts(matchedCat.id);
+
 					const titleEl = $('#hotspotTitle');
 					const copyEl = $('#hotspotCopy');
+					const findBtn = $('#findProducts');
 					if (titleEl) titleEl.textContent = matchedCat.label;
 					if (copyEl) copyEl.textContent = `${matchedCat.label} 컬렉션을 탐색합니다.`;
+					if (findBtn) {
+						findBtn.textContent = `${matchedCat.label} ${matchedCat.count}개 보기`;
+					}
+
+					hotspots.forEach((other) => other.classList.toggle('is-active', other === hs));
 				}
 			};
 		});
@@ -423,6 +441,17 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (!hasWebGL() || document.documentElement.classList.contains('no-webgl') || !mount || !template) {
 			showFallback();
 			return;
+		}
+
+		// Guard against model-viewer script block or network timeout
+		if (window.customElements) {
+			const timeout = setTimeout(() => {
+				if (!customElements.get('model-viewer')) {
+					console.warn('model-viewer custom element load timed out, showing fallback');
+					showFallback();
+				}
+			}, 3500);
+			customElements.whenDefined('model-viewer').then(() => clearTimeout(timeout));
 		}
 
 		try {
@@ -468,9 +497,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	initModel();
 
-	// Global error safety net for WebGL / model-viewer unhandled errors
+	// Global error safety net for WebGL / model-viewer unhandled errors & promise rejections
 	window.addEventListener('error', (e) => {
-		if (e.message && (e.message.includes('WebGL') || e.message.includes('isPresenting'))) {
+		if (e.message && (e.message.includes('WebGL') || e.message.includes('isPresenting') || e.message.includes('model-viewer'))) {
+			showFallback();
+		}
+	});
+	window.addEventListener('unhandledrejection', (e) => {
+		const reason = e.reason ? (e.reason.message || String(e.reason)) : '';
+		if (reason.includes('WebGL') || reason.includes('isPresenting') || reason.includes('model-viewer')) {
 			showFallback();
 		}
 	});

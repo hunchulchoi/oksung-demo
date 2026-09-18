@@ -30,12 +30,20 @@ add_filter( 'as3cf_aws_s3_url_domain', function ( $domain ) {
 	$endpoint = getenv( 'S3_PUBLIC_URL' ) ?: getenv( 'S3_ENDPOINT' );
 	if ( $endpoint ) {
 		$host = parse_url( $endpoint, PHP_URL_HOST );
+		$port = parse_url( $endpoint, PHP_URL_PORT );
 		if ( $host ) {
-			return $host . '/' . getenv( 'S3_BUCKET' );
+			$host_with_port = $port ? "{$host}:{$port}" : $host;
+			return $host_with_port . '/' . getenv( 'S3_BUCKET' );
 		}
 	}
 	return $domain;
 } );
 add_filter( 'as3cf_aws_s3_bucket_in_path', '__return_true' );
-add_filter( 'as3cf_use_ssl', '__return_true' );
+add_filter( 'as3cf_use_ssl', function () {
+	$endpoint = getenv( 'S3_PUBLIC_URL' ) ?: getenv( 'S3_ENDPOINT' );
+	if ( $endpoint ) {
+		return parse_url( $endpoint, PHP_URL_SCHEME ) === 'https';
+	}
+	return true;
+} );
 

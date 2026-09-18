@@ -26,18 +26,27 @@ $visible = array_values( array_filter(
 	] );
 	?>
 	<?php foreach ( $visible as $h ) : ?>
+		<?php
+		$terms    = wp_get_post_terms( $h['part_id'], 'part_type' );
+		$cat_slug = ( ! empty( $terms ) && ! is_wp_error( $terms ) ) ? $terms[0]->slug : '';
+		$cat_name = ( ! empty( $terms ) && ! is_wp_error( $terms ) ) ? $terms[0]->name : '';
+		$label    = $h['label'] !== '' ? $h['label'] : ( $cat_name ?: get_the_title( $h['part_id'] ) );
+		?>
 		<a class="oksung-hotspot"
 		   href="<?php echo esc_url( get_permalink( $h['part_id'] ) ); ?>"
-		   aria-label="<?php echo esc_attr( $h['label'] !== '' ? $h['label'] : get_the_title( $h['part_id'] ) ); ?>"
+		   data-category="<?php echo esc_attr( $cat_slug ); ?>"
+		   data-category-name="<?php echo esc_attr( $cat_name ); ?>"
+		   data-title="<?php echo esc_attr( $label ); ?>"
+		   aria-label="<?php echo esc_attr( $label ); ?>"
 		   style="left:<?php echo esc_attr( $h['x'] ); ?>%;top:<?php echo esc_attr( $h['y'] ); ?>%;width:<?php echo esc_attr( $h['w'] ); ?>%;height:<?php echo esc_attr( $h['h'] ); ?>%;">
 			<span class="oksung-hotspot-dot"></span>
-			<span class="oksung-hotspot-label" aria-hidden="true"><?php echo esc_html( $h['label'] !== '' ? $h['label'] : get_the_title( $h['part_id'] ) ); ?></span>
+			<span class="oksung-hotspot-label" aria-hidden="true"><?php echo esc_html( $label ); ?></span>
 		</a>
 	<?php endforeach; ?>
 </div>
 
 <?php if ( $visible ) : ?>
-	<nav class="oksung-hotspot-list" aria-label="<?php echo esc_attr( oksung_t('가방 부품 바로가기') ); ?>">
+	<nav class="oksung-hotspot-list screen-reader-text" aria-label="<?php echo esc_attr( oksung_t('가방 부품 바로가기') ); ?>">
 		<ul>
 			<?php foreach ( $visible as $h ) : ?>
 				<li>

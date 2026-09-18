@@ -870,10 +870,6 @@ body.home .site-main.oksung-showroom {
 	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
-.oksung-showroom .showroom-fallback .oksung-hotspot-list {
-	display: none;
-}
-
 .oksung-showroom .showroom-fallback[data-active="true"],
 .oksung-showroom.is-fallback .showroom-fallback,
 html.no-webgl .oksung-showroom .showroom-fallback,

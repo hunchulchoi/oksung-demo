@@ -336,8 +336,14 @@ if ( ! $hero_img_url ) {
 		function checkWebGL() {
 			try {
 				var canvas = document.createElement('canvas');
-				var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-				return !!(gl && gl instanceof WebGLRenderingContext);
+				var gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true }) ||
+				         canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: true });
+				var ok = !!(gl && gl instanceof WebGLRenderingContext);
+				if (gl && gl.getExtension) {
+					var ext = gl.getExtension('WEBGL_lose_context');
+					if (ext) ext.loseContext();
+				}
+				return ok;
 			} catch (e) {
 				return false;
 			}
@@ -388,7 +394,7 @@ if ( ! $hero_img_url ) {
 			<div class="model-mount" id="modelMount"></div>
 			<div class="model-badge" style="display: none;">DRAG TO ROTATE · SCROLL TO ZOOM</div>
 			<div class="showroom-note" style="display: none;"><?php echo esc_html( oksung_t( '3D 마커가 가방 위치에 고정됩니다' ) ); ?></div>
-			<div class="showroom-fallback" id="showroomFallback" data-active="true">
+			<div class="showroom-fallback" id="showroomFallback">
 				<?php get_template_part( 'template-parts/bag', 'map' ); ?>
 			</div>
 			<noscript>
