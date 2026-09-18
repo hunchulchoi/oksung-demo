@@ -54,3 +54,25 @@ python3 -m unittest discover -s tests -v
 - 웹 glTF PBR용 텍스처 연결·내장 및 Blender 재가져오기는 검증했으나 브라우저 GPU 렌더는 미검증. 웹 환경맵/노출에 따라 색과 반사가 달라질 수 있다.
 - AO는 별도 베이크하지 않았다. 봉제선은 전면 위주이며 후면에 새 봉제선을 추가하지 않았다.
 - 국소 베벨/음영 보강으로 원본 실루엣을 보존한다. 전면 리토폴로지나 고밀도 조각 수준의 곡면 재모델링은 하지 않았다.
+
+## 웹 배포용 경량 버전
+
+용량 피드백에 따라 `backpack-web.glb`를 별도로 추가했다. 웹에는 이 파일 사용을 권장한다.
+
+| 버전 | 용량 | 용도 |
+| --- | ---: | --- |
+| backpack-enhanced.glb | 7,448,708 bytes | 고품질 보관·확대 확인 |
+| backpack-web.glb | 1,389,776 bytes | 웹 쇼룸 배포 후보 |
+
+- 약 81.34% 감소. BaseColor는 1024px JPEG(quality 85), tangent normal은 1024px PNG, roughness/metallic은 512px PNG.
+- normal 축소 후 벡터를 다시 정규화했다. 색상 맵만 손실 압축을 적용하고 데이터 맵은 PNG로 유지했다.
+- GLB 내부의 이미지 bufferView만 교체했다. 기존 메시/인덱스/노멀/UV/탄젠트 이진 데이터, 노드 transform, accessor와 scene은 변경하지 않았다. 테스트에서 양 파일의 실제 데이터 동일성을 직접 대조한다.
+- 고품질 .blend/.glb SHA-256 보존 확인. Draco·KTX2 등 별도 로더 확장을 요구하지 않는다.
+- 실제 내보낸 파일을 Blender에 다시 가져와 `renders/web.png`로 렌더하고 육안 확인했다. 7개 테스트 통과. `docs/web-validation.json`에 크기·해시·좌표 검증 수치를 남겼다.
+- 아주 가까이 확대하면 2K 버전보다 원단·가죽의 미세 질감이 줄어든다. 실제 브라우저/모바일 GPU 성능은 미검증이다. 기존 운영 사이트 모델은 자동 교체하지 않았다.
+- 이는 디자인 변경 없이 텍스처 해상도와 인코딩만 바꾸는 경량화 작업으로, 프로젝트 지침의 간단한 개발 검수 예외를 적용했다.
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b -t 6 --python scripts/optimize_web.py
+python3 -m unittest discover -s tests -v
+```
