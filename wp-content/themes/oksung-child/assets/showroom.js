@@ -482,8 +482,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (mount) mount.innerHTML = '';
 		const badge = $('.model-badge');
 		if (badge) badge.style.display = 'none';
-		const note = $('.showroom-note');
-		if (note) note.style.display = 'none';
 		const help = $('.showroom-help');
 		if (help) help.textContent = t('fallbackHelp', '가방 이미지의 마커를 클릭하거나 아래 목록에서 부품을 확인하세요.');
 		initFallbackHotspots();
@@ -527,7 +525,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		const template = $('#bag-model-template');
 		const fallback = $('#showroomFallback') || $('.showroom-fallback');
 		const badge = $('.model-badge');
-		const note = $('.showroom-note');
 		const showroomEl = $('.oksung-showroom');
 
 		if (!mount || !template) {
