@@ -792,29 +792,6 @@ html.js .oksung-reveal.is-visible {
 	--progress-bar-height: 3px;
 }
 
-.oksung-showroom .showroom-note {
-	position: absolute;
-	z-index: 4;
-	left: 32px;
-	bottom: 28px;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	font-size: 0.8rem;
-	font-weight: 750;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	pointer-events: none;
-	color: white;
-}
-
-.oksung-showroom .showroom-note::before {
-	content: "";
-	width: 34px;
-	height: 1px;
-	background: var(--acid);
-}
-
 .oksung-showroom .model-badge {
 	position: absolute;
 	z-index: 4;
@@ -910,11 +887,9 @@ html.no-webgl .oksung-showroom .showroom-fallback,
 .oksung-showroom.is-fallback .bag-model,
 .oksung-showroom.is-fallback .model-mount,
 .oksung-showroom.is-fallback .model-badge,
-.oksung-showroom.is-fallback .showroom-note,
 html.no-webgl .oksung-showroom .bag-model,
 html.no-webgl .oksung-showroom .model-mount,
-html.no-webgl .oksung-showroom .model-badge,
-html.no-webgl .oksung-showroom .showroom-note {
+html.no-webgl .oksung-showroom .model-badge {
 	display: none !important;
 }
 

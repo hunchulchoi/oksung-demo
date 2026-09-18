@@ -97,12 +97,12 @@ if ( ! $hero_img_url ) {
 			</template>
 			<div class="model-mount" id="modelMount"></div>
 			<div class="model-badge" style="display: none;">DRAG TO ROTATE · SCROLL TO ZOOM</div>
-			<div class="showroom-note" style="display: none;"><?php echo esc_html( oksung_t( '3D 마커가 가방 위치에 고정됩니다' ) ); ?></div>
+
 			<div class="showroom-fallback" id="showroomFallback">
 				<?php get_template_part( 'template-parts/bag', 'map' ); ?>
 			</div>
 			<noscript>
-				<style>.showroom-fallback{display:block!important} .model-badge,.showroom-note{display:none!important}</style>
+				<style>.showroom-fallback{display:block!important} .model-badge{display:none!important}</style>
 			</noscript>
 		</div>
 
