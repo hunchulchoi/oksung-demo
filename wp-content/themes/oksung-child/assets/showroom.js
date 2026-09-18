@@ -563,14 +563,13 @@ document.addEventListener('DOMContentLoaded', () => {
 				});
 			}
 
-			// Hide fallback, show 3D badge and note
+			// Hide fallback, show 3D badge
 			if (fallback) {
 				fallback.hidden = true;
 				fallback.removeAttribute('data-active');
 				fallback.style.display = 'none';
 			}
 			if (badge) badge.style.display = 'flex';
-			if (note) note.style.display = 'block';
 
 			// Bind 3D hotspot events
 			mount.querySelectorAll('.part-dot').forEach((dot) => {
