@@ -206,8 +206,15 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (!viewer || !dot || !dot.dataset.position || typeof viewer.getCameraOrbit !== 'function') return;
 		const orbit = viewer.getCameraOrbit();
 		if (!baseRadius) baseRadius = orbit.radius;
+		let theta = orbit.theta;
+		if (dot.dataset.normal) {
+			const n = dot.dataset.normal.trim().split(/\s+/).map((v) => parseFloat(v));
+			if (n.length >= 3 && (Math.abs(n[0]) + Math.abs(n[2])) > 0.01) {
+				theta = Math.atan2(n[0], n[2]);
+			}
+		}
 		viewer.cameraTarget = dot.dataset.position;
-		viewer.cameraOrbit = `${orbit.theta}rad ${orbit.phi}rad ${(baseRadius * 0.62).toFixed(3)}m`;
+		viewer.cameraOrbit = `${theta}rad ${orbit.phi}rad ${(baseRadius * 0.62).toFixed(3)}m`;
 	}
 
 	function chooseHotspot(button, opts) {
