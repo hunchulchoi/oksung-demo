@@ -1,0 +1,35 @@
+{
+  "sha256": {
+    "backpack-enhanced.glb": "a9e8cc2d3d8107646258a82ab1983e4f63e07784c2014a76797616d92d1f3858",
+    "backpack-enhanced.blend": "55f3893b8a6062718a4ed3ca4b3f7c4cb28ada28e7d25f2b6390e9e4e2637366",
+    "backpack-web.glb": "132b461f9ad7d7bdd718e875155aa4488c6c0a10f160503629dd97d83d4636be"
+  },
+  "original_bytes": 7448708,
+  "web_bytes": 1389776,
+  "reduction_percent": 81.34205287682106,
+  "textures": {
+    "basecolor": {
+      "resolution": 1024,
+      "format": "JPEG",
+      "bytes": 105811
+    },
+    "orm": {
+      "resolution": 512,
+      "format": "PNG",
+      "bytes": 199999
+    },
+    "normal": {
+      "resolution": 1024,
+      "format": "PNG",
+      "bytes": 546423
+    }
+  },
+  "geometry_buffer_views_identical": true,
+  "max_geometry_delta": 1.4901161193847656e-07,
+  "max_bounds_delta": 8.940696716308594e-08,
+  "roundtrip_rendered": true,
+  "limitations": [
+    "Actual browser/mobile GPU performance untested",
+    "Less texture detail at extreme zoom than 2K master"
+  ]
+}

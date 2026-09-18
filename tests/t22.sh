@@ -21,7 +21,7 @@ check "자동완성 REST 라우트 존재" \
   "$WP eval '\$r=rest_get_server()->get_routes(); exit(isset(\$r[\"/oksung/v1/search-parts\"])?0:1);'"
 
 check "REST 결과: 제목+유형+썸네일+링크" \
-  "curl -s 'http://localhost:8091/wp-json/oksung/v1/search-parts?q=스트랩' | python3 -c 'import sys,json;d=json.load(sys.stdin);exit(0 if d and all(k in d[0] for k in (\"title\",\"type\",\"thumb\",\"url\")) and \"sample-strap\" in d[0][\"url\"] else 1)'"
+  "curl -s 'http://localhost:8091/wp-json/oksung/v1/search-parts?q=PAD' | python3 -c 'import sys,json;d=json.load(sys.stdin);exit(0 if d and all(k in d[0] for k in (\"title\",\"type\",\"thumb\",\"url\")) and \"pad\" in d[0][\"url\"] else 1)'"
 
 check "REST 숨김 유형 part 제외" \
   "curl -s 'http://localhost:8091/wp-json/oksung/v1/search-parts?q=내부부속' | python3 -c 'import sys,json;d=json.load(sys.stdin);exit(0 if d==[] else 1)'"

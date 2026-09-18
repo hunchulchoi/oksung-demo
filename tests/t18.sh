@@ -24,28 +24,40 @@ check "part_type taxonomy 인덱스" \
 # 인덱스 빌드 후 실제 검색
 $WP eval 'if(function_exists("relevanssi_build_index")) relevanssi_build_index();' >/dev/null 2>&1
 
-check "제목 검색 (샘플 — 타이틀 키워드)" \
-  "curl -s 'http://localhost:8091/?s=샘플' | grep -q 'oksung-part-card'"
+check "제목 검색 (타이틀 키워드 PAD)" \
+  "curl -s 'http://localhost:8091/?s=PAD&post_type=part' | grep -q 'oksung-part-card'"
 
 check "spec 값 검색 (specs serialized → 확장)" \
-  "$WP eval 'foreach (get_posts([\"post_type\"=>\"part\",\"post_status\"=>\"publish\",\"posts_per_page\"=>-1,\"fields\"=>\"ids\"]) as \$p) { \$s=oksung_part_specs(\$p); if (\$s) { \$q=new WP_Query([\"s\"=>\"145mm\",\"post_type\"=>\"part\",\"relevanssi\"=>true]); exit(\$q->found_posts>0 ? 0 : 1); } } exit(1);'"
+  "$WP eval '\$q=new WP_Query([\"s\"=>\"TPU\",\"post_type\"=>\"part\",\"relevanssi\"=>true]); exit(\$q->found_posts>0 ? 0 : 1);'"
 
-check "유형명 검색 (바스켓)" \
-  "curl -s 'http://localhost:8091/?s=바스켓' | grep -q 'oksung-part-card'"
+check "유형명 검색 (지퍼 풀)" \
+  "curl -s 'http://localhost:8091/?s=지퍼%20풀&post_type=part' | grep -q 'oksung-part-card'"
 
-check "숨김 유형 part 결과 제외" \
-  "curl -s 'http://localhost:8091/?s=내부부속' | python3 -c 'import sys,re; t=sys.stdin.read(); m=re.findall(r\"oksung-part-card\",t); exit(0 if len(m)==0 else 1)'"
+# 숨김 유형 fixture: 실데이터 part에 숨김 term 임시 부여 → 검색 제외 확인
+HT=$($WP eval '$t=get_term_by("slug","t18-hid-type","part_type"); if(!$t){$r=wp_insert_term("t18hid","part_type",["slug"=>"t18-hid-type"]); $t=is_array($r)?get_term($r["term_id"]):null;} $tid=$t?$t->term_id:0; if($tid)update_term_meta($tid,"is_visible","0"); $pad=get_page_by_path("pad-01",OBJECT,"part"); $sid=get_term_by("slug","shoulder-pad-1","part_type")->term_id; wp_set_post_terms($pad->ID,$tid?[$tid,$sid]:[$sid],"part_type"); echo $tid;' 2>/dev/null)
+HIDDEN_OK=1
+for i in 1 2 3 4 5; do
+  curl -s 'http://localhost:8091/?s=PAD&post_type=part' | grep -q 'part/pad-01' || { HIDDEN_OK=0; break; }
+  sleep 1
+done
+check "숨김 유형 part 결과 제외"       "[ $HIDDEN_OK -eq 0 ]"
 
 HP=$(curl -s http://localhost:8091/)
 check "홈에 검색 폼"                  "echo \"\$HP\" | grep -q 'oksung-search'"
 check "폼에 label+submit"             "echo \"\$HP\" | grep -q 'oksung-search' && echo \"\$HP\" | grep -qE '<label[^>]*>[^<]*검색' && echo \"\$HP\" | grep -q 'type=\"submit\"'"
 
-TA=$(curl -s "http://localhost:8091/type/basket/")
+TA=$(curl -s "http://localhost:8091/type/zp/")
 check "유형 archive에 검색 폼"         "echo \"\$TA\" | grep -q 'oksung-search'"
 
-SR=$(curl -s "http://localhost:8091/?s=스트랩")
-check "결과 카드에 썸네일·제목·링크"    "echo \"\$SR\" | grep -q 'oksung-card-img' && echo \"\$SR\" | grep -q 'oksung-card-title' && echo \"\$SR\" | grep -q 'part/sample-strap-1'"
-check "검색어 유지 (input value)"      "echo \"\$SR\" | grep -q 'value=\"스트랩\"'"
+# fixture 해제 후 카드 검증
+$WP eval '$pad=get_page_by_path("pad-01",OBJECT,"part"); wp_set_post_terms($pad->ID,[get_term_by("slug","shoulder-pad-1","part_type")->term_id],"part_type"); $t=get_term_by("slug","t18-hid-type","part_type"); if($t)wp_delete_term($t->term_id,"part_type"); $z=get_term_by("slug","0","part_type"); if($z)wp_delete_term($z->term_id,"part_type");' >/dev/null 2>&1
+for i in 1 2 3 4 5; do
+  SR=$(curl -s "http://localhost:8091/?s=PAD&post_type=part")
+  echo "$SR" | grep -q 'part/pad-01' && break
+  sleep 1
+done
+check "결과 카드에 썸네일·제목·링크"    "echo \"\$SR\" | grep -q 'oksung-card-img' && echo \"\$SR\" | grep -q 'oksung-card-title' && echo \"\$SR\" | grep -q 'part/pad-01'"
+check "검색어 유지 (input value)"      "echo \"\$SR\" | grep -q 'value=\"PAD\"'"
 
 EMPTY=$(curl -s "http://localhost:8091/?s=zzznoresultzzz")
 check "빈 결과 메시지"                 "echo \"\$EMPTY\" | grep -q '검색 결과가 없습니다'"
@@ -56,10 +68,10 @@ check "Relevanssi 미설치 경고 훅 존재" \
 # 비활성 시 네이티브 폴백 금지
 $WP plugin deactivate relevanssi >/dev/null 2>&1
 check "Relevanssi 비활성 시 결과 0건 (폴백 없음)" \
-  "! curl -s 'http://localhost:8091/?s=스트랩' | grep -q 'oksung-part-card'"
+  "! curl -s 'http://localhost:8091/?s=PAD&post_type=part' | grep -q 'oksung-part-card'"
 $WP plugin activate relevanssi >/dev/null 2>&1
 for i in 1 2 3; do $WP plugin is-active relevanssi >/dev/null 2>&1 && break; sleep 1; done
 check "재활성 후 검색 복구" \
-  "curl -s 'http://localhost:8091/?s=스트랩' | grep -q 'oksung-part-card'"
+  "curl -s 'http://localhost:8091/?s=PAD&post_type=part' | grep -q 'oksung-part-card'"
 
 exit $FAIL

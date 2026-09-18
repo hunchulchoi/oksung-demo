@@ -199,15 +199,41 @@ document.addEventListener('DOMContentLoaded', () => {
 		});
 	}
 
-	function chooseHotspot(button) {
+	let baseRadius = null;
+
+	function focusCamera(dot) {
+		const viewer = $('.bag-model');
+		if (!viewer || !dot || !dot.dataset.position || typeof viewer.getCameraOrbit !== 'function') return;
+		const orbit = viewer.getCameraOrbit();
+		if (!baseRadius) baseRadius = orbit.radius;
+		let theta = orbit.theta;
+		if (dot.dataset.normal) {
+			const n = dot.dataset.normal.trim().split(/\s+/).map((v) => parseFloat(v));
+			if (n.length >= 3 && (Math.abs(n[0]) + Math.abs(n[2])) > 0.01) {
+				theta = Math.atan2(n[0], n[2]);
+			}
+		}
+		viewer.cameraTarget = dot.dataset.position;
+		viewer.cameraOrbit = `${theta}rad ${orbit.phi}rad ${(baseRadius * 0.62).toFixed(3)}m`;
+	}
+
+	function chooseHotspot(button, opts) {
 		selectedHotspot = button.dataset.category;
 		const viewer = $('.bag-model');
-		if (viewer) {
+		if (viewer && !(opts && opts.keepRotation)) {
 			viewer.autoRotate = false;
+		}
+		if (opts && opts.focus) {
+			focusCamera(button);
 		}
 		$$('.part-dot').forEach((dot) => {
 			dot.classList.toggle('active', dot === button);
 			dot.setAttribute('aria-pressed', dot === button ? 'true' : 'false');
+		});
+		$$('#hotspotList .hotspot-item').forEach((item) => {
+			const on = item.dataset.category === selectedHotspot;
+			item.classList.toggle('active', on);
+			item.setAttribute('aria-pressed', on ? 'true' : 'false');
 		});
 
 		const titleEl = $('#hotspotTitle');
@@ -404,9 +430,11 @@ document.addEventListener('DOMContentLoaded', () => {
 	function hasWebGL() {
 		try {
 			const canvas = document.createElement('canvas');
-			const gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true }) ||
-			         canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: true });
-			const ok = Boolean(gl && gl instanceof WebGLRenderingContext);
+			const gl = canvas.getContext('webgl2') ||
+			         canvas.getContext('webgl', { failIfMajorPerformanceCaveat: false }) ||
+			         canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: false });
+			const ok = Boolean(gl && (gl instanceof WebGLRenderingContext ||
+			         (window.WebGL2RenderingContext && gl instanceof WebGL2RenderingContext)));
 			if (gl && gl.getExtension) {
 				const ext = gl.getExtension('WEBGL_lose_context');
 				if (ext) ext.loseContext();
@@ -417,9 +445,13 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 
-	function showFallback() {
+	function showFallback(reason) {
 		const showroomEl = $('.oksung-showroom');
-		if (showroomEl) showroomEl.classList.add('is-fallback');
+		if (showroomEl) {
+			showroomEl.classList.add('is-fallback');
+			if (reason) showroomEl.dataset.fallbackReason = reason;
+		}
+		console.warn('showroom: 3D fallback activated', reason || '(unknown)');
 		const fallback = $('#showroomFallback') || $('.showroom-fallback');
 		if (fallback) {
 			fallback.hidden = false;
@@ -478,8 +510,12 @@ document.addEventListener('DOMContentLoaded', () => {
 		const note = $('.showroom-note');
 		const showroomEl = $('.oksung-showroom');
 
-		if (!hasWebGL() || document.documentElement.classList.contains('no-webgl') || !mount || !template) {
-			showFallback();
+		if (!mount || !template) {
+			showFallback('missing-mount');
+			return;
+		}
+		if (!hasWebGL() || document.documentElement.classList.contains('no-webgl')) {
+			showFallback('no-webgl');
 			return;
 		}
 
@@ -487,10 +523,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (window.customElements) {
 			const timeout = setTimeout(() => {
 				if (!customElements.get('model-viewer')) {
-					console.warn('model-viewer custom element load timed out, showing fallback');
-					showFallback();
+					showFallback('custom-element-timeout');
 				}
-			}, 3500);
+			}, 8000);
 			customElements.whenDefined('model-viewer').then(() => clearTimeout(timeout));
 		}
 
@@ -501,8 +536,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			const modelViewer = mount.querySelector('.bag-model');
 			if (modelViewer) {
 				modelViewer.addEventListener('error', (err) => {
-					console.warn('model-viewer failed to load 3D model, showing fallback:', err);
-					showFallback();
+					console.warn('model-viewer failed to load 3D model:', err);
+					showFallback('model-load-error');
 				});
 				modelViewer.addEventListener('load', () => {
 					if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -530,23 +565,57 @@ document.addEventListener('DOMContentLoaded', () => {
 				selectedHotspot = activeDot.dataset.category || '';
 			}
 		} catch (e) {
-			console.warn('Failed to initialize 3D model, showing fallback:', e);
-			showFallback();
+			console.warn('Failed to initialize 3D model:', e);
+			showFallback('init-error');
 		}
 	}
 
 	initModel();
 
+	// 핫스팟 목록 클릭 → 해당 마커 선택
+	let tourPausedUntil = 0;
+	const pauseTour = () => { tourPausedUntil = Date.now() + 15000; };
+	$$('#hotspotList .hotspot-item').forEach((item) => {
+		item.addEventListener('click', () => {
+			pauseTour();
+			const dot = $(`#modelMount .part-dot[data-category="${item.dataset.category}"]`);
+			const fb = $(`.oksung-bag-map .oksung-hotspot[data-category="${item.dataset.category}"]`);
+			if (dot) {
+				chooseHotspot(dot, { focus: true });
+			} else if (fb) {
+				fb.click();
+			}
+		});
+	});
+
+	// 자동 투어: 마커를 순서대로 순회 (reduced-motion이면 비활성)
+	if (!prefersReducedMotion) {
+		let tourIdx = -1;
+		const stage = $('.showroom-stage');
+		if (stage) stage.addEventListener('pointerdown', pauseTour);
+		setInterval(() => {
+			if (document.hidden || Date.now() < tourPausedUntil) return;
+			const dots = $$('#modelMount .part-dot');
+			if (dots.length < 2) return;
+			tourIdx = (tourIdx + 1) % dots.length;
+			chooseHotspot(dots[tourIdx], { focus: true });
+		}, 3500);
+	}
+
 	// Global error safety net for WebGL / model-viewer unhandled errors & promise rejections
+	const mvAlive = () => {
+		const mv = $('#modelMount model-viewer');
+		return mv && mv.loaded;
+	};
 	window.addEventListener('error', (e) => {
-		if (e.message && (e.message.includes('WebGL') || e.message.includes('isPresenting') || e.message.includes('model-viewer'))) {
-			showFallback();
+		if (!mvAlive() && e.message && (e.message.includes('WebGL') || e.message.includes('isPresenting') || e.message.includes('model-viewer'))) {
+			showFallback('runtime-error');
 		}
 	});
 	window.addEventListener('unhandledrejection', (e) => {
 		const reason = e.reason ? (e.reason.message || String(e.reason)) : '';
-		if (reason.includes('WebGL') || reason.includes('isPresenting') || reason.includes('model-viewer')) {
-			showFallback();
+		if (!mvAlive() && (reason.includes('WebGL') || reason.includes('isPresenting') || reason.includes('model-viewer'))) {
+			showFallback('runtime-rejection');
 		}
 	});
 });

@@ -952,6 +952,73 @@ html.no-webgl .oksung-showroom .showroom-note {
 	color: white;
 }
 
+.oksung-showroom .showroom-hotspot-list {
+	list-style: none;
+	margin: 14px 0 26px;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.oksung-showroom .hotspot-item {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
+	padding: 10px 14px;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	color: #d5d9d6;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s;
+}
+
+.oksung-showroom .hotspot-item:hover {
+	background: rgba(255, 255, 255, 0.05);
+	border-color: #373b38;
+}
+
+.oksung-showroom .hotspot-item:focus-visible {
+	outline: 2px solid var(--acid);
+	outline-offset: 2px;
+}
+
+.oksung-showroom .hotspot-item.active {
+	background: rgba(214, 245, 66, 0.1);
+	border-color: rgba(214, 245, 66, 0.45);
+	color: white;
+}
+
+.oksung-showroom .hotspot-num {
+	font: 800 0.7rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+	color: var(--acid);
+	letter-spacing: 0.08em;
+	min-width: 24px;
+}
+
+.oksung-showroom .hotspot-name {
+	font-size: 0.95rem;
+	font-weight: 600;
+	flex: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.oksung-showroom .hotspot-count {
+	font-size: 0.75rem;
+	color: #929893;
+	flex: 0 0 auto;
+}
+
+.oksung-showroom .hotspot-item.active .hotspot-count {
+	color: var(--acid);
+}
+
 .oksung-showroom .selected-part {
 	border-top: 1px solid #373b38;
 	border-bottom: 1px solid #373b38;
@@ -2841,11 +2908,333 @@ html.no-webgl .oksung-showroom .showroom-note {
 	color: #854d0e;
 }
 
-.oksung-form-empty {
-	font-size: 1rem;
-	color: var(--oksung-muted);
-	padding: 2rem 0;
-	text-align: center;
 }
 
 
+/* ═══════════════════════════════════════════════════════════
+   Single Part — Technical Catalog Split
+   ═══════════════════════════════════════════════════════════ */
+
+/* --- Breadcrumb --- */
+.oksung-breadcrumb {
+	max-width: 1280px;
+	margin: 0 auto;
+	padding: 1.25rem 2rem 0;
+}
+
+.oksung-breadcrumb ol {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	font-size: 0.8125rem;
+	color: var(--oksung-muted);
+	font-family: var(--oksung-font);
+}
+
+.oksung-breadcrumb li + li::before {
+	content: "›";
+	margin-right: 0.25rem;
+}
+
+.oksung-breadcrumb a {
+	color: var(--oksung-muted);
+	text-decoration: none;
+	transition: color 0.2s var(--oksung-ease);
+}
+
+.oksung-breadcrumb a:hover {
+	color: var(--oksung-accent);
+}
+
+.oksung-breadcrumb [aria-current="page"] {
+	color: var(--oksung-ink);
+	font-weight: 600;
+}
+
+/* --- Split Layout --- */
+.oksung-part-split {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 3rem;
+	max-width: 1280px;
+	margin: 0 auto;
+	padding: 2rem;
+	align-items: start;
+}
+
+/* --- Media Pane (Left) --- */
+.oksung-part-media-pane {
+	position: sticky;
+	top: 2rem;
+}
+
+.oksung-part-media-pane .oksung-part-main {
+	border-radius: 12px;
+	overflow: hidden;
+	background: var(--oksung-surface);
+	border: 1px solid var(--oksung-line);
+	aspect-ratio: 1 / 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.oksung-part-media-pane .oksung-part-main img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.5s var(--oksung-ease);
+}
+
+.oksung-part-media-pane .oksung-part-main:hover img {
+	transform: scale(1.04);
+}
+
+.oksung-part-media-pane .oksung-no-image {
+	width: 100%;
+	height: 100%;
+	min-height: 320px;
+	background: var(--oksung-bg);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.oksung-part-media-pane .oksung-no-image::after {
+	content: "";
+	width: 64px;
+	height: 64px;
+	border: 2px dashed var(--oksung-line);
+	border-radius: 8px;
+}
+
+/* Gallery strip */
+.oksung-part-media-pane .oksung-part-gallery {
+	display: flex;
+	gap: 0.75rem;
+	margin-top: 1rem;
+	padding: 0;
+	list-style: none;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+
+.oksung-part-media-pane .oksung-part-gallery li {
+	flex: 0 0 80px;
+	border-radius: 8px;
+	overflow: hidden;
+	border: 1px solid var(--oksung-line);
+	cursor: pointer;
+	transition: border-color 0.2s var(--oksung-ease), transform 0.2s var(--oksung-ease);
+}
+
+.oksung-part-media-pane .oksung-part-gallery li:hover {
+	border-color: var(--oksung-accent);
+	transform: scale(1.02);
+}
+
+.oksung-part-media-pane .oksung-part-gallery li:active {
+	transform: scale(0.98);
+}
+
+.oksung-part-media-pane .oksung-part-gallery img {
+	width: 80px;
+	height: 80px;
+	object-fit: cover;
+	display: block;
+}
+
+/* --- Info Pane (Right) --- */
+.oksung-part-info-pane {
+	position: sticky;
+	top: 2rem;
+}
+
+/* Kicker */
+.oksung-part-kicker {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 0.75rem;
+	flex-wrap: wrap;
+}
+
+.oksung-part-badge {
+	display: inline-block;
+	padding: 0.25rem 0.75rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--oksung-accent);
+	background: var(--oksung-accent-soft);
+	border-radius: 4px;
+	font-family: var(--oksung-display);
+}
+
+.oksung-part-sku {
+	font-size: 0.75rem;
+	color: var(--oksung-muted);
+	font-family: var(--oksung-display);
+	letter-spacing: 0.02em;
+}
+
+/* Title */
+.oksung-part-info-pane .oksung-part-title {
+	font-family: var(--oksung-display);
+	font-size: clamp(1.5rem, 3vw, 2.25rem);
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--oksung-ink);
+	margin: 0 0 1.5rem;
+	word-break: keep-all;
+	text-wrap: balance;
+}
+
+/* Specs */
+.oksung-part-info-pane .oksung-specs {
+	margin-bottom: 1.5rem;
+	border: 1px solid var(--oksung-line);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.oksung-part-info-pane .oksung-specs h2 {
+	font-family: var(--oksung-font);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--oksung-muted);
+	padding: 0.75rem 1rem;
+	margin: 0;
+	background: var(--oksung-bg);
+	border-bottom: 1px solid var(--oksung-line);
+}
+
+.oksung-part-info-pane .oksung-specs table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.oksung-part-info-pane .oksung-specs th,
+.oksung-part-info-pane .oksung-specs td {
+	padding: 0.625rem 1rem;
+	font-size: 0.875rem;
+	font-family: var(--oksung-font);
+	border-bottom: 1px solid var(--oksung-line);
+}
+
+.oksung-part-info-pane .oksung-specs tr:last-child th,
+.oksung-part-info-pane .oksung-specs tr:last-child td {
+	border-bottom: none;
+}
+
+.oksung-part-info-pane .oksung-specs th {
+	color: var(--oksung-muted);
+	font-weight: 500;
+	text-align: left;
+	width: 35%;
+	white-space: nowrap;
+}
+
+.oksung-part-info-pane .oksung-specs td {
+	color: var(--oksung-ink);
+	font-weight: 600;
+}
+
+/* Description */
+.oksung-part-info-pane .oksung-part-desc {
+	margin-bottom: 1.5rem;
+	font-size: 0.9375rem;
+	line-height: 1.7;
+	color: var(--oksung-ink);
+	font-family: var(--oksung-font);
+	word-break: keep-all;
+}
+
+/* CTA Action */
+.oksung-part-action {
+	margin-bottom: 1.5rem;
+}
+
+.oksung-part-info-pane .oksung-inquiry-cta {
+	display: block;
+	width: 100%;
+	padding: 1rem 1.5rem;
+	background: var(--oksung-ink);
+	color: #fff;
+	font-family: var(--oksung-font);
+	font-size: 1rem;
+	font-weight: 600;
+	text-align: center;
+	text-decoration: none;
+	border-radius: 8px;
+	transition: transform 0.2s var(--oksung-ease), box-shadow 0.2s var(--oksung-ease);
+}
+
+.oksung-part-info-pane .oksung-inquiry-cta:hover {
+	transform: scale(1.02);
+	box-shadow: 0 8px 24px rgba(20, 20, 20, 0.18);
+}
+
+.oksung-part-info-pane .oksung-inquiry-cta:active {
+	transform: scale(0.98);
+}
+
+/* Trust Badges */
+.oksung-part-trust {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding: 1.25rem;
+	background: var(--oksung-bg);
+	border: 1px solid var(--oksung-line);
+	border-radius: 8px;
+}
+
+.oksung-trust-item {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+}
+
+.oksung-trust-item strong {
+	font-family: var(--oksung-display);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	color: var(--oksung-ink);
+	letter-spacing: 0.02em;
+}
+
+.oksung-trust-item span {
+	font-size: 0.75rem;
+	color: var(--oksung-muted);
+	font-family: var(--oksung-font);
+	line-height: 1.4;
+}
+
+/* --- Responsive: Single Part --- */
+@media (max-width: 768px) {
+	.oksung-part-split {
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+		padding: 1rem;
+	}
+
+	.oksung-part-media-pane,
+	.oksung-part-info-pane {
+		position: static;
+	}
+
+	.oksung-breadcrumb {
+		padding: 1rem 1rem 0;
+	}
+
+	.oksung-part-media-pane .oksung-part-main {
+		aspect-ratio: 4 / 3;
+	}
+}
