@@ -37,7 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	// Initial active hotspot
-	const activeDot = $('.oksung-showroom .part-dot.active') || $('.oksung-showroom .part-dot');
+	const templateDot = $('#bag-model-template')?.content?.querySelector('.part-dot.active');
+	const activeDot = $('.oksung-showroom .part-dot.active') || templateDot || $('.oksung-showroom .part-dot');
 	if (activeDot) {
 		selectedHotspot = activeDot.dataset.category || '';
 	}
@@ -307,11 +308,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	renderCategories();
 	filterProducts();
 
-	// Hotspot events
-	$$('.part-dot').forEach((dot) => {
-		dot.onclick = () => chooseHotspot(dot);
-	});
-
 	const findBtn = $('#findProducts');
 	if (findBtn) {
 		findBtn.onclick = () => moveToProducts(selectedHotspot || 'all');
@@ -368,7 +364,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	function hasWebGL() {
 		try {
 			const canvas = document.createElement('canvas');
-			return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+			const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+			return Boolean(gl && gl instanceof WebGLRenderingContext);
 		} catch (e) {
 			return false;
 		}
@@ -377,44 +374,99 @@ document.addEventListener('DOMContentLoaded', () => {
 	function showFallback() {
 		const showroomEl = $('.oksung-showroom');
 		if (showroomEl) showroomEl.classList.add('is-fallback');
-		const fallback = $('.showroom-fallback');
+		const fallback = $('#showroomFallback') || $('.showroom-fallback');
 		if (fallback) {
 			fallback.hidden = false;
 			fallback.setAttribute('data-active', 'true');
 			fallback.style.display = 'block';
 		}
-		const mv = $('.bag-model');
-		if (mv) {
-			try { mv.remove(); } catch (e) { mv.style.display = 'none'; }
-		}
+		const mount = $('#modelMount');
+		if (mount) mount.innerHTML = '';
 		const badge = $('.model-badge');
 		if (badge) badge.style.display = 'none';
 		const note = $('.showroom-note');
 		if (note) note.style.display = 'none';
+		const help = $('.showroom-help');
+		if (help) help.textContent = '가방 이미지의 마커를 클릭하거나 아래 목록에서 부품을 확인하세요.';
+		initFallbackHotspots();
 	}
 
-	if (!hasWebGL() || document.documentElement.classList.contains('no-webgl')) {
-		showFallback();
-	} else {
-		// Support fallback check if model-viewer failed or unsupported
-		const modelViewer = $('.bag-model');
-		if (modelViewer) {
-			modelViewer.addEventListener('error', (err) => {
-				console.warn('model-viewer failed to load 3D model, showing fallback:', err);
-				showFallback();
-			});
-			modelViewer.addEventListener('load', () => {
-				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-					modelViewer.autoRotate = false;
+	function initFallbackHotspots() {
+		const hotspots = $$('.oksung-bag-map .oksung-hotspot');
+		hotspots.forEach((hs) => {
+			hs.onclick = (e) => {
+				const label = (hs.getAttribute('aria-label') || hs.textContent || '').trim();
+				const matchedCat = categories.find((c) =>
+					c.label.toLowerCase().includes(label.toLowerCase()) ||
+					label.toLowerCase().includes(c.label.toLowerCase())
+				);
+				if (matchedCat) {
+					e.preventDefault();
+					moveToProducts(matchedCat.id);
+					const titleEl = $('#hotspotTitle');
+					const copyEl = $('#hotspotCopy');
+					if (titleEl) titleEl.textContent = matchedCat.label;
+					if (copyEl) copyEl.textContent = `${matchedCat.label} 컬렉션을 탐색합니다.`;
 				}
-			});
+			};
+		});
+	}
+
+	function initModel() {
+		const mount = $('#modelMount');
+		const template = $('#bag-model-template');
+		const fallback = $('#showroomFallback') || $('.showroom-fallback');
+		const badge = $('.model-badge');
+		const note = $('.showroom-note');
+		const showroomEl = $('.oksung-showroom');
+
+		if (!hasWebGL() || document.documentElement.classList.contains('no-webgl') || !mount || !template) {
+			showFallback();
+			return;
 		}
-		if (!window.customElements || !customElements.get('model-viewer')) {
-			window.addEventListener('load', () => {
-				if (!customElements.get('model-viewer')) showFallback();
+
+		try {
+			const clone = template.content.cloneNode(true);
+			mount.appendChild(clone);
+
+			const modelViewer = mount.querySelector('.bag-model');
+			if (modelViewer) {
+				modelViewer.addEventListener('error', (err) => {
+					console.warn('model-viewer failed to load 3D model, showing fallback:', err);
+					showFallback();
+				});
+				modelViewer.addEventListener('load', () => {
+					if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+						modelViewer.autoRotate = false;
+					}
+				});
+			}
+
+			// Hide fallback, show 3D badge and note
+			if (fallback) {
+				fallback.hidden = true;
+				fallback.removeAttribute('data-active');
+				fallback.style.display = 'none';
+			}
+			if (badge) badge.style.display = 'flex';
+			if (note) note.style.display = 'block';
+
+			// Bind 3D hotspot events
+			mount.querySelectorAll('.part-dot').forEach((dot) => {
+				dot.onclick = () => chooseHotspot(dot);
 			});
+
+			const activeDot = mount.querySelector('.part-dot.active') || mount.querySelector('.part-dot');
+			if (activeDot) {
+				selectedHotspot = activeDot.dataset.category || '';
+			}
+		} catch (e) {
+			console.warn('Failed to initialize 3D model, showing fallback:', e);
+			showFallback();
 		}
 	}
+
+	initModel();
 
 	// Global error safety net for WebGL / model-viewer unhandled errors
 	window.addEventListener('error', (e) => {

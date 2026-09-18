@@ -315,6 +315,18 @@ if ( ! is_wp_error( $all_terms ) ) {
 
 $model_url = get_stylesheet_directory_uri() . '/assets/vendor/backpack.glb';
 $inquiry_url = home_url( '/inquiry/' );
+
+$hero_img_url = '';
+$default_map_id = oksung_default_bag_map();
+if ( $default_map_id ) {
+	$map_data = oksung_bag_map( $default_map_id );
+	if ( ! empty( $map_data['bag_image'] ) ) {
+		$hero_img_url = wp_get_attachment_image_url( $map_data['bag_image'], 'full' );
+	}
+}
+if ( ! $hero_img_url ) {
+	$hero_img_url = get_stylesheet_directory_uri() . '/assets/brand/oksung-bag-hero.jpg';
+}
 ?>
 
 <main id="primary" class="site-main oksung-showroom">
@@ -324,71 +336,63 @@ $inquiry_url = home_url( '/inquiry/' );
 		function checkWebGL() {
 			try {
 				var canvas = document.createElement('canvas');
-				return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+				var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+				return !!(gl && gl instanceof WebGLRenderingContext);
 			} catch (e) {
 				return false;
 			}
 		}
 		if (!checkWebGL()) {
 			document.documentElement.classList.add('no-webgl');
-			document.addEventListener('DOMContentLoaded', function() {
-				var mv = document.querySelector('.bag-model');
-				if (mv) mv.remove();
-				var fb = document.querySelector('.showroom-fallback');
-				if (fb) {
-					fb.hidden = false;
-					fb.setAttribute('data-active', 'true');
-					fb.style.display = 'block';
-				}
-				var badge = document.querySelector('.model-badge');
-				if (badge) badge.style.display = 'none';
-				var note = document.querySelector('.showroom-note');
-				if (note) note.style.display = 'none';
-			});
 		}
 	})();
 	</script>
 	<section class="showroom oksung-hero" id="showroom" aria-label="<?php echo esc_attr( oksung_t( '가방 부품 디지털 쇼룸' ) ); ?>">
-		<div class="showroom-stage">
-			<model-viewer class="bag-model"
-						  src="<?php echo esc_url( $model_url ); ?>"
-						  alt="<?php echo esc_attr( oksung_t( '부품 적용 위치를 회전하며 확인할 수 있는 3D 백팩' ) ); ?>"
-						  camera-controls
-						  auto-rotate
-						  rotation-per-second="10deg"
-						  camera-orbit="-1.35deg 81.3deg 105%"
-						  min-camera-orbit="auto 45deg 75%"
-						  max-camera-orbit="auto 115deg 180%"
-						  interaction-prompt="auto"
-						  shadow-intensity="1.1"
-						  shadow-softness="0.9"
-						  exposure="1.08"
-						  tone-mapping="neutral"
-						  disable-pan>
-				<?php foreach ( $active_hotspots as $ah ) : ?>
-					<?php $is_act = ( $initial_hotspot && $initial_hotspot['slot'] === $ah['slot'] ); ?>
-					<button slot="<?php echo esc_attr( $ah['slot'] ); ?>"
-							class="part-dot<?php echo $is_act ? ' active' : ''; ?>"
-							data-position="<?php echo esc_attr( $ah['position'] ); ?>"
-							data-normal="<?php echo esc_attr( $ah['normal'] ); ?>"
-							data-category="<?php echo esc_attr( $ah['category_slug'] ); ?>"
-							data-category-name="<?php echo esc_attr( $ah['category_name'] ); ?>"
-							data-title="<?php echo esc_attr( $ah['title'] ); ?>"
-							data-copy="<?php echo esc_attr( $ah['copy'] ); ?>"
-							data-count="<?php echo (int) $ah['count']; ?>"
-							aria-pressed="<?php echo $is_act ? 'true' : 'false'; ?>"
-							aria-label="<?php echo esc_attr( sprintf( '%s 제품 보기', $ah['title'] ) ); ?>">
-						<span><?php echo esc_html( $ah['badge'] ); ?></span>
-					</button>
-				<?php endforeach; ?>
-			</model-viewer>
-			<div class="model-badge">DRAG TO ROTATE · SCROLL TO ZOOM</div>
-			<div class="showroom-note"><?php echo esc_html( oksung_t( '3D 마커가 가방 위치에 고정됩니다' ) ); ?></div>
-			<div class="showroom-fallback" hidden>
+		<div class="showroom-stage" id="showroomStage">
+			<!-- WebGL 지원 브라우저에서 동적으로 인스턴스화되는 3D 모델 템플릿 -->
+			<template id="bag-model-template">
+				<model-viewer class="bag-model"
+							  src="<?php echo esc_url( $model_url ); ?>"
+							  poster="<?php echo esc_url( $hero_img_url ); ?>"
+							  alt="<?php echo esc_attr( oksung_t( '부품 적용 위치를 회전하며 확인할 수 있는 3D 백팩' ) ); ?>"
+							  camera-controls
+							  auto-rotate
+							  rotation-per-second="10deg"
+							  camera-orbit="-1.35deg 81.3deg 105%"
+							  min-camera-orbit="auto 45deg 75%"
+							  max-camera-orbit="auto 115deg 180%"
+							  interaction-prompt="auto"
+							  shadow-intensity="1.1"
+							  shadow-softness="0.9"
+							  exposure="1.08"
+							  tone-mapping="neutral"
+							  disable-pan>
+					<?php foreach ( $active_hotspots as $ah ) : ?>
+						<?php $is_act = ( $initial_hotspot && $initial_hotspot['slot'] === $ah['slot'] ); ?>
+						<button slot="<?php echo esc_attr( $ah['slot'] ); ?>"
+								class="part-dot<?php echo $is_act ? ' active' : ''; ?>"
+								data-position="<?php echo esc_attr( $ah['position'] ); ?>"
+								data-normal="<?php echo esc_attr( $ah['normal'] ); ?>"
+								data-category="<?php echo esc_attr( $ah['category_slug'] ); ?>"
+								data-category-name="<?php echo esc_attr( $ah['category_name'] ); ?>"
+								data-title="<?php echo esc_attr( $ah['title'] ); ?>"
+								data-copy="<?php echo esc_attr( $ah['copy'] ); ?>"
+								data-count="<?php echo (int) $ah['count']; ?>"
+								aria-pressed="<?php echo $is_act ? 'true' : 'false'; ?>"
+								aria-label="<?php echo esc_attr( sprintf( '%s 제품 보기', $ah['title'] ) ); ?>">
+							<span><?php echo esc_html( $ah['badge'] ); ?></span>
+						</button>
+					<?php endforeach; ?>
+				</model-viewer>
+			</template>
+			<div class="model-mount" id="modelMount"></div>
+			<div class="model-badge" style="display: none;">DRAG TO ROTATE · SCROLL TO ZOOM</div>
+			<div class="showroom-note" style="display: none;"><?php echo esc_html( oksung_t( '3D 마커가 가방 위치에 고정됩니다' ) ); ?></div>
+			<div class="showroom-fallback" id="showroomFallback" data-active="true">
 				<?php get_template_part( 'template-parts/bag', 'map' ); ?>
 			</div>
 			<noscript>
-				<style>.showroom-fallback{display:block!important}</style>
+				<style>.showroom-fallback{display:block!important} .model-badge,.showroom-note{display:none!important}</style>
 			</noscript>
 		</div>
 

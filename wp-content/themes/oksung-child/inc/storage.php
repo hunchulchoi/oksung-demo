@@ -27,10 +27,15 @@ add_filter( 'as3cf_aws_s3_client_args', function ( $args ) {
 
 // 공개 URL: {endpoint}/{bucket}/{key} (path-style)
 add_filter( 'as3cf_aws_s3_url_domain', function ( $domain ) {
-	$endpoint = getenv( 'S3_ENDPOINT' );
+	$endpoint = getenv( 'S3_PUBLIC_URL' ) ?: getenv( 'S3_ENDPOINT' );
 	if ( $endpoint ) {
-		return parse_url( $endpoint, PHP_URL_HOST ) . '/' . getenv( 'S3_BUCKET' );
+		$host = parse_url( $endpoint, PHP_URL_HOST );
+		if ( $host ) {
+			return $host . '/' . getenv( 'S3_BUCKET' );
+		}
 	}
 	return $domain;
 } );
 add_filter( 'as3cf_aws_s3_bucket_in_path', '__return_true' );
+add_filter( 'as3cf_use_ssl', '__return_true' );
+
