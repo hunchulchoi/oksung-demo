@@ -480,6 +480,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 		const mount = $('#modelMount');
 		if (mount) mount.innerHTML = '';
+		const loading = $('#showroomLoading');
+		if (loading) loading.style.display = 'none';
 		const badge = $('.model-badge');
 		if (badge) badge.style.display = 'none';
 		const help = $('.showroom-help');
@@ -557,6 +559,8 @@ document.addEventListener('DOMContentLoaded', () => {
 					showFallback('model-load-error');
 				});
 				modelViewer.addEventListener('load', () => {
+					const loading = $('#showroomLoading');
+					if (loading) loading.style.display = 'none';
 					if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 						modelViewer.autoRotate = false;
 					}
