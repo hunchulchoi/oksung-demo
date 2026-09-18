@@ -591,7 +591,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const dots = $$('#modelMount .part-dot');
 			if (dots.length < 2) return;
 			tourIdx = (tourIdx + 1) % dots.length;
-			chooseHotspot(dots[tourIdx], { keepRotation: true, focus: true });
+			chooseHotspot(dots[tourIdx], { focus: true });
 		}, 3500);
 	}
 
