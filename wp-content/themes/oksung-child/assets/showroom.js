@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		return;
 	}
 
-	const { categories = [], products = [], inquiryUrl = '/inquiry/' } = showroomData;
+	const { categories = [], products = [], inquiryUrl = '/inquiry/', productsUrl = '/products/' } = showroomData;
 
 	let selectedCategory = 'all';
 	let selectedHotspot = '';
@@ -251,6 +251,10 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	function moveToProducts(categorySlug) {
+		if (!$('#catalog')) {
+			window.location.href = productsUrl + '?type=' + encodeURIComponent(categorySlug) + '#catalog';
+			return;
+		}
 		selectedCategory = categorySlug;
 		const searchInput = $('#search');
 		const materialSelect = $('#material');
@@ -370,7 +374,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		setTimeout(() => toastEl.classList.remove('show'), 2200);
 	}
 
-	// Initialize categories and products
+	// Initialize categories and products — /products/?type={slug} 프리셀렉트
+	const urlType = new URLSearchParams(window.location.search).get('type');
+	if (urlType && categories.some((c) => c.id === urlType)) {
+		selectedCategory = urlType;
+	}
 	renderCategories();
 	filterProducts();
 
@@ -570,7 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 
-	initModel();
+	if ($('#modelMount')) initModel();
 
 	// 핫스팟 목록 클릭 → 해당 마커 선택
 	let tourPausedUntil = 0;

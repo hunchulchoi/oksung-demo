@@ -1,0 +1,336 @@
+<?php
+/**
+ * 쇼룸 페이로드 빌드 — front-page(핫스팟)와 page-products(카탈로그)가 공유.
+ *
+ * 카탈로그 페이로드 캐시 — attachment URL 생성이 원격 호출을 유발해 전체 빌드가 느림
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function oksung_showroom_payload_vars() {
+	// 숨김 처리된 유형 ID 목록
+	$hidden_type_ids = oksung_hidden_part_type_ids();
+
+	$payload = get_transient( 'oksung_showroom_payload' );
+	if ( false === $payload ) {
+
+// 1. 핫스팟 정의 및 매칭 (존재하는 term만 렌더)
+$hotspot_defs = [
+	[
+		'slot'          => 'hotspot-handle',
+		'position'      => '0m .42m .22m',
+		'normal'        => '0m 0m 1m',
+		'slugs'         => [ 'wh-1', 'webbing-handle', 'handle' ],
+		'default_title' => '웨빙 핸들',
+		'default_copy'  => '가방 상단의 운반용 핸들과 보강 웨빙',
+		'badge'         => '01 / HANDLE',
+	],
+	[
+		'slot'          => 'hotspot-zipper',
+		'position'      => '0m .08m .41m',
+		'normal'        => '0m 0m 1m',
+		'slugs'         => [ 'zp', 'zipper-pull', 'zipper' ],
+		'default_title' => '지퍼 풀러',
+		'default_copy'  => '메인 수납부와 전면 포켓을 여닫는 지퍼 풀러',
+		'badge'         => '02 / ZIPPER PULL',
+	],
+	[
+		'slot'          => 'hotspot-buckle',
+		'position'      => '-.43m -.02m .12m',
+		'normal'        => '-.7m 0m .7m',
+		'slugs'         => [ 'buckle-1', 'buckle' ],
+		'default_title' => '버클',
+		'default_copy'  => '숄더 및 체스트 스트랩을 고정하는 퀵 버클',
+		'badge'         => '03 / BUCKLE',
+	],
+	[
+		'slot'          => 'hotspot-ring',
+		'position'      => '.43m -.03m .12m',
+		'normal'        => '.7m 0m .7m',
+		'slugs'         => [ 'ring-1', 'ring', 'strap', 'stud' ],
+		'default_title' => '링 / 연결 부속',
+		'default_copy'  => '스트랩과 액세서리를 연결하는 D형·O형 링',
+		'badge'         => '04 / RING',
+	],
+	[
+		'slot'          => 'hotspot-hook',
+		'position'      => '-.28m -.27m .29m',
+		'normal'        => '0m 0m 1m',
+		'slugs'         => [ 'key-hook-1', 'key-hook', 'basket', 'hook' ],
+		'default_title' => '키 후크',
+		'default_copy'  => '소형 파우치와 키 액세서리를 고정하는 후크',
+		'badge'         => '05 / KEY HOOK',
+	],
+	[
+		'slot'          => 'hotspot-frame',
+		'position'      => '.18m .19m .22m',
+		'normal'        => '0m 0m 1m',
+		'slugs'         => [ 'frame-sheet-1', 'frame-sheet', 'inner', 'frame' ],
+		'default_title' => '프레임 시트',
+		'default_copy'  => '등판의 형태와 하중 분산을 담당하는 내부 구조재',
+		'badge'         => '06 / FRAME',
+	],
+];
+
+$active_hotspots = [];
+foreach ( $hotspot_defs as $def ) {
+	$matched_term = null;
+	foreach ( $def['slugs'] as $slug_cand ) {
+		$term = get_term_by( 'slug', $slug_cand, 'part_type' );
+		if ( $term && ! is_wp_error( $term ) && ! in_array( (int) $term->term_id, $hidden_type_ids, true ) ) {
+			$matched_term = $term;
+			break;
+		}
+	}
+	if ( $matched_term ) {
+		$active_hotspots[] = [
+			'slot'          => $def['slot'],
+			'position'      => $def['position'],
+			'normal'        => $def['normal'],
+			'badge'         => $def['badge'],
+			'category_slug' => $matched_term->slug,
+			'category_name' => $matched_term->name,
+			'title'         => $matched_term->name,
+			'copy'          => $def['default_copy'],
+			'count'         => (int) $matched_term->count,
+		];
+	}
+}
+
+// 기본 활성화 핫스팟: zipper 우선, 없으면 첫 번째
+$initial_hotspot = null;
+if ( ! empty( $active_hotspots ) ) {
+	$initial_hotspot = $active_hotspots[0];
+	foreach ( $active_hotspots as $ah ) {
+		if ( $ah['slot'] === 'hotspot-zipper' ) {
+			$initial_hotspot = $ah;
+			break;
+		}
+	}
+}
+
+// 2. 전체 부품 데이터 조회
+$parts_args = [
+	'post_type'      => 'part',
+	'post_status'    => 'publish',
+	'posts_per_page' => -1,
+	'orderby'        => 'date',
+	'order'          => 'DESC',
+];
+if ( ! empty( $hidden_type_ids ) ) {
+	$parts_args['tax_query'] = [
+		[
+			'taxonomy'         => 'part_type',
+			'field'            => 'term_id',
+			'terms'            => $hidden_type_ids,
+			'operator'         => 'NOT IN',
+			'include_children' => false,
+		],
+	];
+}
+$parts_query = new WP_Query( $parts_args );
+
+$products         = [];
+$unique_materials = [];
+$unique_sizes     = [];
+$unique_colors    = [];
+
+$color_swatch_map = [
+	'black'    => '#151716',
+	'검정'     => '#151716',
+	'블랙'     => '#151716',
+	'white'    => '#f0f0f0',
+	'화이트'   => '#f0f0f0',
+	'흰색'     => '#f0f0f0',
+	'silver'   => '#aeb2ae',
+	'실버'     => '#aeb2ae',
+	'gray'     => '#6b7280',
+	'grey'     => '#6b7280',
+	'그레이'   => '#6b7280',
+	'graphite' => '#484b49',
+	'olive'    => '#657052',
+	'올리브'   => '#657052',
+	'natural'  => '#d8d4cb',
+	'red'      => '#b91c1c',
+	'blue'     => '#1d4ed8',
+	'navy'     => '#1e293b',
+	'yellow'   => '#eab308',
+	'green'    => '#15803d',
+];
+
+if ( $parts_query->have_posts() ) {
+	while ( $parts_query->have_posts() ) {
+		$parts_query->the_post();
+		$pid = get_the_ID();
+
+		$terms = wp_get_post_terms( $pid, 'part_type' );
+		$first_term_name = '기타';
+		$first_term_slug = 'others';
+		if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
+			foreach ( $terms as $tm ) {
+				if ( ! in_array( (int) $tm->term_id, $hidden_type_ids, true ) ) {
+					$first_term_name = $tm->name;
+					$first_term_slug = $tm->slug;
+					break;
+				}
+			}
+		}
+
+		$raw_specs = oksung_part_specs( $pid );
+		$material  = '';
+		$size      = '';
+		$color     = '';
+
+		foreach ( $raw_specs as $sp ) {
+			$k = trim( $sp['key'] ?? '' );
+			$v = trim( $sp['value'] ?? '' );
+			if ( $material === '' && preg_match( '/^(재질|material)$/iu', $k ) ) {
+				$material = $v;
+			} elseif ( $size === '' && preg_match( '/^(크기|규격|size)$/iu', $k ) ) {
+				$size = $v;
+			} elseif ( $color === '' && preg_match( '/^(색상|color)$/iu', $k ) ) {
+				$color = $v;
+			}
+		}
+
+		if ( $material !== '' ) {
+			$unique_materials[ $material ] = true;
+		}
+		if ( $size !== '' ) {
+			$unique_sizes[ $size ] = true;
+		}
+		if ( $color !== '' ) {
+			$unique_colors[ $color ] = true;
+		}
+
+		$thumb_url = get_the_post_thumbnail_url( $pid, 'medium' );
+		if ( ! $thumb_url ) {
+			$thumb_url = '';
+		}
+
+		$clean_title = html_entity_decode( get_the_title(), ENT_QUOTES, 'UTF-8' );
+		$desc = get_the_excerpt();
+		if ( ! $desc ) {
+			$spec_summary = [];
+			foreach ( $raw_specs as $sp ) {
+				if ( ! empty( $sp['key'] ) && ! empty( $sp['value'] ) ) {
+					$spec_summary[] = $sp['key'] . ': ' . $sp['value'];
+				}
+			}
+			$desc = ! empty( $spec_summary ) ? implode( ' · ', $spec_summary ) : $clean_title;
+		}
+		$desc = html_entity_decode( $desc, ENT_QUOTES, 'UTF-8' );
+
+		$lower_col  = strtolower( trim( $color ) );
+		$swatch_hex = $color_swatch_map[ $lower_col ] ?? '#484b49';
+
+		$products[] = [
+			'code'         => get_post_field( 'post_name', $pid ),
+			'name'         => $clean_title,
+			'category'     => html_entity_decode( $first_term_name, ENT_QUOTES, 'UTF-8' ),
+			'categorySlug' => $first_term_slug,
+			'material'     => $material,
+			'size'         => $size,
+			'color'        => $color,
+			'swatch'       => $swatch_hex,
+			'image'        => $thumb_url,
+			'url'          => get_permalink( $pid ),
+			'desc'         => $desc,
+			'specs'        => $raw_specs,
+		];
+	}
+	wp_reset_postdata();
+}
+
+// 카탈로그 기준 유형별 실제 개수 (숨김 유형 제외 후 집계)
+$count_by_slug = [];
+foreach ( $products as $p ) {
+	$slug                    = $p['categorySlug'];
+	$count_by_slug[ $slug ]  = ( $count_by_slug[ $slug ] ?? 0 ) + 1;
+}
+foreach ( $active_hotspots as $i => $ah ) {
+	$active_hotspots[ $i ]['count'] = $count_by_slug[ $ah['category_slug'] ] ?? 0;
+}
+
+// 3. 사이드바 카테고리 구성 (부모 있으면 그룹 라벨로)
+$all_terms = get_terms( [
+	'taxonomy'   => 'part_type',
+	'hide_empty' => true,
+	'exclude'    => $hidden_type_ids,
+	'orderby'    => 'name',
+	'order'      => 'ASC',
+] );
+
+$categories = [
+	[
+		'id'    => 'all',
+		'label' => '전체 부품',
+		'count' => count( $products ),
+		'group' => '',
+	],
+];
+
+if ( ! is_wp_error( $all_terms ) ) {
+	// 부모-자식 구조 확인
+	$has_hierarchy = false;
+	foreach ( $all_terms as $t ) {
+		if ( $t->parent > 0 ) {
+			$has_hierarchy = true;
+			break;
+		}
+	}
+
+	foreach ( $all_terms as $t ) {
+		$term_count = $count_by_slug[ $t->slug ] ?? 0;
+		if ( $term_count === 0 ) {
+			continue;
+		}
+		$group_name = '부품 유형';
+		if ( $has_hierarchy ) {
+			if ( $t->parent > 0 ) {
+				$parent_term = get_term( $t->parent, 'part_type' );
+				$parent_ok   = $parent_term && ! is_wp_error( $parent_term ) && ! in_array( (int) $parent_term->term_id, $hidden_type_ids, true );
+				$group_name  = $parent_ok ? $parent_term->name : '기타 부품';
+			} else {
+				// 보이는 자식이 있는 부모 텀 자체는 건너뜀 (자식들이 나타나므로)
+				$children         = get_terms( [
+					'taxonomy'   => 'part_type',
+					'parent'     => $t->term_id,
+					'hide_empty' => false,
+				] );
+				$visible_children = is_wp_error( $children ) ? [] : array_filter(
+					$children,
+					fn( $c ) => ! in_array( (int) $c->term_id, $hidden_type_ids, true )
+				);
+				if ( ! empty( $visible_children ) ) {
+					continue;
+				}
+			}
+		}
+
+		$categories[] = [
+			'id'    => $t->slug,
+			'label' => $t->name,
+			'count' => $term_count,
+			'group' => $group_name,
+		];
+	}
+}
+
+	$payload = [
+		'active_hotspots'   => $active_hotspots,
+		'initial_hotspot'   => $initial_hotspot,
+		'products'          => $products,
+		'unique_materials'  => $unique_materials,
+		'unique_sizes'      => $unique_sizes,
+		'unique_colors'     => $unique_colors,
+		'categories'        => $categories,
+	];
+	set_transient( 'oksung_showroom_payload', $payload, 10 * MINUTE_IN_SECONDS );
+	}
+
+	$payload['hidden_type_ids'] = $hidden_type_ids;
+	$payload['inquiry_url']     = home_url( '/inquiry/' );
+	return $payload;
+}

@@ -31,14 +31,16 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_get_theme()->get( 'Version' ),
 		true
 	);
-	if ( is_front_page() ) {
-		wp_enqueue_script(
-			'oksung-model-viewer',
-			get_stylesheet_directory_uri() . '/assets/vendor/model-viewer.min.js',
-			[],
-			'3.4.0',
-			true
-		);
+	if ( is_front_page() || is_page_template( 'page-products.php' ) ) {
+		if ( is_front_page() ) {
+			wp_enqueue_script(
+				'oksung-model-viewer',
+				get_stylesheet_directory_uri() . '/assets/vendor/model-viewer.min.js',
+				[],
+				'3.4.0',
+				true
+			);
+		}
 		wp_enqueue_script(
 			'oksung-showroom',
 			get_stylesheet_directory_uri() . '/assets/showroom.js',
@@ -69,6 +71,7 @@ require_once __DIR__ . '/inc/mail.php';
 require_once __DIR__ . '/inc/i18n.php';
 require_once __DIR__ . '/inc/search.php';
 require_once __DIR__ . '/inc/storage.php';
+require_once __DIR__ . '/inc/showroom-payload.php';
 
 /**
  * Brand asset URL under assets/brand/.
