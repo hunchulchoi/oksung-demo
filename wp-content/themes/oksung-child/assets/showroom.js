@@ -417,9 +417,13 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 
-	function showFallback() {
+	function showFallback(reason) {
 		const showroomEl = $('.oksung-showroom');
-		if (showroomEl) showroomEl.classList.add('is-fallback');
+		if (showroomEl) {
+			showroomEl.classList.add('is-fallback');
+			if (reason) showroomEl.dataset.fallbackReason = reason;
+		}
+		console.warn('showroom: 3D fallback activated', reason || '(unknown)');
 		const fallback = $('#showroomFallback') || $('.showroom-fallback');
 		if (fallback) {
 			fallback.hidden = false;
@@ -478,8 +482,12 @@ document.addEventListener('DOMContentLoaded', () => {
 		const note = $('.showroom-note');
 		const showroomEl = $('.oksung-showroom');
 
-		if (!hasWebGL() || document.documentElement.classList.contains('no-webgl') || !mount || !template) {
-			showFallback();
+		if (!mount || !template) {
+			showFallback('missing-mount');
+			return;
+		}
+		if (!hasWebGL() || document.documentElement.classList.contains('no-webgl')) {
+			showFallback('no-webgl');
 			return;
 		}
 
@@ -487,10 +495,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (window.customElements) {
 			const timeout = setTimeout(() => {
 				if (!customElements.get('model-viewer')) {
-					console.warn('model-viewer custom element load timed out, showing fallback');
-					showFallback();
+					showFallback('custom-element-timeout');
 				}
-			}, 3500);
+			}, 8000);
 			customElements.whenDefined('model-viewer').then(() => clearTimeout(timeout));
 		}
 
@@ -501,8 +508,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			const modelViewer = mount.querySelector('.bag-model');
 			if (modelViewer) {
 				modelViewer.addEventListener('error', (err) => {
-					console.warn('model-viewer failed to load 3D model, showing fallback:', err);
-					showFallback();
+					console.warn('model-viewer failed to load 3D model:', err);
+					showFallback('model-load-error');
 				});
 				modelViewer.addEventListener('load', () => {
 					if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -530,23 +537,27 @@ document.addEventListener('DOMContentLoaded', () => {
 				selectedHotspot = activeDot.dataset.category || '';
 			}
 		} catch (e) {
-			console.warn('Failed to initialize 3D model, showing fallback:', e);
-			showFallback();
+			console.warn('Failed to initialize 3D model:', e);
+			showFallback('init-error');
 		}
 	}
 
 	initModel();
 
 	// Global error safety net for WebGL / model-viewer unhandled errors & promise rejections
+	const mvAlive = () => {
+		const mv = $('#modelMount model-viewer');
+		return mv && mv.loaded;
+	};
 	window.addEventListener('error', (e) => {
-		if (e.message && (e.message.includes('WebGL') || e.message.includes('isPresenting') || e.message.includes('model-viewer'))) {
-			showFallback();
+		if (!mvAlive() && e.message && (e.message.includes('WebGL') || e.message.includes('isPresenting') || e.message.includes('model-viewer'))) {
+			showFallback('runtime-error');
 		}
 	});
 	window.addEventListener('unhandledrejection', (e) => {
 		const reason = e.reason ? (e.reason.message || String(e.reason)) : '';
-		if (reason.includes('WebGL') || reason.includes('isPresenting') || reason.includes('model-viewer')) {
-			showFallback();
+		if (!mvAlive() && (reason.includes('WebGL') || reason.includes('isPresenting') || reason.includes('model-viewer'))) {
+			showFallback('runtime-rejection');
 		}
 	});
 });
