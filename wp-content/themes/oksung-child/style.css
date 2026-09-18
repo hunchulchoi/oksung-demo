@@ -853,6 +853,49 @@ html.js .oksung-reveal.is-visible {
 	z-index: 3;
 }
 
+.oksung-showroom .showroom-loading {
+	position: absolute;
+	z-index: 6;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	background: radial-gradient(circle at 48% 44%, #59635d 0, #38403c 42%, #222625 100%);
+	color: #f5f5f3;
+}
+
+.oksung-showroom .showroom-spinner {
+	width: 42px;
+	height: 42px;
+	border: 3px solid rgba(255, 255, 255, 0.18);
+	border-top-color: var(--acid, #e5ff48);
+	border-radius: 50%;
+	animation: oksung-spin 0.9s linear infinite;
+}
+
+.oksung-showroom .showroom-loading-text {
+	font-size: 0.85rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+}
+
+@keyframes oksung-spin {
+	to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.oksung-showroom .showroom-spinner {
+		animation-duration: 2s;
+	}
+}
+
+html.no-webgl .oksung-showroom .showroom-loading,
+.oksung-showroom.is-fallback .showroom-loading {
+	display: none !important;
+}
+
 .oksung-showroom .showroom-fallback {
 	display: none;
 	position: relative;

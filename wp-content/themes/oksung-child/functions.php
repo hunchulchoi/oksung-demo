@@ -128,6 +128,16 @@ add_filter( 'generate_copyright', function ( $copyright ) {
 	return $copyright . $notice;
 } );
 
+// 3D 모델 프리로드 — GLB 다운로드를 최대한 일찍 시작
+add_action( 'wp_head', function () {
+	if ( is_front_page() ) {
+		printf(
+			'<link rel="preload" href="%s" as="fetch" type="model/gltf-binary" crossorigin>' . "\n",
+			esc_url( get_stylesheet_directory_uri() . '/assets/vendor/backpack-web.glb' )
+		);
+	}
+}, 1 );
+
 // ACF Local JSON: acf-json/ 필드 그룹 버전관리
 add_filter( 'acf/settings/save_json', fn() => __DIR__ . '/acf-json' );
 add_filter( 'acf/settings/load_json', function ( $paths ) {
