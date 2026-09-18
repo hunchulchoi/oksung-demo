@@ -705,8 +705,9 @@ html.js .oksung-reveal.is-visible {
    Scoped to .oksung-showroom to prevent token/style conflicts
    ========================================================================== */
 
-body.home .site-main.oksung-showroom {
+.site-main.oksung-showroom {
 	max-width: 100%;
+	width: 100%;
 	margin: 0;
 	padding: 0;
 }
