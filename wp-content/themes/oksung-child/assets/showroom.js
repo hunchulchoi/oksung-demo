@@ -404,9 +404,11 @@ document.addEventListener('DOMContentLoaded', () => {
 	function hasWebGL() {
 		try {
 			const canvas = document.createElement('canvas');
-			const gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: false }) ||
+			const gl = canvas.getContext('webgl2') ||
+			         canvas.getContext('webgl', { failIfMajorPerformanceCaveat: false }) ||
 			         canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: false });
-			const ok = Boolean(gl && gl instanceof WebGLRenderingContext);
+			const ok = Boolean(gl && (gl instanceof WebGLRenderingContext ||
+			         (window.WebGL2RenderingContext && gl instanceof WebGL2RenderingContext)));
 			if (gl && gl.getExtension) {
 				const ext = gl.getExtension('WEBGL_lose_context');
 				if (ext) ext.loseContext();

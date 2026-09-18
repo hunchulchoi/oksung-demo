@@ -362,9 +362,11 @@ if ( ! $hero_img_url ) {
 		function checkWebGL() {
 			try {
 				var canvas = document.createElement('canvas');
-				var gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: false }) ||
+				var gl = canvas.getContext('webgl2') ||
+				         canvas.getContext('webgl', { failIfMajorPerformanceCaveat: false }) ||
 				         canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: false });
-				var ok = !!(gl && gl instanceof WebGLRenderingContext);
+				var ok = !!(gl && (gl instanceof WebGLRenderingContext ||
+				         (window.WebGL2RenderingContext && gl instanceof WebGL2RenderingContext)));
 				if (gl && gl.getExtension) {
 					var ext = gl.getExtension('WEBGL_lose_context');
 					if (ext) ext.loseContext();
