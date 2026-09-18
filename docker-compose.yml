@@ -1,20 +1,70 @@
 services:
   wordpress:
     image: wordpress:6.8-php8.2-apache
+    restart: "no"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -s http://localhost/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
     ports:
-      - "8091:80"
+      - "${WP_PORT:-8091}:80"
+    networks:
+      - default
+      - traefik
+      - postgres
+      - mariadb
+      - minio
+    labels:
+      - "sablier.enable=true"
+      - "sablier.group=oksung-demo"
+      - "traefik.enable=true"
+      - "traefik.docker.allownonrunning=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}"
+      - "traefik.http.routers.oksung-demo.rule=Host(`${TRAEFIK_HOST:-oksung-demo.devfor.link}`)"
+      - "traefik.http.routers.oksung-demo.entrypoints=${TRAEFIK_ENTRYPOINTS:-web,websecure}"
+      - "traefik.http.routers.oksung-demo.tls=true"
+      - "traefik.http.routers.oksung-demo.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.routers.oksung-demo.middlewares=sablier-oksung-demo@file"
+      - "traefik.http.routers.oksung-demo.service=oksung-demo"
+      - "traefik.http.services.oksung-demo.loadbalancer.server.port=80"
     environment:
-      WORDPRESS_DB_HOST: ${DB_HOST}:${DB_PORT}
-      WORDPRESS_DB_USER: ${DB_USER}
-      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
-      WORDPRESS_DB_NAME: ${DB_NAME}
-      WP_ENVIRONMENT_TYPE: local
-      S3_ENDPOINT: ${S3_ENDPOINT}
-      S3_BUCKET: ${S3_BUCKET}
-      S3_REGION: ${S3_REGION}
-      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
-      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
-      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE}
+      WORDPRESS_DB_HOST: "${DB_HOST:-mariadb}:${DB_PORT:-3306}"
+      WORDPRESS_DB_USER: "${DB_USER:-oksung-demo}"
+      WORDPRESS_DB_PASSWORD: "${DB_PASSWORD}"
+      WORDPRESS_DB_NAME: "${DB_NAME:-oksung-demo}"
+      WORDPRESS_TABLE_PREFIX: "${WP_TABLE_PREFIX:-wp_}"
+      WORDPRESS_DEBUG: "${WP_DEBUG:-0}"
+      WP_ENVIRONMENT_TYPE: "${WP_ENVIRONMENT_TYPE:-local}"
+      WP_URL: "${WP_URL:-https://oksung-demo.devfor.link}"
+      WORDPRESS_CONFIG_EXTRA: |
+        if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && strpos($$_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') !== false) {
+            $$_SERVER['HTTPS'] = 'on';
+        }
+        if (isset($$_SERVER['HTTP_HOST'])) {
+            $$proto = (isset($$_SERVER['HTTPS']) && $$_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
+            define('WP_HOME', $$proto . '://' . $$_SERVER['HTTP_HOST']);
+            define('WP_SITEURL', $$proto . '://' . $$_SERVER['HTTP_HOST']);
+        } elseif (getenv('WP_URL')) {
+            define('WP_HOME', getenv('WP_URL'));
+            define('WP_SITEURL', getenv('WP_URL'));
+        }
+        define('FS_METHOD', 'direct');
+      S3_ENDPOINT: "${S3_ENDPOINT:-http://minio:9000}"
+      S3_PUBLIC_URL: "${S3_PUBLIC_URL:-https://s3.devfor.link}"
+      S3_BUCKET: "${S3_BUCKET:-oksung-demo}"
+      S3_REGION: "${S3_REGION:-us-east-1}"
+      S3_ACCESS_KEY_ID: "${S3_ACCESS_KEY_ID:-oksung-demo}"
+      S3_SECRET_ACCESS_KEY: "${S3_SECRET_ACCESS_KEY}"
+      S3_FORCE_PATH_STYLE: "${S3_FORCE_PATH_STYLE:-true}"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-oksung-demo}"
+      AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-${S3_SECRET_ACCESS_KEY}}"
+      AWS_REGION: "${AWS_REGION:-${S3_REGION:-us-east-1}}"
+      AWS_S3_BUCKET: "${AWS_S3_BUCKET:-${S3_BUCKET:-oksung-demo}}"
+      AWS_ENDPOINT_URL_S3: "${AWS_ENDPOINT_URL_S3:-${S3_ENDPOINT:-http://minio:9000}}"
+      AWS_ENDPOINT: "${AWS_ENDPOINT:-${S3_ENDPOINT:-http://minio:9000}}"
+      AWS_S3_FORCE_PATH_STYLE: "${AWS_S3_FORCE_PATH_STYLE:-${S3_FORCE_PATH_STYLE:-true}}"
     volumes:
       - wp_data:/var/www/html
       - ./wp-content/themes/oksung-child:/var/www/html/wp-content/themes/oksung-child
@@ -23,18 +73,32 @@ services:
     image: wordpress:cli-php8.2
     depends_on:
       - wordpress
+    networks:
+      - default
+      - postgres
+      - mariadb
+      - minio
     environment:
-      WORDPRESS_DB_HOST: ${DB_HOST}:${DB_PORT}
-      WORDPRESS_DB_USER: ${DB_USER}
-      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
-      WORDPRESS_DB_NAME: ${DB_NAME}
-      WP_ENVIRONMENT_TYPE: local
-      S3_ENDPOINT: ${S3_ENDPOINT}
-      S3_BUCKET: ${S3_BUCKET}
-      S3_REGION: ${S3_REGION}
-      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
-      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
-      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE}
+      WORDPRESS_DB_HOST: "${DB_HOST:-mariadb}:${DB_PORT:-3306}"
+      WORDPRESS_DB_USER: "${DB_USER:-oksung-demo}"
+      WORDPRESS_DB_PASSWORD: "${DB_PASSWORD}"
+      WORDPRESS_DB_NAME: "${DB_NAME:-oksung-demo}"
+      WORDPRESS_TABLE_PREFIX: "${WP_TABLE_PREFIX:-wp_}"
+      WP_ENVIRONMENT_TYPE: "${WP_ENVIRONMENT_TYPE:-local}"
+      S3_ENDPOINT: "${S3_ENDPOINT:-http://minio:9000}"
+      S3_PUBLIC_URL: "${S3_PUBLIC_URL:-https://s3.devfor.link}"
+      S3_BUCKET: "${S3_BUCKET:-oksung-demo}"
+      S3_REGION: "${S3_REGION:-us-east-1}"
+      S3_ACCESS_KEY_ID: "${S3_ACCESS_KEY_ID:-oksung-demo}"
+      S3_SECRET_ACCESS_KEY: "${S3_SECRET_ACCESS_KEY}"
+      S3_FORCE_PATH_STYLE: "${S3_FORCE_PATH_STYLE:-true}"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-oksung-demo}"
+      AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-${S3_SECRET_ACCESS_KEY}}"
+      AWS_REGION: "${AWS_REGION:-${S3_REGION:-us-east-1}}"
+      AWS_S3_BUCKET: "${AWS_S3_BUCKET:-${S3_BUCKET:-oksung-demo}}"
+      AWS_ENDPOINT_URL_S3: "${AWS_ENDPOINT_URL_S3:-${S3_ENDPOINT:-http://minio:9000}}"
+      AWS_ENDPOINT: "${AWS_ENDPOINT:-${S3_ENDPOINT:-http://minio:9000}}"
+      AWS_S3_FORCE_PATH_STYLE: "${AWS_S3_FORCE_PATH_STYLE:-${S3_FORCE_PATH_STYLE:-true}}"
     volumes:
       - wp_data:/var/www/html
       - ./wp-content/themes/oksung-child:/var/www/html/wp-content/themes/oksung-child
@@ -44,7 +108,25 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "8025:8025"
+      - "${MAILPIT_PORT:-8025}:8025"
+    networks:
+      - default
 
 volumes:
   wp_data:
+
+networks:
+  default:
+    name: oksung-demo_default
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik_default}
+  postgres:
+    external: true
+    name: ${POSTGRES_NETWORK:-postgres_default}
+  mariadb:
+    external: true
+    name: ${MARIADB_NETWORK:-mariadb_default}
+  minio:
+    external: true
+    name: ${MINIO_NETWORK:-minio_default}
