@@ -19,8 +19,13 @@ check "theme 번역 헬퍼 oksung_t"       "$WP eval 'exit(function_exists(\"oks
 check "chrome 문자열 등록됨" \
   "$WP eval 'exit(function_exists(\"pll_register_string\") && count(pll_languages_list())>0 ? 0 : 1);'"
 
-check "ko 홈 한국어 정상"              "curl -s http://localhost:8091/ | grep -q '부품 카테고리'"
+check "ko 홈 한국어 정상"              "curl -s http://localhost:8091/ | grep -q '디지털 쇼룸'"
 check "en URL 200"                    "curl -sf -o /dev/null -w '%{http_code}' http://localhost:8091/en/ | grep -q 200"
+check "ja URL 200"                    "curl -sf -o /dev/null -w '%{http_code}' http://localhost:8091/ja/ | grep -q 200"
+check "zh-cn URL 200"                 "curl -sf -o /dev/null -w '%{http_code}' http://localhost:8091/zh-cn/ | grep -q 200"
+check "ja 製品 페이지"                "curl -sf http://localhost:8091/ja/products-ja/ | grep -q '製品検索\|品番'"
+check "zh-cn 产品 페이지"              "curl -sf http://localhost:8091/zh-cn/products-zh-cn/ | grep -q '产品搜索\|货号'"
+check "en chrome 翻訳"                "curl -sf http://localhost:8091/en/ | grep -q 'Select a part\|Drag to rotate'"
 check "언어 전환 링크 존재"            "curl -s http://localhost:8091/ | grep -q 'lang-item\|/en/'"
 check "ko inquiry ?part= 프리필 유지" \
   "curl -s 'http://localhost:8091/inquiry/?part=abc-123' | grep -q 'abc-123'"
