@@ -318,7 +318,7 @@ $inquiry_url = home_url( '/inquiry/' );
 
 <main id="primary" class="site-main oksung-showroom">
 	<!-- 3D 인터랙티브 쇼룸 히어로 -->
-	<section class="showroom" id="showroom" aria-label="<?php echo esc_attr( oksung_t( '가방 부품 디지털 쇼룸' ) ); ?>">
+	<section class="showroom oksung-hero" id="showroom" aria-label="<?php echo esc_attr( oksung_t( '가방 부품 디지털 쇼룸' ) ); ?>">
 		<div class="showroom-stage">
 			<model-viewer class="bag-model"
 						  src="<?php echo esc_url( $model_url ); ?>"
@@ -366,7 +366,8 @@ $inquiry_url = home_url( '/inquiry/' );
 			<span class="showroom-number">INTERACTIVE VIEW / 01</span>
 			<!-- 페이지 최상위 단일 H1 -->
 			<h1>EXPLORE<br><span>THE BAG.</span></h1>
-			<p class="showroom-lead">
+			<p class="showroom-lead oksung-notice">
+
 				<strong><?php echo esc_html( oksung_t( '가방 위의 핫스팟을 선택하세요.' ) ); ?></strong><br>
 				<?php echo esc_html( oksung_t( '적용 위치를 확인한 뒤 관련 부품 컬렉션으로 바로 이동할 수 있습니다.' ) ); ?>
 			</p>
@@ -387,9 +388,24 @@ $inquiry_url = home_url( '/inquiry/' );
 
 	<!-- 카탈로그 쉘 -->
 	<div class="shell">
-		<aside class="sidebar" aria-label="<?php echo esc_attr( oksung_t( '부품 카테고리' ) ); ?>" id="categories">
-			<!-- JS renderCategories()로 동적 주입 -->
+		<aside class="sidebar oksung-types" aria-label="<?php echo esc_attr( oksung_t( '부품 카테고리' ) ); ?>" id="categories">
+			<ul class="oksung-type-list screen-reader-text">
+
+				<?php
+				$types = get_terms( [
+					'taxonomy'   => 'part_type',
+					'hide_empty' => true,
+					'exclude'    => $hidden_type_ids,
+				] );
+				if ( ! is_wp_error( $types ) ) :
+					foreach ( $types as $t ) :
+						?>
+						<li><a href="<?php echo esc_url( get_term_link( $t ) ); ?>"><?php echo esc_html( $t->name ); ?></a></li>
+					<?php endforeach;
+				endif; ?>
+			</ul>
 		</aside>
+
 
 		<div class="catalog-content" id="catalog">
 			<section class="intro">
@@ -472,6 +488,14 @@ $inquiry_url = home_url( '/inquiry/' );
 
 	<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+	<section class="oksung-cta oksung-reveal">
+		<h2><?php echo esc_html( oksung_t( '원하시는 규격의 부품을 찾지 못하셨나요?' ) ); ?></h2>
+		<p><?php echo esc_html( oksung_t( '옥성공업은 40년 금형 사출 기술력으로 맞춤 금형 제작 및 대량 공급이 가능합니다.' ) ); ?></p>
+		<a class="oksung-inquiry-cta" href="<?php echo esc_url( home_url( '/inquiry/' ) ); ?>">
+			<?php echo esc_html( oksung_t( '부품 제작·견적 문의하기' ) ); ?>
+		</a>
+	</section>
+
 	<!-- 쇼룸 클라이언트 데이터 인라인 주입 -->
 	<script id="oksung-showroom-data" type="application/json">
 	<?php
@@ -483,6 +507,7 @@ $inquiry_url = home_url( '/inquiry/' );
 	?>
 	</script>
 </main>
+
 
 <?php
 get_footer();

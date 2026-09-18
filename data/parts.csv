@@ -1,0 +1,397 @@
+sku,type,name,slug,spec_material,spec_size,spec_color,image_filename,status
+rdh-1-ikea,dog-hook-rdh-1,RDH - 1 IKEA,rdh-1-ikea,POM,50 (mm),,rdh-1-ikea.jpg,publish
+rdh-04,dog-hook-rdh-1,RDH - 04,rdh-04,POM,"a = 20 , 25 (mm)",,rdh-04.jpg,publish
+rdh-09,dog-hook-rdh-1,RDH - 09,rdh-09,POM,"a = 38 , 50 (mm)",,rdh-09.jpg,publish
+rdh-06,dog-hook-rdh-1,RDH - 06,rdh-06,P.A,"a = 25 , 30,  38 , 50  (mm)",,rdh-06.jpg,publish
+rdh-05,dog-hook-rdh-1,RDH - 05,rdh-05,P.A,"a = 20 , 25 , 30,  38 , 50  (mm)",,rdh-05.jpg,publish
+rdh-03,dog-hook-rdh-1,RDH - 03,rdh-03,POM,"a = 20 , 38 (mm)",,rdh-03.jpg,publish
+rdh-02,dog-hook-rdh-1,RDH - 02,rdh-02,POM,"a = 20 , 25 , 30,  38 , 50  (mm)",,rdh-02.jpg,publish
+rdh-01,dog-hook-rdh-1,RDH - 01,rdh-01,P.A,"a = 25 , 38 , 50  (mm)",,rdh-01.jpg,publish
+dh-02,dog-hook-rdh-1,DH - 02,dh-02,POM,"a = 20 , 25 , 30,  38 , 50  (mm)",,dh-02.jpg,publish
+fl-02,cord-lock-1,FL - 02,fl-02,PP,"a = 15 (mm) , B = 34 (mm)",,fl-02.jpg,publish
+fl-01,cord-lock-1,FL - 01,fl-01,PP,"a = 11.5 (mm) , B = 19.7 (mm)",,fl-01.jpg,publish
+cl-08,cord-lock-1,CL - 08,cl-08,POM,,,cl-08.jpg,publish
+cl-07,cord-lock-1,CL - 07,cl-07,PA,,,cl-07.jpg,publish
+cl-06,cord-lock-1,CL - 06,cl-06,POM,,,cl-06.jpg,publish
+cl-05,cord-lock-1,CL - 05,cl-05,POM,,,cl-05.jpg,publish
+cl-04,cord-lock-1,CL - 04,cl-04,POM,,,cl-04.jpg,publish
+cl-03,cord-lock-1,CL - 03,cl-03,PA,,,cl-03.jpg,publish
+abs-board-bike,others-1,ABS BOARD BIKE,abs-board-bike,ABS,,,abs-board-bike.jpg,publish
+abs-bar-support,others-1,ABS BAR SUPPORT,abs-bar-support,ABS,,,abs-bar-support.jpg,publish
+hip-tip-left-osprey,others-1,HIP TIP Left 'OSPREY',hip-tip-left-osprey,TPU,,,hip-tip-left-osprey.jpg,publish
+washer,others-1,WASHER,washer,PA6 + 30%GF,,,washer.jpg,publish
+kc-feet,others-1,KC FEET,kc-feet,PA6,13 mm,,kc-feet.jpg,publish
+cam-hook,others-1,CAM HOOK,cam-hook,PA66,,,cam-hook.jpg,publish
+round-stud,others-1,Round Stud,round-stud,PP,40 mm,,round-stud.jpg,publish
+osp-button,others-1,OSP Button,osp-button,POM,,,osp-button.jpg,publish
+cl-09-cole-han-logo,others-1,CL-09 Cole han logo,cl-09-cole-han-logo,ABS,,,cl-09-cole-han-logo.jpg,publish
+cap-for-fishing-chair,others-1,CAP FOR FISHING CHAIR,cap-for-fishing-chair,TPU,"14 mm , 16 mm",,cap-for-fishing-chair.jpg,publish
+bull-logo,others-1,BULL LOGO,bull-logo,PA6,,,bull-logo.jpg,publish
+bottom-stud-triangle,others-1,Bottom Stud Triangle,bottom-stud-triangle,PP,,,bottom-stud-triangle.jpg,publish
+webbing-reduces-sf,others-1,Webbing Reduces SF,webbing-reduces-sf,EVA,25 * 52,,webbing-reduces-sf.jpg,publish
+tl-00-940-004-with-logo,others-1,TL.00.940.004 with Logo,tl-00-940-004-with-logo,PP,,,tl-00-940-004-with-logo.jpg,publish
+tl-00-940-004-without-logo,others-1,TL.00.940.004 without Logo,tl-00-940-004-without-logo,PP,,,tl-00-940-004-without-logo.jpg,publish
+top-lid,others-1,TOP LID,top-lid,사출 플라스틱,,,top-lid.jpg,publish
+torso-button,others-1,Torso Button,torso-button,POM,,,torso-button.jpg,publish
+tl-00-940-002,others-1,TL.00.940.002,tl-00-940-002,PP,,,tl-00-940-002.jpg,publish
+tl-00-940-001,others-1,TL.00.940.001,tl-00-940-001,PP + TPR,,,tl-00-940-001.jpg,publish
+scout-mina-snap,others-1,TL.00.940.001,scout-mina-snap,TPR,,,scout-mina-snap.jpg,publish
+plastic-stud-for-chair,others-1,Plastic STUD for Chair,plastic-stud-for-chair,TPR,10 * 35 mm,,plastic-stud-for-chair.jpg,publish
+plastic-pusing-sb,others-1,Plastic Pusing SB,plastic-pusing-sb,PA6,13 * 21 mm,,plastic-pusing-sb.jpg,publish
+plastic-nut-sb,others-1,Plastic Nut SB,plastic-nut-sb,POM,10 * 16 mm,,plastic-nut-sb.jpg,publish
+loop-lock,others-1,Loop Lock,loop-lock,POM,,,loop-lock.jpg,publish
+hydration-button,others-1,Hydration Button,hydration-button,POM,,,hydration-button.jpg,publish
+hook-clip,others-1,Hook Clip,hook-clip,HDPE,,,hook-clip.jpg,publish
+happy-clip,others-1,Happy Clip,happy-clip,PP,,,happy-clip.jpg,publish
+frame-clip-2017-t65,others-1,Frame Clip 2017  T65,frame-clip-2017-t65,ABS,,,frame-clip-2017-t65.jpg,publish
+frame-clip-2017-t35,others-1,Frame Clip 2017  T35,frame-clip-2017-t35,ABS,,,frame-clip-2017-t35.jpg,publish
+frame-clip-2016,others-1,Frame Clip 2016,frame-clip-2016,ABS,,,frame-clip-2016.jpg,publish
+poco-lt-feet-insert,others-1,Poco LT Feet Insert,poco-lt-feet-insert,사출 플라스틱,,,poco-lt-feet-insert.jpg,publish
+feet-bar-steel-frame,others-1,Feet Bar Steel Frame,feet-bar-steel-frame,PA6,,,feet-bar-steel-frame.jpg,publish
+bottom-stud-for-frame,others-1,Bottom Stud for Frame,bottom-stud-for-frame,TPU,27 * 23 * 26 mm,,bottom-stud-for-frame.jpg,publish
+end-cap-4-0,others-1,End Cap 4.0,end-cap-4-0,ABS,,,end-cap-4-0.jpg,publish
+corplus-aed-stud,others-1,CORPLUS AED STUD,corplus-aed-stud,TPU,4 * 19 mm,,corplus-aed-stud.jpg,publish
+c-connector,others-1,C Connector,c-connector,PP,13 mm,,c-connector.jpg,publish
+bottle-03,others-1,Bottle -03,bottle-03,사출 플라스틱,,,bottle-03.jpg,publish
+bottle-01,others-1,Bottle -01,bottle-01,사출 플라스틱,,,bottle-01.jpg,publish
+sc-03,others-1,SC - 03,sc-03,ABS,,,sc-03.jpg,publish
+sc-02,others-1,SC - 02,sc-02,ABS,,,sc-02.jpg,publish
+sc-01,others-1,SC - 01,sc-01,ABS,,,sc-01.jpg,publish
+panel-patch,others-1,Panel Patch,panel-patch,TPU,a = 88 (mm),,panel-patch.jpg,publish
+osb-34,others-1,OSB - 34,osb-34,PP,,,osb-34.jpg,publish
+osb-33,others-1,OSB - 33,osb-33,TPU,"a = 99 (mm) , b = 74 (mm)",,osb-33.jpg,publish
+osb-31,others-1,OSB - 31,osb-31,PP,"a = 60 (mm) , h = 37 (mm)",,osb-31.jpg,publish
+osb-30,others-1,OSB - 30,osb-30,TPU,"a = 40 (mm) , h = 25 (mm)",,osb-30.jpg,publish
+osb-27,others-1,OSB - 27,osb-27,TPU,"a = 53 (mm) , b = 43 (mm)",,osb-27.jpg,publish
+osb-26,others-1,OSB - 26,osb-26,TPU,"a = 72 (mm) , b = 42 (mm)",,osb-26.jpg,publish
+osb-25,others-1,OSB - 25,osb-25,TPU,"a = 50 , 70 , 80 (mm) , b = 40 (mm)",,osb-25.jpg,publish
+osb-24,others-1,OSB - 24,osb-24,TPU,"a = 38, 75 (mm) , b = 40 (mm)",,osb-24.jpg,publish
+osb-23,others-1,OSB - 23,osb-23,TPU,"a = 52.6 (mm) , b = 49.6 (mm)",,osb-23.jpg,publish
+osb-22,others-1,OSB - 22,osb-22,TPU,"a = 53.8 (mm) , h = 10 (mm)",,osb-22.jpg,publish
+osb-21,others-1,OSB - 21,osb-21,TPU,"a = 23 , 25 , 35 (mm)",,osb-21.jpg,publish
+osb-20,others-1,OSB - 20,osb-20,TPU,a = 64 (mm),,osb-20.jpg,publish
+osb-18,others-1,OSB - 18,osb-18,TPU,"a = 55 (mm) , b = 30 (mm)",,osb-18.jpg,publish
+osb-15,others-1,OSB - 15,osb-15,TPU,"a = 80 (mm) , b = 30 (mm)",,osb-15.jpg,publish
+nc-09,others-1,NC - 09,nc-09,ABS,"a = 40 (mm) , b = 65 (mm)",,nc-09.jpg,publish
+nc-08,others-1,NC - 08,nc-08,ABS,"a = 94 (mm) , b = 32 (mm)",,nc-08.jpg,publish
+nc-06,others-1,NC - 06,nc-06,TPU,"a = 60 (mm) , b = 80 (mm)",,nc-06.jpg,publish
+nc-05,others-1,NC - 05,nc-05,TPU,"a = 50 (mm) , b = 80 (mm)",,nc-05.jpg,publish
+nc-04-osprey,others-1,NC - 04 (Osprey),nc-04-osprey,TPU,,,nc-04-osprey.jpg,publish
+pe-washer,others-1,PE Washer,pe-washer,PE,"a = 15 , 18 , 20 (mm)",,pe-washer.jpg,publish
+tpu-washer,others-1,TPU Washer,tpu-washer,TPU,"a = 4.6 (mm) , b = 14.3 (mm)",,tpu-washer.jpg,publish
+tunel,others-1,Tunel,tunel,POM,a = 10 (mm),,tunel.jpg,publish
+toggle,others-1,Toggle,toggle,POM,a = 17 (mm),,toggle.jpg,publish
+light-holder,others-1,Light Holder,light-holder,"PA , ABS","a = 25 (mm) , b = 36 (mm) / a = 36 (mm) , b = 50 (mm)",,light-holder.jpg,publish
+tc,others-1,TC,tc,POM,"a = 30 , 38 , 50 (mm)",,tc.jpg,publish
+lidlock-osprey,others-1,LIDLOCK (Osprey),lidlock-osprey,POM,,,lidlock-osprey.jpg,publish
+sewable-ring,others-1,Sewable ring,sewable-ring,PA,a = 20 (mm),,sewable-ring.jpg,publish
+cd-port,others-1,CD - Port,cd-port,TPU,a = 20 (mm),,cd-port.jpg,publish
+ecro-clip,others-1,Ecro Clip,ecro-clip,POM,a = 20 (mm),,ecro-clip.jpg,publish
+chain-belt-hanger,others-1,Chain Belt Hanger,chain-belt-hanger,LLDPE,,,chain-belt-hanger.jpg,publish
+handle-cap,others-1,Handle Cap,handle-cap,PA,,,handle-cap.jpg,publish
+wheel-inner-cap,others-1,Wheel Inner Cap,wheel-inner-cap,ABS,a = 20 (mm),,wheel-inner-cap.jpg,publish
+patch-2h,others-1,Patch 2H,patch-2h,LLDPE,a = 20 (mm),,patch-2h.jpg,publish
+side-stud,others-1,Side Stud,side-stud,PP,"a = 35 (mm) , b = 25 (mm)",,side-stud.jpg,publish
+protector,others-1,Protector,protector,TPU,"a = 223 (mm) , b = 153 (mm)",,protector.jpg,publish
+space-padder,others-1,Space Padder,space-padder,PA,"a = 56 (mm) , b = 63 (mm)",,space-padder.jpg,publish
+belt-clip,others-1,Belt Clip,belt-clip,PA,"a = 84 (mm) , b = 41 (mm)",,belt-clip.jpg,publish
+trapezium,others-1,Trapezium,trapezium,TPU,"a = 20 (mm) , b = 49 (mm) , c = 41 (mm)",,trapezium.jpg,publish
+feet-bar-3,others-1,FEET BAR 3,feet-bar-3,TPU,a = 370 (mm),,feet-bar-3.jpg,publish
+feet-bar-2,others-1,FEET BAR 2,feet-bar-2,PP,a = 480 (mm),,feet-bar-2.jpg,publish
+feet-bar-1,others-1,FEET BAR 1,feet-bar-1,TPU,a = 750 (mm),,feet-bar-1.jpg,publish
+handle-sing-01,others-1,Handle sing -01,handle-sing-01,PP,a = 130 (mm),,handle-sing-01.jpg,publish
+stretch-feature,others-1,Stretch Feature,stretch-feature,TPR,Tape : 24 (mm),,stretch-feature.jpg,publish
+moldel-sling,others-1,Moldel Sling,moldel-sling,TPR,Tape : 24 (mm),,moldel-sling.jpg,publish
+pipe-stud,coner-cover-1,PIPE STUD,pipe-stud,TPU,"a = 70 (mm) , b = 9 (mm)",,pipe-stud.jpg,publish
+cc-07,coner-cover-1,CC - 07,cc-07,TPU,a = 120 (mm),,cc-07.jpg,publish
+cc-06,coner-cover-1,CC - 06,cc-06,TPU,a = 135 (mm),,cc-06.jpg,publish
+cc-05,coner-cover-1,CC - 05,cc-05,TPU,a = 153 (mm),,cc-05.jpg,publish
+cc-04,coner-cover-1,CC - 04,cc-04,TPU,a = 155 (mm),,cc-04.jpg,publish
+cc-03,coner-cover-1,CC - 03,cc-03,TPU,"a = 140 , 138 (mm)",,cc-03.jpg,publish
+cc-01,coner-cover-1,CC - 01,cc-01,TPU,a = 150 (mm),,cc-01.jpg,publish
+bmw-handle,wh-1,BMW Handle,bmw-handle,PA6,,,bmw-handle.jpg,publish
+wh-08-fixation,wh-1,WH-08 Fixation,wh-08-fixation,TPR + PP,PP 24.0 mm,,wh-08-fixation.jpg,publish
+wh-uar-3,wh-1,WH-UAR 3,wh-uar-3,TPR,Poly 23.5 mm,,wh-uar-3.jpg,publish
+wh-uar-2,wh-1,WH-UAR 2,wh-uar-2,TPR,Poly 23.5 mm,,wh-uar-2.jpg,publish
+wh-uar-1,wh-1,WH-UAR 1,wh-uar-1,TPR,Poly 23.5 mm,,wh-uar-1.jpg,publish
+wh-13,wh-1,WH-13,wh-13,TPR + PP,Poly 23.5 mm,,wh-13.jpg,publish
+wh-12,wh-1,WH-12,wh-12,TPR + PP,Poly 28 mm,,wh-12.jpg,publish
+wh-11,wh-1,WH-11,wh-11,TPR + PP,PP 15.0 mm,,wh-11.jpg,publish
+wh-05,wh-1,WH-05,wh-05,TPR,11 (mm),,wh-05.jpg,publish
+wh-07,wh-1,WH-07,wh-07,TPR,22.5 (mm),,wh-07.jpg,publish
+wh-08,wh-1,WH-08,wh-08,TPR,24 (mm),,wh-08.jpg,publish
+wh-09,wh-1,WH-09,wh-09,TPR,"10 , 20  (mm)",,wh-09.jpg,publish
+wh-10,wh-1,WH-10,wh-10,TPR,24.5 (mm),,wh-10.jpg,publish
+wh-103,wh-1,WH-103,wh-103,TPR,24 (mm),,wh-103.jpg,publish
+wh-104,wh-1,WH-104,wh-104,TPR,26 (mm),,wh-104.jpg,publish
+handle-fixation,wh-1,HANDLE FIXATION,handle-fixation,PP,,,handle-fixation.jpg,publish
+wh-04,wh-1,WH-04,wh-04,TPR,15 (mm),,wh-04.jpg,publish
+wh-02-logo,wh-1,WH-02 LOGO,wh-02-logo,TPR,25 (mm),,wh-02-logo.jpg,publish
+wh-02,wh-1,WH-02,wh-02,TPR,24.5 (mm),,wh-02.jpg,publish
+wh-01,wh-1,WH-01,wh-01,TPR,27.5 (mm),,wh-01.jpg,publish
+yamaha-buckle,buckle-1,YAMAHA BUCKLE,yamaha-buckle,PA6,,,yamaha-buckle.jpg,publish
+bull-buckle,buckle-1,BULL BUCKLE,bull-buckle,PA6,,,bull-buckle.jpg,publish
+uswe-buckle,buckle-1,USWE Buckle,uswe-buckle,POM,30-38-50,,uswe-buckle.jpg,publish
+slide-buckle-2,buckle-1,Slide Buckle 2,slide-buckle-2,POM,38 (mm),,slide-buckle-2.jpg,publish
+nkll-uar,buckle-1,NKLL-UAR,nkll-uar,POM,25 (mm),,nkll-uar.jpg,publish
+fr-4,buckle-1,FR-4,fr-4,POM,30 (mm),,fr-4.jpg,publish
+ll-03,buckle-1,LL-03,ll-03,POM,a = 38 (mm),,ll-03.jpg,publish
+ll-02,buckle-1,LL-02,ll-02,POM,a = 30 (mm),,ll-02.jpg,publish
+ll-01,buckle-1,LL-01,ll-01,POM,"a = 15 , 20 , 25 (mm)",,ll-01.jpg,publish
+nk-ll,buckle-1,NK-LL,nk-ll,POM,"a = 20 , 25 (mm)",,nk-ll.jpg,publish
+k-ll,buckle-1,K-LL,k-ll,POM,"a = 20 , 25 (mm)",,k-ll.jpg,publish
+fr-05,buckle-1,FR-05,fr-05,PC,,,fr-05.jpg,publish
+fr-04,buckle-1,FR-04,fr-04,ABS,a = 25 (mm),,fr-04.jpg,publish
+fr-02,buckle-1,FR-02,fr-02,POM,"a = 20 , 25 (mm)",,fr-02.jpg,publish
+pad-print-logo,buckle-1,PAD PRINT LOGO,pad-print-logo,사출 플라스틱,,,pad-print-logo.jpg,publish
+laser-logo,buckle-1,LASER LOGO,laser-logo,사출 플라스틱,,,laser-logo.jpg,publish
+new-cambuckle,buckle-1,NEW CAMBUCKLE,new-cambuckle,POM,a = 50 (mm),,new-cambuckle.jpg,publish
+cambuckle,buckle-1,CAMBUCKLE,cambuckle,PA,a = 50 (mm),,cambuckle.jpg,publish
+buckle-millet,buckle-1,BUCKLE MILLET,buckle-millet,PA,a = 20 (mm),,buckle-millet.jpg,publish
+pouch-buckle,buckle-1,POUCH BUCKLE,pouch-buckle,POM,a = 25 (mm),,pouch-buckle.jpg,publish
+slide-buckle-crumpler,buckle-1,SLIDE BUCKLE CRUMPLER,slide-buckle-crumpler,PA,"a = 50 (mm) , b = 21 (mm)",,slide-buckle-crumpler.jpg,publish
+slide-buckle,buckle-1,SLIDE BUCKLE,slide-buckle,POM,"a = 10 , 12 , 20 , 25 , 30 , 38 , 50 (mm)",,slide-buckle.jpg,publish
+sr-5,buckle-1,SR-5,sr-5,POM,a = 20 (mm),,sr-5.jpg,publish
+tq-2525,buckle-1,TQ-2525,tq-2525,POM,a = 25 (mm),,tq-2525.jpg,publish
+tq-202520,buckle-1,TQ-202520,tq-202520,POM,"a = 25 (mm) , b = 20 (mm)",,tq-202520.jpg,publish
+tq-2025c,buckle-1,TQ-2025C,tq-2025c,POM,"a = 25 (mm) , b = 20 (mm)",,tq-2025c.jpg,publish
+tq-2025,buckle-1,TQ-2025,tq-2025,POM,"a = 25 (mm) , b = 20 (mm)",,tq-2025.jpg,publish
+tq-202020,buckle-1,TQ-202020,tq-202020,POM,a = 20 (mm),,tq-202020.jpg,publish
+tq-2020c,buckle-1,TQ-2020C,tq-2020c,POM,"a = 20 (mm) , b = 20 (mm)",,tq-2020c.jpg,publish
+tq-2020,buckle-1,TQ-2020,tq-2020,POM,a = 20 (mm),,tq-2020.jpg,publish
+tdsr,buckle-1,TDSR,tdsr,POM,"a = 20 , 25 , 30 , 38 (mm)",,tdsr.jpg,publish
+tsr-canon,buckle-1,TSR-CANON,tsr-canon,POM,"a = 20 , 25 (mm)",,tsr-canon.jpg,publish
+tsr-2,buckle-1,TSR-2,tsr-2,POM,"a = 25 , 30 , 38 & 50 (mm)",,tsr-2.jpg,publish
+tsr-1,buckle-1,TSR-1,tsr-1,POM,"a = 15 , 20 , 25 (mm)",,tsr-1.jpg,publish
+key-hook-7,key-hook-1,KEY HOOK 7,key-hook-7,사출 플라스틱,,,key-hook-7.jpg,publish
+key-holder,key-hook-1,KEY HOLDER,key-holder,POM,a = 20 (mm),,key-holder.jpg,publish
+key-ring-2,key-hook-1,KEY RING 2,key-ring-2,POM,a = 20 (mm),,key-ring-2.jpg,publish
+key-ring-1b,key-hook-1,KEY RING 1B,key-ring-1b,POM,"a = 10 , 15 (mm)",,key-ring-1b.jpg,publish
+key-ring-1,key-hook-1,KEY RING 1,key-ring-1,POM,a = 10 (mm),,key-ring-1.jpg,publish
+key-hook-6,key-hook-1,KEY HOOK 6,key-hook-6,POM,,,key-hook-6.jpg,publish
+key-hook-5,key-hook-1,KEY HOOK 5,key-hook-5,POM,a = 20 (mm),,key-hook-5.jpg,publish
+key-hook-4,key-hook-1,KEY HOOK 4,key-hook-4,POM,a = 7 (mm),,key-hook-4.jpg,publish
+key-hook-3,key-hook-1,KEY HOOK 3,key-hook-3,POM,a = 14 (mm),,key-hook-3.jpg,publish
+key-hook-1,key-hook-1,KEY HOOK 1,key-hook-1,POM,a = 8 (mm),,key-hook-1.jpg,publish
+key-hook-2,key-hook-1,KEY HOOK 2,key-hook-2,POM,a = 11 (mm),,key-hook-2.jpg,publish
+fs-019,frame-sheet-1,FS-019,fs-019,PP,,,fs-019.jpg,publish
+tempest-28-pro,frame-sheet-1,Tempest 28 PRO,tempest-28-pro,사출 플라스틱,,,tempest-28-pro.jpg,publish
+fs-028,frame-sheet-1,FS-028,fs-028,사출 플라스틱,,,fs-028.jpg,publish
+fs-027,frame-sheet-1,FS-027,fs-027,사출 플라스틱,,,fs-027.jpg,publish
+fs-030,frame-sheet-1,FS-030,fs-030,PP,"S , M , L",,fs-030.jpg,publish
+fs-021,frame-sheet-1,FS-021,fs-021,PP,"XS , S , M , L",,fs-021.jpg,publish
+fs-022,frame-sheet-1,FS-022,fs-022,"HDPE , LLDPE","S , M , L",,fs-022.jpg,publish
+bf-13,frame-sheet-1,BF-13,bf-13,PA6,a=220   b=65,,bf-13.jpg,publish
+bf-12,frame-sheet-1,BF-12,bf-12,ABS,a=385  b=125  c=144,,bf-12.jpg,publish
+bf-11osprey,frame-sheet-1,BF-11(Osprey),bf-11osprey,PP,a=310  b=142,,bf-11osprey.jpg,publish
+bf-10osprey,frame-sheet-1,BF-10(Osprey),bf-10osprey,LLPE,,,bf-10osprey.jpg,publish
+bf-08,frame-sheet-1,BF-08,bf-08,PP,a=63.5  b=188  c=113,,bf-08.jpg,publish
+bf-07,frame-sheet-1,BF-07,bf-07,PP,a=89  b=283,,bf-07.jpg,publish
+bf-06,frame-sheet-1,BF-06,bf-06,TPU,a=15.5  b=8  c=5.2/4.2,,bf-06.jpg,publish
+bf-05,frame-sheet-1,BF-05,bf-05,PA,a=25  b=13  c=3.5/4.1/5.1/5.3/5.7/5.9,,bf-05.jpg,publish
+bf-04,frame-sheet-1,BF-04,bf-04,PA,a=43  b=14  c=5.2,,bf-04.jpg,publish
+bf-03,frame-sheet-1,BF-03,bf-03,POM,a=310,,bf-03.jpg,publish
+pp-tray-velto,tray-1,PP TRAY VELTO,pp-tray-velto,PP,,,pp-tray-velto.jpg,publish
+pp-bottom-tray,tray-1,PP Bottom Tray,pp-bottom-tray,TPE,,,pp-bottom-tray.jpg,publish
+string-holder,zipper-clip-1,STRING HOLDER,string-holder,PP,"a = 40 (mm) , b = 7.5 (mm)",,string-holder.jpg,publish
+zc-10,zipper-clip-1,ZC - 10,zc-10,POM,,,zc-10.jpg,publish
+zc-09,zipper-clip-1,ZC - 09,zc-09,PA,,,zc-09.jpg,publish
+zc-08,zipper-clip-1,ZC - 08,zc-08,POM,,,zc-08.jpg,publish
+zc-06,zipper-clip-1,ZC - 06,zc-06,PP,,,zc-06.jpg,publish
+zc-04,zipper-clip-1,ZC - 04,zc-04,PA,,,zc-04.jpg,publish
+bf-09,honey-comb-1,BF - 09,bf-09,ABS,,,bf-09.jpg,publish
+honey-comb-6,honey-comb-1,HONEY COMB 6,honey-comb-6,사출 플라스틱,,,honey-comb-6.jpg,publish
+honey-comb-5,honey-comb-1,HONEY COMB 5,honey-comb-5,사출 플라스틱,,,honey-comb-5.jpg,publish
+honey-comb-4,honey-comb-1,HONEY COMB 4,honey-comb-4,사출 플라스틱,,,honey-comb-4.jpg,publish
+honey-comb-3,honey-comb-1,HONEY COMB 3,honey-comb-3,사출 플라스틱,,,honey-comb-3.jpg,publish
+honey-comb-2,honey-comb-1,HONEY COMB 2,honey-comb-2,사출 플라스틱,,,honey-comb-2.jpg,publish
+honey-comb-1,honey-comb-1,HONEY COMB 1,honey-comb-1,사출 플라스틱,,,honey-comb-1.jpg,publish
+tr-ring2,ring-1,TR-RING2,tr-ring2,POM,20 (mm),,tr-ring2.jpg,publish
+nine-ring-cut,ring-1,NINE RING CUT,nine-ring-cut,POM,20 (mm),,nine-ring-cut.jpg,publish
+tr-ring-ikea,ring-1,TR-Ring IKEA,tr-ring-ikea,POM,20 (mm),,tr-ring-ikea.jpg,publish
+o-ring,ring-1,O-RING,o-ring,POM,"a = 10 , 13 , 20 (mm)",,o-ring.jpg,publish
+d-ring-pp,ring-1,D-RING PP,d-ring-pp,PP,12 (mm),,d-ring-pp.jpg,publish
+d-ring-bc-hta-00-300,ring-1,D-Ring BC.HTA.00.300,d-ring-bc-hta-00-300,PA6,,,d-ring-bc-hta-00-300.jpg,publish
+d-ring-08,ring-1,D-RING 08,d-ring-08,POM,38 (mm),,d-ring-08.jpg,publish
+nine-ring,ring-1,NINE RING,nine-ring,POM,a = 20 (mm),,nine-ring.jpg,publish
+hanger-ring,ring-1,HANGER RING,hanger-ring,POM,a = 20 (mm),,hanger-ring.jpg,publish
+tr-ring,ring-1,TR-RING,tr-ring,POM,"a = 25 , 30 , 38 , 50 (mm)",,tr-ring.jpg,publish
+sq-ring-04,ring-1,SQ-RING 04,sq-ring-04,POM,a = 25 (mm),,sq-ring-04.jpg,publish
+sq-ring-03,ring-1,SQ-RING 03,sq-ring-03,POM,"a = 20 , 30 , 38 (mm)",,sq-ring-03.jpg,publish
+sq-ring-02,ring-1,SQ-RING 02,sq-ring-02,POM,"a = 15 , 38 , 50 (mm)",,sq-ring-02.jpg,publish
+sq-ring-01,ring-1,SQ-RING 01,sq-ring-01,POM,"a = 20 , 25 , 30 , 38 , 50 (mm)",,sq-ring-01.jpg,publish
+d-ring-06,ring-1,D-RING 06,d-ring-06,POM,"a = 20 , 25  (mm)",,d-ring-06.jpg,publish
+d-ring-05,ring-1,D-RING 05,d-ring-05,POM,"a = 20 , 25 , 38 (mm)",,d-ring-05.jpg,publish
+d-ring-04,ring-1,D-RING 04,d-ring-04,POM,"a = 25 , 38 (mm)",,d-ring-04.jpg,publish
+d-ring-03,ring-1,D-RING 03,d-ring-03,POM,"a = 20 , 25 (mm)",,d-ring-03.jpg,publish
+d-ring-02,ring-1,D-RING 02,d-ring-02,POM,"a = 20 , 25 , 30 , 38 (mm)",,d-ring-02.jpg,publish
+d-ring-01,ring-1,D-RING 01,d-ring-01,POM,"a = 25 , 30 , 38 , 50 (mm)",,d-ring-01.jpg,publish
+bd-ring-02,ring-1,BD-RING 02,bd-ring-02,POM,a = 38 (mm),,bd-ring-02.jpg,publish
+bd-ring-01,ring-1,BD-RING 01,bd-ring-01,POM,"a = 25 , 30 , 38 , 50 (mm)",,bd-ring-01.jpg,publish
+zp-2411,zp,ZP-2411,zp-2411,TPU,String : 1.5 (mm),,zp-2411.jpg,publish
+zp-2410,zp,ZP-2410,zp-2410,TPU,String : 1.5 (mm),,zp-2410.jpg,publish
+zp-2409,zp,ZP-2409,zp-2409,TPU,String : 2.0 (mm),,zp-2409.jpg,publish
+zp-2408,zp,ZP-2408,zp-2408,TPU,String : 2.0 (mm),,zp-2408.jpg,publish
+zp-2407,zp,ZP-2407,zp-2407,TPU,String : 1.2 (mm),,zp-2407.jpg,publish
+zp-2406,zp,ZP-2406,zp-2406,TPU,String : 2.0 (mm),,zp-2406.jpg,publish
+zp-2402,zp,ZP-2402,zp-2402,TPU,String : 2.0 (mm),,zp-2402.jpg,publish
+zp-2401,zp,ZP-2401,zp-2401,TPU,String : 1.5 (mm),,zp-2401.jpg,publish
+zp-2314,zp,ZP-2314,zp-2314,TPU,String : 2.0 (mm),,zp-2314.jpg,publish
+zp-2313,zp,ZP-2313,zp-2313,TPE,String : 2.0 (mm),,zp-2313.jpg,publish
+zp-2312,zp,ZP-2312,zp-2312,TPE,String : 1.5 (mm),,zp-2312.jpg,publish
+zp-2311,zp,ZP-2311,zp-2311,TPU,String : 1.4 (mm),,zp-2311.jpg,publish
+zp-2310,zp,ZP-2310,zp-2310,TPU,String : 1.4 (mm),,zp-2310.jpg,publish
+zp-2308,zp,ZP-2308,zp-2308,TPE,String : 1.5 (mm),,zp-2308.jpg,publish
+zp-2307,zp,ZP-2307,zp-2307,TPU,String : 1.5 (mm),,zp-2307.jpg,publish
+zp-2301,zp,ZP-2301,zp-2301,TPU,String : 2.5 (mm),,zp-2301.jpg,publish
+twist-lock,zp,TWIST LOCK,twist-lock,PA6,Poly Cord String : 2.5 (mm),,twist-lock.jpg,publish
+myth-tape-puller-1,zp,MYTH TAPE PULLER 1,myth-tape-puller-1,TPE,,,myth-tape-puller-1.jpg,publish
+zp-4217,zp,ZP-4217,zp-4217,TPE,String : 2.5 (mm),,zp-4217.jpg,publish
+zp-130117,zp,ZP-130117,zp-130117,TPE,String : 2.0 (mm),,zp-130117.jpg,publish
+zp-2304,zp,ZP-2304,zp-2304,TPU,String : 1.5 (mm),,zp-2304.jpg,publish
+zp-2302,zp,ZP-2302,zp-2302,TPU,String : 1.4 (mm),,zp-2302.jpg,publish
+zp-2204,zp,ZP-2204,zp-2204,Heat Shrink tube ∮8,String : 3.0 (mm),,zp-2204.jpg,publish
+zp-2203,zp,ZP-2203,zp-2203,Heat Shrink tube ∮6,String : 2.0 (mm),,zp-2203.jpg,publish
+zp-2202,zp,ZP-2202,zp-2202,TPU,String : 2.0 (mm),,zp-2202.jpg,publish
+zp-2201,zp,ZP-2201,zp-2201,TPU,String : 1.5 (mm),,zp-2201.jpg,publish
+zp-2105,zp,ZP-2105,zp-2105,TPU,"Poly Cord String : 1.5 (mm) ,Tube Web : 15 (mm)",,zp-2105.jpg,publish
+zp-2104,zp,ZP-2104,zp-2104,TPU,String : 1.5 (mm),,zp-2104.jpg,publish
+zp-2103,zp,ZP-2103,zp-2103,TPU,String : 2.5 (mm),,zp-2103.jpg,publish
+zp-2102,zp,ZP-2102,zp-2102,TPU,String : 1.5 (mm),,zp-2102.jpg,publish
+zp-2101,zp,ZP-2101,zp-2101,TPU,String : 1.5 (mm),,zp-2101.jpg,publish
+zp-2100,zp,ZP-2100,zp-2100,TPU,Wool Nylon String : 5.0 (mm),,zp-2100.jpg,publish
+zp-2015,zp,ZP-2015,zp-2015,TPE,String : 2.5 (mm),,zp-2015.jpg,publish
+zp-2014,zp,ZP-2014,zp-2014,TPE,String : 2.0 (mm),,zp-2014.jpg,publish
+zp-2011,zp,ZP-2011,zp-2011,TPE,String : 2.0 (mm),,zp-2011.jpg,publish
+zp-2010,zp,ZP-2010,zp-2010,TPE,String : 1.5 (mm),,zp-2010.jpg,publish
+zp-2009,zp,ZP-2009,zp-2009,TPU,String : 1.5 (mm),,zp-2009.jpg,publish
+zp-2006,zp,ZP-2006,zp-2006,TPU+Printing,String : 2.0 (mm),,zp-2006.jpg,publish
+zp-2003,zp,ZP-2003,zp-2003,TPU,String : 1.5 (mm),,zp-2003.jpg,publish
+zp-1907,zp,ZP-1907,zp-1907,TPU,String : 1.5 (mm),,zp-1907.jpg,publish
+zp-1906,zp,ZP-1906,zp-1906,TPE,String : 2.0 (mm),,zp-1906.jpg,publish
+zp-1904,zp,ZP-1904,zp-1904,TPU,String : 1.4 (mm),,zp-1904.jpg,publish
+zp-1903,zp,ZP-1903,zp-1903,TPU,String : 2.0 (mm),,zp-1903.jpg,publish
+zp-1902,zp,ZP-1902,zp-1902,TPU,String : 2.5 (mm),,zp-1902.jpg,publish
+zp-1901,zp,ZP-1901,zp-1901,TPU,String : 2.0 (mm),,zp-1901.jpg,publish
+zp-1811,zp,ZP-1811,zp-1811,"Bio PP , TPR",String : 2.0 (mm),,zp-1811.jpg,publish
+zp-1810,zp,ZP-1810,zp-1810,TPU,String : 1.5 (mm),,zp-1810.jpg,publish
+zp-1809,zp,ZP-1809,zp-1809,TPU,String : 1.5 (mm),,zp-1809.jpg,publish
+zp-1808,zp,ZP-1808,zp-1808,TPU,String : 1.5 (mm),,zp-1808.jpg,publish
+zp-1807,zp,ZP-1807,zp-1807,TPU,String : 1.5 (mm),,zp-1807.jpg,publish
+zp-1805,zp,ZP-1805,zp-1805,TPU,String : 2.0 (mm),,zp-1805.jpg,publish
+zp-1804,zp,ZP-1804,zp-1804,TPU,String : 1.5 (mm),,zp-1804.jpg,publish
+zp-1803,zp,ZP-1803,zp-1803,TPU,String : 1.5 (mm),,zp-1803.jpg,publish
+zp-1717,zp,ZP-1717,zp-1717,TPU,String : 2.0 (mm),,zp-1717.jpg,publish
+zp-1716,zp,ZP-1716,zp-1716,TPE,String : 1.5 (mm),,zp-1716.jpg,publish
+zp-1715,zp,ZP-1715,zp-1715,TPE,String : 2.5 (mm),,zp-1715.jpg,publish
+zp-1714,zp,ZP-1714,zp-1714,TPE,String : 2.0 (mm),,zp-1714.jpg,publish
+zp-1713,zp,ZP-1713,zp-1713,TPU,String : 2.0 (mm),,zp-1713.jpg,publish
+zp-1712,zp,ZP-1712,zp-1712,TPU,String : 1.5 (mm),,zp-1712.jpg,publish
+zp-1711,zp,ZP-1711,zp-1711,TPE Special,,,zp-1711.jpg,publish
+zp-1710,zp,ZP-1710,zp-1710,TPE Special,,,zp-1710.jpg,publish
+zp-1708,zp,ZP-1708,zp-1708,TPU,String : 2.0 (mm),,zp-1708.jpg,publish
+zp-1706,zp,ZP-1706,zp-1706,TPE,String : 1.5 (mm),,zp-1706.jpg,publish
+zp-1520,zp,ZP-1520,zp-1520,TPU,String : 1.5 (mm),,zp-1520.jpg,publish
+zp-1601,zp,ZP-1601,zp-1601,"TPU , TPE",String : 1.5 (mm),,zp-1601.jpg,publish
+zp-1605,zp,ZP-1605,zp-1605,TPU,String : 1.2 (mm),,zp-1605.jpg,publish
+zp-1607,zp,ZP-1607,zp-1607,TPU,String : 1.5 (mm),,zp-1607.jpg,publish
+zp-1608,zp,ZP-1608,zp-1608,Heat Shrink Tube,String : 2.0 (mm),,zp-1608.jpg,publish
+zp-1609,zp,ZP-1609,zp-1609,TPU,String : 2.0 (mm),,zp-1609.jpg,publish
+zp-1701,zp,ZP-1701,zp-1701,TPU,String : 1.5 (mm),,zp-1701.jpg,publish
+zp-1702,zp,ZP-1702,zp-1702,TPU,String : 1.5 (mm),,zp-1702.jpg,publish
+zp-1703,zp,ZP-1703,zp-1703,TPU,String : 1.2 (mm),,zp-1703.jpg,publish
+zp-1705,zp,ZP-1705,zp-1705,TPU,String : 1.5 (mm),,zp-1705.jpg,publish
+zp-1518,zp,ZP-1518,zp-1518,TPE,,,zp-1518.jpg,publish
+zp-1517,zp,ZP-1517,zp-1517,TPU,String : 1.5 (mm),,zp-1517.jpg,publish
+zp-1516,zp,ZP-1516,zp-1516,TPU,String : 1.5 (mm),,zp-1516.jpg,publish
+zp-1515,zp,ZP-1515,zp-1515,TPU,String : 2.5 (mm),,zp-1515.jpg,publish
+zp-1512,zp,ZP-1512,zp-1512,"TPU , TPE",String : 2.0 (mm),,zp-1512.jpg,publish
+zp-1511,zp,ZP-1511,zp-1511,"TPU , TPE",String : 1.5 (mm),,zp-1511.jpg,publish
+zp-1510,zp,ZP-1510,zp-1510,TPU,String : 1.5 (mm),,zp-1510.jpg,publish
+zp-1509,zp,ZP-1509,zp-1509,"TPU , TPE",String : 1.5 (mm),,zp-1509.jpg,publish
+zp-1508,zp,ZP-1508,zp-1508,TPU,String : 1.5 (mm),,zp-1508.jpg,publish
+zp-1507,zp,ZP-1507,zp-1507,TPU,String : 1.2 (mm),,zp-1507.jpg,publish
+zp-1506,zp,ZP-1506,zp-1506,TPU,String : 1.5 (mm),,zp-1506.jpg,publish
+zp-1505,zp,ZP-1505,zp-1505,TPU,String : 1.5 (mm),,zp-1505.jpg,publish
+zp-1504,zp,ZP-1504,zp-1504,TPU,String : 1.5 (mm),,zp-1504.jpg,publish
+zp-1503,zp,ZP-1503,zp-1503,TPU,String : 1.5 (mm),,zp-1503.jpg,publish
+zp-1502,zp,ZP-1502,zp-1502,TPU,String : 1.5 (mm),,zp-1502.jpg,publish
+zp-1501,zp,ZP-1501,zp-1501,TPU,String : 1.2 (mm),,zp-1501.jpg,publish
+zp-1417,zp,ZP-1417,zp-1417,TPU,String : 1.5 (mm),,zp-1417.jpg,publish
+zp-1410,zp,ZP-1410,zp-1410,TPU,String : 1.5 (mm),,zp-1410.jpg,publish
+zp-1418,zp,ZP-1418,zp-1418,TPU,String : 2.5 (mm),,zp-1418.jpg,publish
+zp-1415,zp,ZP-1415,zp-1415,TPU,String : 2.5 (mm),,zp-1415.jpg,publish
+zp-1416,zp,ZP-1416,zp-1416,TPU,String : 1.5 (mm),,zp-1416.jpg,publish
+zp-1409,zp,ZP-1409,zp-1409,TPE,String : 1.5 (mm),,zp-1409.jpg,publish
+zp-1408,zp,ZP-1408,zp-1408,TPU,String : 1.2 (mm),,zp-1408.jpg,publish
+zp-1407,zp,ZP-1407,zp-1407,TPU,String : 1.2 (mm),,zp-1407.jpg,publish
+zp-1403,zp,ZP-1403,zp-1403,TPU,String : 1.5 (mm),,zp-1403.jpg,publish
+zp-1402,zp,ZP-1402,zp-1402,TPU,String : 1.8 (mm),,zp-1402.jpg,publish
+zp-065,zp,ZP-065,zp-065,TPU,String : 2.5 (mm),,zp-065.jpg,publish
+zp-064,zp,ZP-064,zp-064,TPU,String : 10 (mm),,zp-064.jpg,publish
+zp-063,zp,ZP-063,zp-063,TPU,String : 2.0 (mm),,zp-063.jpg,publish
+zp-061,zp,ZP-061,zp-061,TPU,String : 2.0 (mm),,zp-061.jpg,publish
+zp-060,zp,ZP-060,zp-060,TPU,String : 2.5 (mm),,zp-060.jpg,publish
+zp-059,zp,ZP-059,zp-059,TPU,String : 1.5 (mm),,zp-059.jpg,publish
+zp-058,zp,ZP-058,zp-058,TPU,String : 8 (mm),,zp-058.jpg,publish
+zp-057,zp,ZP-057,zp-057,TPU,String : 2.5 (mm),,zp-057.jpg,publish
+zp-056,zp,ZP-056,zp-056,TPU,String : 2.5 (mm),,zp-056.jpg,publish
+zp-055,zp,ZP-055,zp-055,TPU,String : 2.5 (mm),,zp-055.jpg,publish
+zp-054,zp,ZP-054,zp-054,TPU,String : 2.0 (mm),,zp-054.jpg,publish
+zp-053,zp,ZP-053,zp-053,TPU,String : 2.0 (mm),,zp-053.jpg,publish
+zp-052osprey,zp,ZP-052(Osprey),zp-052osprey,TPU,String : 2.5 (mm),,zp-052osprey.jpg,publish
+zp-051osprey,zp,ZP-051(Osprey),zp-051osprey,TPU,String : 1.5 (mm),,zp-051osprey.jpg,publish
+zp-050,zp,ZP-050,zp-050,TPU,String : 2.0 (mm),,zp-050.jpg,publish
+zp049,zp,ZP049,zp049,TPU,String : 2.0 (mm),,zp049.jpg,publish
+zp-048,zp,ZP-048,zp-048,TPU,String : 1.5 (mm),,zp-048.jpg,publish
+zp-047,zp,ZP-047,zp-047,TPU,String : 1.5 (mm),,zp-047.jpg,publish
+zp-045,zp,ZP-045,zp-045,TPU,String : 2.0 (mm),,zp-045.jpg,publish
+zp-044,zp,ZP-044,zp-044,TPU,String : 2.5 (mm),,zp-044.jpg,publish
+zp-043,zp,ZP-043,zp-043,TPU,String : 2.0 (mm),,zp-043.jpg,publish
+zp-042osprey,zp,ZP-042(Osprey),zp-042osprey,TPU,String : 2.5 (mm),,zp-042osprey.jpg,publish
+zp-041osprey,zp,ZP-041(Osprey),zp-041osprey,TPU,String : 1.5 (mm),,zp-041osprey.jpg,publish
+zp-040,zp,ZP-040,zp-040,TPU,String : 1.5 (mm),,zp-040.jpg,publish
+zp-039,zp,ZP-039,zp-039,TPU,String : 2.5 (mm),,zp-039.jpg,publish
+zp-038,zp,ZP-038,zp-038,TPU,"String : 2.0 , 3.0 (mm)",,zp-038.jpg,publish
+zp-037-new,zp,ZP-037 New,zp-037-new,TPU,"(S) , (M) , (L)",,zp-037-new.jpg,publish
+zp-036,zp,ZP-036,zp-036,TPU,String : 2.5 (mm),,zp-036.jpg,publish
+zp-035,zp,ZP-035,zp-035,TPU,,,zp-035.jpg,publish
+zp-034,zp,ZP-034,zp-034,TPU,String : 1.5 (mm),,zp-034.jpg,publish
+zp-033,zp,ZP-033,zp-033,TPU,String : 2.0 (mm),,zp-033.jpg,publish
+zp-032osprey,zp,ZP-032(Osprey),zp-032osprey,TPU,String : 2.0 (mm),,zp-032osprey.jpg,publish
+zp-031,zp,ZP-031,zp-031,TPU,(S) Tape : 5 (mm) / (L) Tape : 10 (mm),,zp-031.jpg,publish
+zp-030,zp,ZP-030,zp-030,TPU,String : 2.0 (mm),,zp-030.jpg,publish
+zp-029,zp,ZP-029,zp-029,TPU,String : 2.5 (mm),,zp-029.jpg,publish
+zp-028,zp,ZP-028,zp-028,TPU,String : 1.5 (mm),,zp-028.jpg,publish
+zp-027,zp,ZP-027,zp-027,TPU,String : 1.5 (mm),,zp-027.jpg,publish
+zp-026,zp,ZP-026,zp-026,TPU,String : 1.5 (mm),,zp-026.jpg,publish
+zp-025,zp,ZP - 025,zp-025,TPU,String : 2.0 (mm),,zp-025.jpg,publish
+zp-024,zp,ZP - 024,zp-024,TPU,String : 1.5 (mm),,zp-024.jpg,publish
+zp-023,zp,ZP - 023,zp-023,TPU,String : 2.0 (mm),,zp-023.jpg,publish
+zp-022,zp,ZP - 022,zp-022,TPU,String : 1.5 (mm),,zp-022.jpg,publish
+zp-021,zp,ZP - 021,zp-021,TPU,String : 1.5 (mm),,zp-021.jpg,publish
+zp-020,zp,ZP - 020,zp-020,TPU,String : 1.5 (mm),,zp-020.jpg,publish
+zp-019,zp,ZP - 019,zp-019,TPU,String : 2.0 (mm),,zp-019.jpg,publish
+zp-018,zp,ZP - 018,zp-018,TPU,String : 2.0 (mm),,zp-018.jpg,publish
+zp-017,zp,ZP - 017,zp-017,TPU,String : 1.5 (mm),,zp-017.jpg,publish
+zp-016,zp,ZP - 016,zp-016,TPU,String : 2.0 (mm),,zp-016.jpg,publish
+zp-015,zp,ZP - 015,zp-015,TPU,String : 2.5 (mm),,zp-015.jpg,publish
+zp-014osprey,zp,ZP - 014(Osprey),zp-014osprey,TPU,String : 2.5 (mm),,zp-014osprey.jpg,publish
+zp-013osprey,zp,ZP - 013(Osprey),zp-013osprey,TPU,String : 2.5 (mm),,zp-013osprey.jpg,publish
+zp-03,zp,ZP - 03,zp-03,TPU,String : 1.5 (mm),,zp-03.jpg,publish
+zp-04,zp,ZP - 04,zp-04,TPU,String : 1.5 (mm),,zp-04.jpg,publish
+zp-05,zp,ZP - 05,zp-05,TPU,String : 2.5 (mm),,zp-05.jpg,publish
+zp-06,zp,ZP - 06,zp-06,TPU,String : 1.5 (mm),,zp-06.jpg,publish
+zp-07,zp,ZP - 07,zp-07,TPU,String : 1.5 (mm),,zp-07.jpg,publish
+zp-08,zp,ZP - 08,zp-08,TPU,String : 10 (mm),,zp-08.jpg,publish
+zp-09,zp,ZP - 09,zp-09,TPU,String : 1.5 (mm),,zp-09.jpg,publish
+zp-10,zp,ZP - 10,zp-10,TPU,String : 2.0 (mm),,zp-10.jpg,publish
+zp-11,zp,ZP - 11,zp-11,TPU,String : 10 (mm),,zp-11.jpg,publish
+zp-12,zp,ZP - 12,zp-12,TPU,String : 1.5 (mm),,zp-12.jpg,publish
+zp-01,zp,ZP - 01,zp-01,TPU,"String : 1.5 , 2 (mm)",,zp-01.jpg,publish
+zp-02,zp,ZP - 02,zp-02,TPU,String : 1.5 (mm),,zp-02.jpg,publish
+shoulder-pad,shoulder-pad-1,SHOULDER PAD,shoulder-pad,TPU,"a = 38 (mm) , b = 52 (mm) , c = 64 (mm)",,shoulder-pad.jpg,publish
+shoulder-cap,shoulder-pad-1,SHOULDER CAP,shoulder-cap,PE,"a = 25 (mm) , b =54 (mm) , c = 57 (mm)",,shoulder-cap.jpg,publish
+pad-03,shoulder-pad-1,PAD 03,pad-03,TPU,a = 38 (mm),,pad-03.jpg,publish
+pad-02,shoulder-pad-1,PAD 02,pad-02,TPU,a = 38 (mm),,pad-02.jpg,publish
+pad-01,shoulder-pad-1,PAD 01,pad-01,"TPU , EVA","a = 30 (mm) , 38 (mm) , 50 (mm)",,pad-01.jpg,publish
