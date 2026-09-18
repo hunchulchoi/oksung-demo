@@ -60,19 +60,27 @@ foreach ( $page_defs as $slug => $titles ) {
 			echo "page {$slug}/{$lang}: " . $tid->get_error_message() . "\n";
 			continue;
 		}
-		$tpl = get_post_meta( $ko_page->ID, '_wp_page_template', true );
-		if ( $tpl ) {
-			update_post_meta( $tid, '_wp_page_template', $tpl );
-		}
 		pll_set_post_language( $tid, $lang );
 		$translations[ $lang ] = $tid;
 		echo "page {$slug}/{$lang}: #{$tid}\n";
 	}
 	pll_save_post_translations( $translations );
 
-	// slug 正規化 → ko 用 {slug}，其它语言 {slug}-{lang}（同 slug 会被 canonical 劫持）
+	// ko 원본의 실효 템플릿 = 메타값 또는 page-{slug}.php 계층 — 번역본엔 메타로 명시
+	// (번역본 slug이 -{lang} 접미사라 slug 계층으로는 템플릿 매칭 안 됨)
+	$tpl = get_page_template_slug( $ko_page->ID );
+	if ( ! $tpl ) {
+		$guess = "page-{$slug}.php";
+		if ( file_exists( get_stylesheet_directory() . '/' . $guess ) ) {
+			$tpl = $guess;
+		}
+	}
 	global $wpdb;
 	foreach ( $translations as $lang => $tid ) {
+		if ( $tpl ) {
+			update_post_meta( $tid, '_wp_page_template', $tpl );
+		}
+		// slug 正規化 → ko 用 {slug}，其它语言 {slug}-{lang}（同 slug 会被 canonical 劫持）
 		$expected = 'ko' === $lang ? $slug : $slug . '-' . $lang;
 		if ( get_post( $tid )->post_name !== $expected ) {
 			$wpdb->update( $wpdb->posts, [ 'post_name' => $expected ], [ 'ID' => $tid ] );
