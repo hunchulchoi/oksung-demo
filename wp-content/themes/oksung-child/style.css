@@ -1484,7 +1484,7 @@ html.no-webgl .oksung-showroom .showroom-note {
 
 .oksung-showroom .detail-image {
 	height: 350px;
-	background: #dde1da;
+	background: #f4f5f2;
 	position: relative;
 	overflow: hidden;
 }
@@ -1492,7 +1492,9 @@ html.no-webgl .oksung-showroom .showroom-note {
 .oksung-showroom .detail-image img {
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
+	object-fit: contain;
+	padding: 18px;
+	box-sizing: border-box;
 	filter: saturate(0.72);
 }
 
