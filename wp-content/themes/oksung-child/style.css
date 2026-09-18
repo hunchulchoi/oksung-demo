@@ -38,11 +38,11 @@ Version:      0.2.2
 	--oksung-ink: #141414;
 	--oksung-muted: #5a5a58;
 	--oksung-line: #e4e4e1;
-	--oksung-accent: #059669;
-	--oksung-accent-mint: #10b981;
-	--oksung-accent-light: #34d399;
-	--oksung-accent-soft: rgba(16, 185, 129, 0.12);
-	--oksung-accent-glow: rgba(16, 185, 129, 0.28);
+	--oksung-accent-lime: #e5ff48;
+	--oksung-accent: #4d7c0f;
+	--oksung-accent-light: #e5ff48;
+	--oksung-accent-soft: rgba(229, 255, 72, 0.22);
+	--oksung-accent-glow: rgba(229, 255, 72, 0.45);
 	--oksung-shadow: 0 18px 48px rgba(20, 20, 20, 0.08);
 	--oksung-radius: 2px;
 	--oksung-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -334,7 +334,7 @@ body.home::before {
 	margin: 2rem 0 5rem;
 	padding: 3.5rem 2rem;
 	background:
-		radial-gradient(ellipse at 20% 0%, rgba(184, 149, 46, 0.22), transparent 55%),
+		radial-gradient(ellipse at 20% 0%, var(--oksung-accent-glow), transparent 55%),
 		linear-gradient(145deg, #1a1a18 0%, #0f0f0e 100%);
 	color: #f5f5f3;
 	text-align: center;
@@ -353,9 +353,9 @@ body.home::before {
 	display: inline-block;
 	padding: 1rem 2.5rem;
 	font-size: 1.125rem;
-	font-weight: 600;
+	font-weight: 700;
 	letter-spacing: -0.01em;
-	background: var(--oksung-accent);
+	background: var(--oksung-accent-lime);
 	color: var(--oksung-ink);
 	text-decoration: none;
 	border: none;
@@ -365,8 +365,8 @@ body.home::before {
 
 .oksung-inquiry-cta:hover {
 	transform: scale(1.02);
-	background: #c9a63a;
-	box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+	background: #f0ff66;
+	box-shadow: 0 14px 36px var(--oksung-accent-glow);
 }
 
 .oksung-inquiry-cta:active {
@@ -1850,6 +1850,58 @@ html.no-webgl .oksung-showroom .showroom-note {
 	}
 }
 
+/* ═══════════════════════════════════════════════════════════
+   Header & Navigation — Lime Tone Harmonization
+   ═══════════════════════════════════════════════════════════ */
+.site-header {
+	border-top: 3px solid var(--oksung-accent-lime);
+	background: rgba(255, 255, 255, 0.97);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	border-bottom: 1px solid var(--oksung-line);
+	transition: all 0.3s var(--oksung-ease);
+}
+
+.main-navigation .main-nav ul li a {
+	position: relative;
+	transition: color 0.2s var(--oksung-ease);
+}
+
+.main-navigation .main-nav ul li a:hover {
+	color: var(--oksung-accent);
+}
+
+.main-navigation .main-nav ul li.current-menu-item > a,
+.main-navigation .main-nav ul li[aria-current="page"] > a {
+	color: var(--oksung-ink);
+	font-weight: 700;
+}
+
+.main-navigation .main-nav ul li.current-menu-item > a::after,
+.main-navigation .main-nav ul li[aria-current="page"] > a::after {
+	content: "";
+	position: absolute;
+	bottom: 0;
+	left: 12px;
+	right: 12px;
+	height: 3px;
+	background: var(--oksung-accent-lime);
+	border-radius: 2px 2px 0 0;
+	box-shadow: 0 0 10px var(--oksung-accent-glow);
+}
+
+.main-navigation .oksung-search-item input[type="search"]:focus {
+	border-color: var(--oksung-ink);
+	box-shadow: 0 0 0 2px var(--oksung-accent-lime);
+	outline: none;
+}
+
+.main-navigation .oksung-search-item button:hover {
+	background: var(--oksung-accent-lime);
+	color: var(--oksung-ink);
+	border-color: var(--oksung-accent-lime);
+	font-weight: 700;
+}
 
 /* Products overview page */
 .oksung-products .oksung-page-head {
@@ -2036,8 +2088,8 @@ html.no-webgl .oksung-showroom .showroom-note {
 	width: 8px;
 	height: 8px;
 	border-radius: 50%;
-	background: #34d399;
-	box-shadow: 0 0 8px #34d399;
+	background: var(--oksung-accent-lime);
+	box-shadow: 0 0 8px var(--oksung-accent-lime);
 	flex-shrink: 0;
 }
 
@@ -2068,9 +2120,9 @@ html.no-webgl .oksung-showroom .showroom-note {
 }
 
 .oksung-metric-item:hover {
-	border-color: #cbd5e1;
+	border-color: var(--oksung-accent);
 	transform: translateY(-2px);
-	box-shadow: 0 8px 24px rgba(20, 20, 20, 0.05);
+	box-shadow: 0 8px 24px var(--oksung-accent-soft);
 }
 
 .oksung-metric-val {
@@ -2080,6 +2132,11 @@ html.no-webgl .oksung-showroom .showroom-note {
 	letter-spacing: -0.02em;
 	color: var(--oksung-ink);
 	line-height: 1.15;
+	transition: color 0.2s var(--oksung-ease);
+}
+
+.oksung-metric-item:hover .oksung-metric-val {
+	color: var(--oksung-accent);
 }
 
 .oksung-metric-label {
@@ -2520,10 +2577,11 @@ html.no-webgl .oksung-showroom .showroom-note {
 }
 
 .oksung-cta-btn:hover {
-	background: #000000;
-	color: #ffffff;
+	background: var(--oksung-accent-lime);
+	color: var(--oksung-ink);
+	font-weight: 800;
 	transform: translateY(-2px);
-	box-shadow: 0 8px 20px rgba(20, 20, 20, 0.25);
+	box-shadow: 0 8px 24px var(--oksung-accent-glow);
 }
 
 /* ==========================================================================
@@ -2894,8 +2952,8 @@ html.no-webgl .oksung-showroom .showroom-note {
 .oksung-inquiry-form textarea:focus {
 	outline: none;
 	border-color: var(--oksung-ink);
-	box-shadow: 0 0 0 3px rgba(20, 20, 20, 0.08);
-	background: #fafafa;
+	box-shadow: 0 0 0 3px var(--oksung-accent-lime);
+	background: #ffffff;
 }
 
 .oksung-inquiry-form textarea {
@@ -2921,9 +2979,11 @@ html.no-webgl .oksung-showroom .showroom-note {
 }
 
 .oksung-inquiry-form input[type="submit"]:hover {
-	background: #000000;
+	background: var(--oksung-accent-lime);
+	color: var(--oksung-ink);
+	font-weight: 800;
 	transform: translateY(-2px);
-	box-shadow: 0 6px 20px rgba(20, 20, 20, 0.25);
+	box-shadow: 0 6px 24px var(--oksung-accent-glow);
 }
 
 .oksung-inquiry-form input[type="submit"]:active {
@@ -3169,6 +3229,7 @@ html.no-webgl .oksung-showroom .showroom-note {
 	letter-spacing: 0.04em;
 	color: var(--oksung-accent);
 	background: var(--oksung-accent-soft);
+	border: 1px solid rgba(229, 255, 72, 0.7);
 	border-radius: 4px;
 	font-family: var(--oksung-display);
 }
@@ -3271,12 +3332,15 @@ html.no-webgl .oksung-showroom .showroom-note {
 	text-align: center;
 	text-decoration: none;
 	border-radius: 8px;
-	transition: transform 0.2s var(--oksung-ease), box-shadow 0.2s var(--oksung-ease);
+	transition: transform 0.2s var(--oksung-ease), box-shadow 0.2s var(--oksung-ease), background-color 0.2s var(--oksung-ease);
 }
 
 .oksung-part-info-pane .oksung-inquiry-cta:hover {
 	transform: scale(1.02);
-	box-shadow: 0 8px 24px rgba(20, 20, 20, 0.18);
+	background: var(--oksung-accent-lime);
+	color: var(--oksung-ink);
+	font-weight: 800;
+	box-shadow: 0 8px 24px var(--oksung-accent-glow);
 }
 
 .oksung-part-info-pane .oksung-inquiry-cta:active {
