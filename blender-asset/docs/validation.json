@@ -1,0 +1,48 @@
+{
+  "blender_version": "5.2.2 LTS",
+  "source_sha256": "404af15a4bc0a955d9d8133d16de7a4b900663f3a11f5364624ab8e7e9b6f68a",
+  "original_bounds_blender": [
+    [
+      -0.5336074829101562,
+      -0.40186572074890137,
+      -0.4752945601940155
+    ],
+    [
+      0.5336074829101562,
+      0.401865690946579,
+      0.4752945601940155
+    ]
+  ],
+  "exported_bounds_blender": [
+    [
+      -0.5336074829101562,
+      -0.401865690946579,
+      -0.4752945303916931
+    ],
+    [
+      0.5336074829101562,
+      0.4018656015396118,
+      0.4752945303916931
+    ]
+  ],
+  "max_bounds_delta": 8.940696716308594e-08,
+  "protected_geometry_max_delta": 1.4901161193847656e-07,
+  "transform_max_delta": 1.685873940004967e-05,
+  "roundtrip_rendered": true,
+  "seam_segments": 155,
+  "export_vertices": 14771,
+  "export_triangles": 10492,
+  "limitations": [
+    "Browser showroom marker visual placement not tested",
+    "No actual AO bake: ORM red is white (unoccluded)",
+    "Studio render uses Cycles; browser lighting can differ"
+  ],
+  "enhanced_sha256": "a9e8cc2d3d8107646258a82ab1983e4f63e07784c2014a76797616d92d1f3858",
+  "origin_delta": 0.0,
+  "rotation_delta_radians": 0.0,
+  "relative_scale_delta": 7.629395113326654e-08,
+  "blend_reopened": true,
+  "packed_texture_count": 3,
+  "rear_comparison_rendered": true,
+  "roundtrip_render_mean_pixel_delta": 6.413298251572996e-06
+}
