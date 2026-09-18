@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				if ( ! is_wp_error( $types ) ) :
 					foreach ( $types as $t ) :
 						?>
-						<li><a href="<?php echo esc_url( get_term_link( $t ) ); ?>"><?php echo esc_html( $t->name ); ?></a></li>
+						<li><a href="<?php echo esc_url( get_term_link( $t ) ); ?>"><?php echo esc_html( oksung_t( $t->name ) ); ?></a></li>
 					<?php endforeach;
 				endif; ?>
 			</ul>
@@ -34,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<section class="intro">
 				<div>
 					<span class="eyebrow">Bag component collection</span>
-					<h2>작은 부품이<br><em>가방을 완성합니다.</em></h2>
+					<h2><?php echo esc_html( oksung_t( '작은 부품이' ) ); ?><br><em><?php echo esc_html( oksung_t( '가방을 완성합니다.' ) ); ?></em></h2>
 				</div>
 				<p class="intro-copy">
 					<strong><?php echo esc_html( sprintf( oksung_t( '등록 부품 %d종.' ), count( $products ) ) ); ?></strong><br>
@@ -126,6 +126,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		'products'    => $products,
 		'inquiryUrl'  => $inquiry_url,
 		'productsUrl' => home_url( '/products/' ),
+		'i18n'        => oksung_js_i18n(),
 	], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS );
 	?>
 	</script>

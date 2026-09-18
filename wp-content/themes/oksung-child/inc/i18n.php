@@ -18,6 +18,23 @@ function oksung_t( $string ) {
 	return function_exists( 'pll__' ) ? pll__( $string ) : $string;
 }
 
+// showroom.js용 번역 문자열 번들 — front-page/products JSON에 주입
+function oksung_js_i18n() {
+	return [
+		'allParts'     => oksung_t( '전체 부품' ),
+		'countFmt'     => oksung_t( '%1$d개 표시 / 총 %2$d개' ),
+		'viewFmt'      => oksung_t( '%1$s %2$d개 보기' ),
+		'exploreFmt'   => oksung_t( '%s 컬렉션을 탐색합니다.' ),
+		'thisPart'     => oksung_t( '해당 부품' ),
+		'imgAltFmt'    => oksung_t( '%s 제품 이미지' ),
+		'detailFmt'    => oksung_t( '%1$s (%2$s) 상세 보기' ),
+		'fallbackHelp' => oksung_t( '가방 이미지의 마커를 클릭하거나 아래 목록에서 부품을 확인하세요.' ),
+		'specMaterial' => oksung_t( '재질' ),
+		'specSize'     => oksung_t( '규격' ),
+		'specColor'    => oksung_t( '색상' ),
+	];
+}
+
 add_action( 'init', function () {
 	if ( ! function_exists( 'pll_register_string' ) ) {
 		return;

@@ -135,19 +135,16 @@ add_filter( 'acf/settings/load_json', function ( $paths ) {
 	return $paths;
 } );
 
-// front-page 쇼룸 페이로드 캐시 무효화 (part/유형 변경 시)
-add_action( 'save_post_part', function () {
-	delete_transient( 'oksung_showroom_payload' );
-} );
-add_action( 'deleted_post', function () {
-	delete_transient( 'oksung_showroom_payload' );
-} );
-add_action( 'edited_part_type', function () {
-	delete_transient( 'oksung_showroom_payload' );
-} );
-add_action( 'created_part_type', function () {
-	delete_transient( 'oksung_showroom_payload' );
-} );
-add_action( 'delete_part_type', function () {
-	delete_transient( 'oksung_showroom_payload' );
-} );
+// front-page 쇼룸 페이로드 캐시 무효화 (part/유형 변경 시) — 언어별 키 전부 삭제
+function oksung_flush_showroom_payload() {
+	$langs = function_exists( 'pll_languages_list' ) ? pll_languages_list( [ 'fields' => 'slug' ] ) : [ 'ko' ];
+	foreach ( $langs as $l ) {
+		delete_transient( 'oksung_showroom_payload_' . $l );
+	}
+	delete_transient( 'oksung_showroom_payload_ko' );
+}
+add_action( 'save_post_part', 'oksung_flush_showroom_payload' );
+add_action( 'deleted_post', 'oksung_flush_showroom_payload' );
+add_action( 'edited_part_type', 'oksung_flush_showroom_payload' );
+add_action( 'created_part_type', 'oksung_flush_showroom_payload' );
+add_action( 'delete_part_type', 'oksung_flush_showroom_payload' );
