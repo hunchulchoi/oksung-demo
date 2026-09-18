@@ -15,9 +15,10 @@ curl -s http://localhost:8091/        > "$T/home.html"
 check "언어 select 요소 존재"           "grep -q '<select' $T/about.html && grep -q 'oksung-lang-select' $T/about.html"
 check "언어 select 변경 시 이동 JS"     "grep -q 'onchange=' $T/about.html || grep -q 'oksung-lang-select' $T/about.html"
 
-# 2. 현재 페이지 유지 확인 (about 페이지의 EN 옵션 value가 홈(/en/)이 아닌 /en/about/을 가리킴)
-check "about 페이지 select 내 EN option이 /en/about/ 링크" "grep -q '<option[^>]*value=\"[^\"]*/en/about/\"' $T/about.html"
-check "inquiry 페이지 select 내 EN option이 /en/inquiry/ 링크" "grep -q '<option[^>]*value=\"[^\"]*/en/inquiry/\"' $T/inquiry.html"
+# 2. 현재 페이지 유지 확인 (about/inquiry 페이지의 EN 옵션 value가 홈(/en/)이 아닌 해당 페이지 번역 URL을 가리킴)
+check "about 페이지 select 내 EN option이 /en/about-en/ 링크" "grep -q '<option[^>]*value=\"[^\"]*/en/about' $T/about.html"
+check "inquiry 페이지 select 내 EN option이 /en/inquiry-en/ 링크" "grep -q '<option[^>]*value=\"[^\"]*/en/inquiry' $T/inquiry.html"
+check "about 페이지 EN 옵션이 메인(/en/)이 아님" "! grep -q '<option[^>]*value=\"http://localhost:8091/en/\"' $T/about.html"
 
 # 3. 기존 테스트 호환성 (lang-item, lang-item-ko, lang-item-en 클래스 존재)
 check "기존 호환성 클래스 보존"         "grep -q 'lang-item' $T/home.html && grep -q 'lang-item-ko' $T/home.html && grep -q 'lang-item-en' $T/home.html"
