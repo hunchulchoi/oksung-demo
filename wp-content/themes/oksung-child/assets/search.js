@@ -46,12 +46,18 @@
 			} else {
 				box.innerHTML = list.map(function (r, i) {
 					return '<a class="oksung-suggest-item" role="option" id="oksung-opt-' + i + '" href="' + esc(r.url) + '" aria-selected="false">' +
-						(r.thumb ? '<img src="' + esc(r.thumb) + '" alt="" width="44" height="44" loading="lazy">' : '<span class="oksung-suggest-noimg" aria-hidden="true"></span>') +
-						'<span class="oksung-suggest-body"><span class="oksung-suggest-title">' + highlight(r.title, q) + '</span>' +
+						(r.thumb ? '<img src="' + esc(r.thumb) + '" alt="" width="24" height="24" loading="lazy">' : '<span class="oksung-suggest-noimg" aria-hidden="true"></span>') +
+						'<span class="oksung-suggest-title">' + highlight(r.title, q) + '</span>' +
 						(r.type && r.type.length ? '<span class="oksung-suggest-type">' + esc(r.type.join(', ')) + '</span>' : '') +
-						'</span></a>';
+						'</a>';
 				}).join('');
 			}
+			box.hidden = false;
+			input.setAttribute('aria-expanded', 'true');
+		}
+
+		function renderLoading() {
+			box.innerHTML = '<div class="oksung-suggest-loading" role="option" aria-disabled="true">검색 중…</div>';
 			box.hidden = false;
 			input.setAttribute('aria-expanded', 'true');
 		}
@@ -74,6 +80,7 @@
 			if (q.length < 1) { close(); return; }
 			timer = setTimeout(function () {
 				var mySeq = ++seq;
+				renderLoading();
 				fetch(ENDPOINT + '?q=' + encodeURIComponent(q))
 					.then(function (r) { return r.json(); })
 					.then(function (list) {
