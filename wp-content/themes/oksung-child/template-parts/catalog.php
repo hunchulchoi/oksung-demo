@@ -95,7 +95,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<button type="button" class="drawer-close" id="closeDrawer" aria-label="<?php echo esc_attr( oksung_t( '닫기' ) ); ?>">×</button>
 		<div class="detail-image">
 			<img id="detailImg" src="" alt="" />
-			<span class="tag">APPLICATION READY</span>
 		</div>
 		<div class="detail">
 			<div class="detail-code" id="detailCode"></div>
