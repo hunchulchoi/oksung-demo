@@ -41,7 +41,7 @@ $forms = get_posts( [
 		<!-- 2. 2-Column Grid -->
 		<div class="oksung-inquiry-grid">
 			<!-- Left Column: Company & Factory Locations -->
-			<aside class="oksung-inquiry-info" aria-label="<?php esc_attr_e( '본사 및 공장 거점 안내', 'oksung' ); ?>">
+			<aside class="oksung-inquiry-info" aria-label="<?php echo esc_attr( oksung_t( '본사 및 공장 거점 안내' ) ); ?>">
 				<!-- Card 1: 한국 본사 -->
 				<article class="oksung-info-card">
 					<div class="oksung-info-card-header">
@@ -53,7 +53,7 @@ $forms = get_posts( [
 							<span class="oksung-info-icon" aria-hidden="true">📍</span>
 							<div class="oksung-info-detail">
 								<span class="oksung-info-label"><?php echo esc_html( oksung_t( '주소' ) ); ?></span>
-								<span class="oksung-info-val">경기도 안양시 동안구 벌말로 66 A동 516호</span>
+								<span class="oksung-info-val"><?php echo esc_html( oksung_t( '경기도 안양시 동안구 벌말로 66 A동 516호' ) ); ?></span>
 							</div>
 						</li>
 						<li class="oksung-info-item">
@@ -100,7 +100,7 @@ $forms = get_posts( [
 							<span class="oksung-info-icon" aria-hidden="true">📍</span>
 							<div class="oksung-info-detail">
 								<span class="oksung-info-label"><?php echo esc_html( oksung_t( '위치' ) ); ?></span>
-								<span class="oksung-info-val">베트남 빈증성 송탄3 산업단지 (10,000㎡)</span>
+								<span class="oksung-info-val"><?php echo esc_html( oksung_t( '베트남 빈증성 송탄3 산업단지 (10,000㎡)' ) ); ?></span>
 							</div>
 						</li>
 						<li class="oksung-info-item oksung-info-item--scope">
@@ -137,7 +137,7 @@ $forms = get_posts( [
 			</aside>
 
 			<!-- Right Column: Form Container wrapping CF7 -->
-			<section class="oksung-inquiry-form-card" aria-label="<?php esc_attr_e( '문의 양식', 'oksung' ); ?>">
+			<section class="oksung-inquiry-form-card" aria-label="<?php echo esc_attr( oksung_t( '문의 양식' ) ); ?>">
 				<div class="oksung-form-header">
 					<span class="oksung-form-tag"><?php echo esc_html( oksung_t( 'Quick Quotation' ) ); ?></span>
 					<h2 class="oksung-form-title"><?php echo esc_html( oksung_t( '온라인 견적 및 기술 문의' ) ); ?></h2>

@@ -7,8 +7,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/i18n-map-pages.php';
+
 function oksung_i18n_map() {
-	return [
+	$pages = oksung_i18n_map_pages();
+	$base  = [
 		'en' => [
 			'가방 부품 디지털 쇼룸' => 'Digital showroom for bag components',
 			'이 부품 문의' => 'Inquire about this part',
@@ -187,4 +190,9 @@ function oksung_i18n_map() {
 			'Smart Factory' => '智能工厂',
 		],
 	];
+
+	foreach ( $pages as $lang => $strings ) {
+		$base[ $lang ] = isset( $base[ $lang ] ) ? array_merge( $base[ $lang ], $strings ) : $strings;
+	}
+	return $base;
 }
