@@ -1747,3 +1747,628 @@ html.no-webgl .oksung-showroom .showroom-note {
 	font-weight: 700;
 	color: #3157ef;
 }
+
+/* ==========================================================================
+   Company About Page (.oksung-about-page)
+   ========================================================================== */
+
+.oksung-about-page {
+	padding: 2.5rem 0 5rem;
+}
+
+/* --- Section Headers --- */
+.oksung-about-page .oksung-section-header {
+	margin-bottom: 2rem;
+	text-align: left;
+}
+
+.oksung-about-page .oksung-section-kicker {
+	display: inline-block;
+	font-family: var(--oksung-display);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--oksung-accent);
+	margin-bottom: 0.5rem;
+}
+
+.oksung-about-page .oksung-section-title {
+	font-family: var(--oksung-display);
+	font-size: clamp(1.6rem, 3vw, 2.25rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	color: var(--oksung-ink);
+	margin: 0 0 0.75rem;
+	word-break: keep-all;
+	text-wrap: balance;
+	line-height: 1.25;
+}
+
+.oksung-about-page .oksung-section-desc {
+	font-size: 1rem;
+	color: var(--oksung-muted);
+	line-height: 1.6;
+	max-width: 44rem;
+	margin: 0;
+	word-break: keep-all;
+}
+
+/* --- 1. Hero Section --- */
+.oksung-about-hero {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	margin-bottom: 3.5rem;
+}
+
+.oksung-about-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.35rem 0.85rem;
+	background: var(--oksung-surface);
+	border: 1px solid var(--oksung-line);
+	border-radius: 9999px;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--oksung-ink);
+	letter-spacing: -0.01em;
+	margin-bottom: 1rem;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.oksung-about-title {
+	font-family: var(--oksung-display);
+	font-size: clamp(2rem, 4.5vw, 3.25rem);
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	line-height: 1.15;
+	color: var(--oksung-ink);
+	margin: 0 0 1.25rem;
+	word-break: keep-all;
+	text-wrap: balance;
+}
+
+.oksung-about-lead {
+	font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+	line-height: 1.75;
+	color: var(--oksung-muted);
+	max-width: 56rem;
+	margin: 0;
+	word-break: keep-all;
+}
+
+.oksung-about-hero-media {
+	position: relative;
+	border-radius: 8px;
+	overflow: hidden;
+	border: 1px solid var(--oksung-line);
+	background: #000;
+	box-shadow: var(--oksung-shadow);
+}
+
+.oksung-about-hero-img {
+	width: 100%;
+	height: auto;
+	max-height: 520px;
+	object-fit: cover;
+	display: block;
+	transition: transform 0.6s var(--oksung-ease);
+}
+
+.oksung-about-hero-media:hover .oksung-about-hero-img {
+	transform: scale(1.02);
+}
+
+.oksung-hero-tag {
+	position: absolute;
+	bottom: 1rem;
+	left: 1rem;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.4rem 0.85rem;
+	background: rgba(20, 20, 20, 0.85);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 4px;
+	color: #ffffff;
+	font-size: 0.8rem;
+	font-weight: 500;
+}
+
+.oksung-tag-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #34d399;
+	box-shadow: 0 0 8px #34d399;
+	flex-shrink: 0;
+}
+
+/* --- 2. Metric Bar --- */
+.oksung-metric-bar {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 1rem;
+	margin-bottom: 4.5rem;
+}
+
+@media (min-width: 768px) {
+	.oksung-metric-bar {
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1.25rem;
+	}
+}
+
+.oksung-metric-item {
+	background: var(--oksung-surface);
+	border: 1px solid var(--oksung-line);
+	border-radius: 8px;
+	padding: 1.5rem 1.25rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.oksung-metric-item:hover {
+	border-color: #cbd5e1;
+	transform: translateY(-2px);
+	box-shadow: 0 8px 24px rgba(20, 20, 20, 0.05);
+}
+
+.oksung-metric-val {
+	font-family: var(--oksung-display);
+	font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	color: var(--oksung-ink);
+	line-height: 1.15;
+}
+
+.oksung-metric-label {
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--oksung-muted);
+	line-height: 1.4;
+	word-break: keep-all;
+}
+
+/* --- 3. Bento Grid Section --- */
+.oksung-about-bento-section {
+	margin-bottom: 5rem;
+}
+
+.oksung-about-bento {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1.5rem;
+}
+
+@media (min-width: 860px) {
+	.oksung-about-bento {
+		grid-template-columns: 1.35fr 1fr;
+		grid-template-rows: auto auto;
+	}
+
+	.oksung-bento-card--large {
+		grid-row: span 2;
+	}
+}
+
+.oksung-bento-card {
+	background: var(--oksung-surface);
+	border: 1px solid var(--oksung-line);
+	border-radius: 10px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+
+.oksung-bento-card:hover {
+	border-color: #d1d5db;
+	box-shadow: 0 12px 32px rgba(20, 20, 20, 0.07);
+	transform: translateY(-3px);
+}
+
+.oksung-bento-media {
+	position: relative;
+	width: 100%;
+	background: #111;
+	overflow: hidden;
+}
+
+.oksung-bento-card--large .oksung-bento-media {
+	aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 860px) {
+	.oksung-bento-card--large .oksung-bento-media {
+		aspect-ratio: 16 / 10;
+	}
+}
+
+.oksung-bento-card--small .oksung-bento-media {
+	aspect-ratio: 16 / 9;
+}
+
+.oksung-bento-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	transition: transform 0.5s var(--oksung-ease);
+}
+
+.oksung-bento-card:hover .oksung-bento-img {
+	transform: scale(1.04);
+}
+
+.oksung-bento-badge {
+	position: absolute;
+	top: 0.85rem;
+	left: 0.85rem;
+	display: inline-block;
+	padding: 0.3rem 0.65rem;
+	background: rgba(20, 20, 20, 0.78);
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 4px;
+	color: #fff;
+	font-family: var(--oksung-display);
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.oksung-bento-body {
+	padding: 1.75rem;
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+}
+
+.oksung-bento-card--small .oksung-bento-body {
+	padding: 1.35rem 1.5rem;
+}
+
+.oksung-bento-title {
+	font-family: var(--oksung-display);
+	font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+	color: var(--oksung-ink);
+	margin: 0 0 0.75rem;
+	word-break: keep-all;
+	text-wrap: balance;
+}
+
+.oksung-bento-card--small .oksung-bento-title {
+	font-size: 1.15rem;
+	margin-bottom: 0.5rem;
+}
+
+.oksung-bento-text {
+	font-size: 0.9375rem;
+	line-height: 1.65;
+	color: var(--oksung-muted);
+	margin: 0 0 1.25rem;
+	word-break: keep-all;
+}
+
+.oksung-bento-card--small .oksung-bento-text {
+	font-size: 0.875rem;
+	margin-bottom: 0;
+}
+
+.oksung-bento-features {
+	list-style: none;
+	margin: auto 0 0;
+	padding: 1rem 0 0;
+	border-top: 1px solid var(--oksung-line);
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.oksung-bento-features li {
+	position: relative;
+	padding-left: 1.25rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--oksung-ink);
+	line-height: 1.4;
+}
+
+.oksung-bento-features li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0.45em;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--oksung-accent);
+}
+
+/* --- 4. History Timeline --- */
+.oksung-timeline-section {
+	margin-bottom: 5rem;
+}
+
+.oksung-timeline {
+	background: var(--oksung-surface);
+	border: 1px solid var(--oksung-line);
+	border-radius: 10px;
+	padding: 2.5rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+	.oksung-timeline {
+		padding: 3rem 2.5rem;
+	}
+}
+
+.oksung-timeline-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	position: relative;
+}
+
+.oksung-timeline-list::before {
+	content: "";
+	position: absolute;
+	top: 0.5rem;
+	bottom: 0.5rem;
+	left: 1rem;
+	width: 2px;
+	background: var(--oksung-line);
+}
+
+@media (min-width: 768px) {
+	.oksung-timeline-list::before {
+		left: 7rem;
+	}
+}
+
+.oksung-timeline-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	padding-left: 2.75rem;
+	padding-bottom: 2rem;
+}
+
+.oksung-timeline-item:last-child {
+	padding-bottom: 0;
+}
+
+@media (min-width: 768px) {
+	.oksung-timeline-item {
+		flex-direction: row;
+		padding-left: 0;
+		gap: 2.5rem;
+		align-items: flex-start;
+	}
+}
+
+.oksung-timeline-year {
+	font-family: var(--oksung-display);
+	font-size: 1.15rem;
+	font-weight: 800;
+	color: var(--oksung-ink);
+	line-height: 1.2;
+	position: relative;
+}
+
+@media (min-width: 768px) {
+	.oksung-timeline-year {
+		width: 5.5rem;
+		text-align: right;
+		flex-shrink: 0;
+	}
+}
+
+.oksung-timeline-item::before {
+	content: "";
+	position: absolute;
+	left: 0.75rem;
+	top: 0.35rem;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--oksung-surface);
+	border: 2px solid var(--oksung-accent);
+	z-index: 2;
+}
+
+@media (min-width: 768px) {
+	.oksung-timeline-item::before {
+		left: calc(7rem - 4px);
+	}
+}
+
+.oksung-timeline-content {
+	flex: 1;
+	padding-top: 0.15rem;
+}
+
+@media (max-width: 767px) {
+	.oksung-timeline-content {
+		margin-top: 0.25rem;
+	}
+}
+
+.oksung-timeline-heading {
+	font-family: var(--oksung-display);
+	font-size: 1rem;
+	font-weight: 700;
+	color: var(--oksung-ink);
+	margin: 0 0 0.35rem;
+	line-height: 1.35;
+	word-break: keep-all;
+}
+
+.oksung-timeline-desc {
+	font-size: 0.9rem;
+	color: var(--oksung-muted);
+	line-height: 1.6;
+	margin: 0;
+	word-break: keep-all;
+}
+
+/* --- 5. Global Partners --- */
+.oksung-partners-section {
+	margin-bottom: 5rem;
+}
+
+.oksung-partners {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+}
+
+.oksung-partners-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 1rem;
+}
+
+@media (min-width: 640px) {
+	.oksung-partners-grid {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+@media (min-width: 960px) {
+	.oksung-partners-grid {
+		grid-template-columns: repeat(6, 1fr);
+	}
+}
+
+.oksung-partner-card {
+	background: var(--oksung-surface);
+	border: 1px solid var(--oksung-line);
+	border-radius: 8px;
+	padding: 1.25rem 1rem;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	gap: 0.35rem;
+	min-height: 84px;
+	transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.oksung-partner-card:hover {
+	border-color: #cbd5e1;
+	transform: translateY(-2px);
+	box-shadow: 0 6px 18px rgba(20, 20, 20, 0.05);
+}
+
+.oksung-partner-name {
+	font-family: var(--oksung-display);
+	font-size: 1.05rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	color: var(--oksung-ink);
+}
+
+.oksung-partner-category {
+	font-size: 0.72rem;
+	color: var(--oksung-muted);
+	font-weight: 500;
+}
+
+.oksung-partners-banner {
+	border-radius: 8px;
+	overflow: hidden;
+	border: 1px solid var(--oksung-line);
+	background: var(--oksung-surface);
+	box-shadow: 0 4px 16px rgba(20, 20, 20, 0.04);
+}
+
+.oksung-partners-banner-img {
+	width: 100%;
+	height: auto;
+	max-height: 380px;
+	object-fit: cover;
+	display: block;
+}
+
+/* --- 6. Bottom CTA Section --- */
+.oksung-about-cta {
+	background: var(--oksung-surface);
+	border: 1px solid var(--oksung-line);
+	border-radius: 12px;
+	padding: 3rem 1.5rem;
+	box-shadow: 0 12px 36px rgba(20, 20, 20, 0.04);
+	text-align: center;
+}
+
+@media (min-width: 768px) {
+	.oksung-about-cta {
+		padding: 4rem 3rem;
+	}
+}
+
+.oksung-about-cta-inner {
+	max-width: 44rem;
+	margin: 0 auto;
+}
+
+.oksung-about-cta-title {
+	font-family: var(--oksung-display);
+	font-size: clamp(1.4rem, 2.5vw, 2rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+	color: var(--oksung-ink);
+	margin: 0 0 1rem;
+	word-break: keep-all;
+	text-wrap: balance;
+}
+
+.oksung-about-cta-desc {
+	font-size: 1rem;
+	line-height: 1.7;
+	color: var(--oksung-muted);
+	margin: 0 0 2rem;
+	word-break: keep-all;
+}
+
+.oksung-about-cta-action {
+	display: flex;
+	justify-content: center;
+}
+
+.oksung-cta-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.9rem 2rem;
+	background: var(--oksung-ink);
+	color: #ffffff;
+	border-radius: 6px;
+	font-size: 1rem;
+	font-weight: 700;
+	text-decoration: none;
+	transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+	box-shadow: 0 4px 12px rgba(20, 20, 20, 0.15);
+}
+
+.oksung-cta-btn:hover {
+	background: #000000;
+	color: #ffffff;
+	transform: translateY(-2px);
+	box-shadow: 0 8px 20px rgba(20, 20, 20, 0.25);
+}
+
