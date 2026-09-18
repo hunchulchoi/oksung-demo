@@ -20,7 +20,7 @@ $company_asset_dir = $theme_uri . '/assets/company';
 	<section class="oksung-about-hero">
 		<div class="oksung-about-hero-content">
 			<span class="oksung-about-badge">Since 1971 · 50+ Years Manufacturing Heritage</span>
-			<h1 class="oksung-about-title">옥성공업 (OKSUNG IND. CO., LTD.)</h1>
+			<h1 class="oksung-about-title oksung-scroll-title">옥성공업 (OKSUNG IND. CO., LTD.)</h1>
 			<p class="oksung-about-lead">
 				1971년 서울에서 창립한 플라스틱 성형 전문기업 옥성공업은 반세기에 걸쳐 축적된 독보적인 금형 설계 및 정밀 성형 노하우를 보유하고 있습니다. 대한민국 안양 본사의 글로벌 R&amp;D 기획 및 SCM 총괄 역량과 베트남 빈증 10,000㎡ 스마트 팩토리(OK SUNG VINA)의 대규모 제조 인프라를 바탕으로 글로벌 아웃도어 및 명품 가방 브랜드에 최고 품질의 부품을 공급합니다.
 			</p>
@@ -63,7 +63,7 @@ $company_asset_dir = $theme_uri . '/assets/company';
 	<section class="oksung-about-bento-section">
 		<div class="oksung-section-header">
 			<span class="oksung-section-kicker">MANUFACTURING INFRASTRUCTURE</span>
-			<h2 class="oksung-section-title">스마트 제조 인프라 &amp; 품질 인증</h2>
+			<h2 class="oksung-section-title oksung-scroll-title">스마트 제조 인프라 &amp; 품질 인증</h2>
 			<p class="oksung-section-desc">
 				원소재 압출부터 금형 설계, 정밀 사출, 진공성형, 친환경 인증까지 빈틈없는 일관 제조 라인을 운영합니다.
 			</p>
@@ -132,7 +132,7 @@ $company_asset_dir = $theme_uri . '/assets/company';
 	<section class="oksung-about-section oksung-timeline-section">
 		<div class="oksung-section-header">
 			<span class="oksung-section-kicker">HERITAGE &amp; MILESTONES</span>
-			<h2 class="oksung-section-title">옥성공업 연혁 (History)</h2>
+			<h2 class="oksung-section-title oksung-scroll-title">옥성공업 연혁 (History)</h2>
 			<p class="oksung-section-desc">
 				1971년부터 이어온 반세기 제조 기술 혁신의 발자취입니다.
 			</p>
@@ -204,7 +204,7 @@ $company_asset_dir = $theme_uri . '/assets/company';
 	<section class="oksung-about-section oksung-partners-section">
 		<div class="oksung-section-header">
 			<span class="oksung-section-kicker">GLOBAL CLIENTS &amp; TRUST</span>
-			<h2 class="oksung-section-title">글로벌 파트너스 (Global Partners)</h2>
+			<h2 class="oksung-section-title oksung-scroll-title">글로벌 파트너스 (Global Partners)</h2>
 			<p class="oksung-section-desc">
 				전 세계 시장을 선도하는 글로벌 프리미엄 브랜드들이 옥성공업의 기술력을 신뢰합니다.
 			</p>
@@ -250,7 +250,7 @@ $company_asset_dir = $theme_uri . '/assets/company';
 	<!-- 6. Bottom CTA Section -->
 	<section class="oksung-about-cta">
 		<div class="oksung-about-cta-inner">
-			<h2 class="oksung-about-cta-title">맞춤 부품 설계 및 금형 제작 상담이 필요하신가요?</h2>
+			<h2 class="oksung-about-cta-title oksung-scroll-title">맞춤 부품 설계 및 금형 제작 상담이 필요하신가요?</h2>
 			<p class="oksung-about-cta-desc">
 				50년 제조 노하우와 396개 이상의 자체 규격 금형 라이브러리, 초정밀 5축 CNC 가공 인프라로 고객사의 프로젝트에 최적화된 맞춤형 솔루션을 제공합니다.
 			</p>
@@ -267,6 +267,27 @@ $company_asset_dir = $theme_uri . '/assets/company';
 	</section>
 
 </main>
+
+<script>
+(function() {
+	if ('IntersectionObserver' in window) {
+		var titles = document.querySelectorAll('.oksung-scroll-title, .oksung-section-header');
+		var observer = new IntersectionObserver(function(entries) {
+			entries.forEach(function(entry) {
+				if (entry.isIntersecting) {
+					entry.target.classList.add('is-inview');
+				}
+			});
+		}, {
+			threshold: 0.15,
+			rootMargin: '0px 0px -40px 0px'
+		});
+		titles.forEach(function(el) {
+			observer.observe(el);
+		});
+	}
+})();
+</script>
 
 <?php
 get_footer();

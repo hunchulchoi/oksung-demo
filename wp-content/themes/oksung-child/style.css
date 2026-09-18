@@ -3237,11 +3237,84 @@ html.no-webgl .oksung-showroom .showroom-note {
 		position: static;
 	}
 
-	.oksung-breadcrumb {
-		padding: 1rem 1rem 0;
-	}
-
 	.oksung-part-media-pane .oksung-part-main {
 		aspect-ratio: 4 / 3;
+	}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   About Page — Scroll-Driven Title Effects
+   ═══════════════════════════════════════════════════════════ */
+
+@keyframes oksung-title-reveal {
+	from {
+		opacity: 0.12;
+		transform: translateY(32px) scale(0.97);
+		filter: blur(2px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+		filter: blur(0);
+	}
+}
+
+@keyframes oksung-kicker-slide {
+	from {
+		opacity: 0.2;
+		transform: translateX(-16px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Scroll-driven animations (Chrome 115+, Safari 26+, Edge 115+) */
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		.oksung-about-page .oksung-scroll-title {
+			animation: oksung-title-reveal linear both;
+			animation-timeline: view();
+			animation-range: entry 10% entry 90%;
+			will-change: transform, opacity, filter;
+		}
+
+		.oksung-about-page .oksung-section-kicker {
+			animation: oksung-kicker-slide linear both;
+			animation-timeline: view();
+			animation-range: entry 5% entry 80%;
+		}
+	}
+
+	/* Fallback transition for browsers without CSS scroll-driven animations */
+	@supports not ((animation-timeline: view()) and (animation-range: entry)) {
+		.oksung-about-page .oksung-scroll-title {
+			opacity: 0.18;
+			transform: translateY(28px) scale(0.98);
+			filter: blur(1.5px);
+			transition: opacity 0.8s var(--oksung-ease),
+			            transform 0.8s var(--oksung-ease),
+			            filter 0.8s var(--oksung-ease);
+			will-change: transform, opacity, filter;
+		}
+
+		.oksung-about-page .oksung-scroll-title.is-inview {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+			filter: blur(0);
+		}
+
+		.oksung-about-page .oksung-section-header .oksung-section-kicker {
+			opacity: 0.3;
+			transform: translateX(-12px);
+			transition: opacity 0.6s var(--oksung-ease),
+			            transform 0.6s var(--oksung-ease);
+		}
+
+		.oksung-about-page .oksung-section-header.is-inview .oksung-section-kicker {
+			opacity: 1;
+			transform: translateX(0);
+		}
 	}
 }
