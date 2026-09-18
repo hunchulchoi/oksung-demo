@@ -842,13 +842,26 @@ body.home .site-main.oksung-showroom {
 	display: none;
 	position: relative;
 	z-index: 3;
-	padding: 2rem;
+	padding: 1.5rem;
 	background: #1a1a1a;
 	color: #ffffff;
+	border-radius: 12px;
 }
 
+.oksung-showroom .showroom-fallback[data-active="true"],
+.oksung-showroom.is-fallback .showroom-fallback,
+html.no-webgl .oksung-showroom .showroom-fallback,
 .oksung-showroom noscript .showroom-fallback {
-	display: block;
+	display: block !important;
+}
+
+.oksung-showroom.is-fallback .bag-model,
+.oksung-showroom.is-fallback .model-badge,
+.oksung-showroom.is-fallback .showroom-note,
+html.no-webgl .oksung-showroom .bag-model,
+html.no-webgl .oksung-showroom .model-badge,
+html.no-webgl .oksung-showroom .showroom-note {
+	display: none !important;
 }
 
 .oksung-showroom .showroom-info {

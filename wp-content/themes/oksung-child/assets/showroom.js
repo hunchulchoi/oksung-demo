@@ -365,28 +365,61 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	});
 
-	// Support fallback check if model-viewer failed or unsupported
-	const modelViewer = $('.bag-model');
-	if (modelViewer) {
-		modelViewer.addEventListener('error', (err) => {
-			console.warn('model-viewer failed to load 3D model, showing fallback:', err);
-			showFallback();
-		});
-		modelViewer.addEventListener('load', () => {
-			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-				modelViewer.autoRotate = false;
-			}
-		});
-	}
-	if (!window.customElements || !customElements.get('model-viewer')) {
-		window.addEventListener('load', () => {
-			if (!customElements.get('model-viewer')) showFallback();
-		});
+	function hasWebGL() {
+		try {
+			const canvas = document.createElement('canvas');
+			return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+		} catch (e) {
+			return false;
+		}
 	}
 
 	function showFallback() {
+		const showroomEl = $('.oksung-showroom');
+		if (showroomEl) showroomEl.classList.add('is-fallback');
 		const fallback = $('.showroom-fallback');
-		if (fallback) fallback.hidden = false;
-		if (modelViewer) modelViewer.style.display = 'none';
+		if (fallback) {
+			fallback.hidden = false;
+			fallback.setAttribute('data-active', 'true');
+			fallback.style.display = 'block';
+		}
+		const mv = $('.bag-model');
+		if (mv) {
+			try { mv.remove(); } catch (e) { mv.style.display = 'none'; }
+		}
+		const badge = $('.model-badge');
+		if (badge) badge.style.display = 'none';
+		const note = $('.showroom-note');
+		if (note) note.style.display = 'none';
 	}
+
+	if (!hasWebGL() || document.documentElement.classList.contains('no-webgl')) {
+		showFallback();
+	} else {
+		// Support fallback check if model-viewer failed or unsupported
+		const modelViewer = $('.bag-model');
+		if (modelViewer) {
+			modelViewer.addEventListener('error', (err) => {
+				console.warn('model-viewer failed to load 3D model, showing fallback:', err);
+				showFallback();
+			});
+			modelViewer.addEventListener('load', () => {
+				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					modelViewer.autoRotate = false;
+				}
+			});
+		}
+		if (!window.customElements || !customElements.get('model-viewer')) {
+			window.addEventListener('load', () => {
+				if (!customElements.get('model-viewer')) showFallback();
+			});
+		}
+	}
+
+	// Global error safety net for WebGL / model-viewer unhandled errors
+	window.addEventListener('error', (e) => {
+		if (e.message && (e.message.includes('WebGL') || e.message.includes('isPresenting'))) {
+			showFallback();
+		}
+	});
 });

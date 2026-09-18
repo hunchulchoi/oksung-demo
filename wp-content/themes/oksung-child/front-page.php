@@ -319,6 +319,35 @@ $inquiry_url = home_url( '/inquiry/' );
 
 <main id="primary" class="site-main oksung-showroom">
 	<!-- 3D 인터랙티브 쇼룸 히어로 -->
+	<script>
+	(function() {
+		function checkWebGL() {
+			try {
+				var canvas = document.createElement('canvas');
+				return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+			} catch (e) {
+				return false;
+			}
+		}
+		if (!checkWebGL()) {
+			document.documentElement.classList.add('no-webgl');
+			document.addEventListener('DOMContentLoaded', function() {
+				var mv = document.querySelector('.bag-model');
+				if (mv) mv.remove();
+				var fb = document.querySelector('.showroom-fallback');
+				if (fb) {
+					fb.hidden = false;
+					fb.setAttribute('data-active', 'true');
+					fb.style.display = 'block';
+				}
+				var badge = document.querySelector('.model-badge');
+				if (badge) badge.style.display = 'none';
+				var note = document.querySelector('.showroom-note');
+				if (note) note.style.display = 'none';
+			});
+		}
+	})();
+	</script>
 	<section class="showroom oksung-hero" id="showroom" aria-label="<?php echo esc_attr( oksung_t( '가방 부품 디지털 쇼룸' ) ); ?>">
 		<div class="showroom-stage">
 			<model-viewer class="bag-model"
