@@ -134,6 +134,73 @@ foreach ( $labels as $lang => $names ) {
 	echo "menu {$lang}: #{$menu_id}\n";
 }
 
+// 3b. 문의 페이지 본문 — 번역본은 ko 사본이 들어있어 언어별 문구로 교체 (멱등)
+$inquiry_content = [
+	'en'    => 'Send us your part inquiry using the form below.',
+	'ja'    => '下記フォームより部品のお問い合わせをお送りください。',
+	'zh-cn' => '请通过下方表单发送零件咨询。',
+];
+$ko_inquiry = get_page_by_path( 'inquiry', OBJECT, 'page' );
+if ( $ko_inquiry ) {
+	foreach ( pll_get_post_translations( $ko_inquiry->ID ) as $lang => $tid ) {
+		if ( ! isset( $inquiry_content[ $lang ] ) ) {
+			continue;
+		}
+		$p = get_post( $tid );
+		if ( $p && $p->post_content !== $inquiry_content[ $lang ] ) {
+			wp_update_post( [ 'ID' => $tid, 'post_content' => $inquiry_content[ $lang ] ] );
+			echo "inquiry content {$lang}: updated\n";
+		}
+	}
+}
+
+// 3c. CF7 언어별 폼 — wpcf7_contact_form은 Polylang 번역 대상이 아니므로 폼 복제 + 옵션 맵
+$src_form = get_posts( [
+	'post_type'      => 'wpcf7_contact_form',
+	'post_status'    => 'publish',
+	'posts_per_page' => 1,
+	'orderby'        => 'ID',
+	'order'          => 'ASC',
+] );
+if ( $src_form ) {
+	$src        = $src_form[0];
+	$form_defs  = [
+		'en'    => [ 'Part Inquiry (EN)', "Name", "Email", "Part of interest", "Message", "Send inquiry" ],
+		'ja'    => [ '部品お問い合わせ (JA)', "お名前", "メールアドレス", "お問い合わせ部品", "内容", "問い合わせ送信" ],
+		'zh-cn' => [ '零件咨询 (ZH)', "姓名", "邮箱", "咨询零件", "内容", "发送咨询" ],
+	];
+	$lang_forms = get_option( 'oksung_cf7_forms', [] );
+	foreach ( $form_defs as $lang => $d ) {
+		if ( ! empty( $lang_forms[ $lang ] ) && get_post( $lang_forms[ $lang ] ) ) {
+			continue;
+		}
+		$fid = wp_insert_post( [
+			'post_title'  => $d[0],
+			'post_type'   => 'wpcf7_contact_form',
+			'post_status' => 'publish',
+		] );
+		if ( is_wp_error( $fid ) ) {
+			echo "cf7 {$lang}: " . $fid->get_error_message() . "\n";
+			continue;
+		}
+		foreach ( [ '_form', '_mail', '_mail_2', '_messages', '_additional_settings' ] as $k ) {
+			$v = get_post_meta( $src->ID, $k, true );
+			if ( '' !== $v && false !== $v ) {
+				update_post_meta( $fid, $k, $v );
+			}
+		}
+		$markup = "<label> {$d[1]}\n    [text* your-name] </label>\n\n"
+			. "<label> {$d[2]}\n    [email* your-email] </label>\n\n"
+			. "<label> {$d[3]}\n    [text part-name] </label>\n\n"
+			. "<label> {$d[4]}\n    [textarea* your-message] </label>\n\n"
+			. "[submit \"{$d[5]}\"]";
+		update_post_meta( $fid, '_form', $markup );
+		$lang_forms[ $lang ] = $fid;
+		echo "cf7 {$lang}: #{$fid}\n";
+	}
+	update_option( 'oksung_cf7_forms', $lang_forms );
+}
+
 // ko/en은 기존 메뉴 23 공유
 $nav_menus['oksung-child']['primary']['ko'] = $nav_menus['oksung-child']['primary']['ko'] ?? 23;
 $nav_menus['oksung-child']['primary']['en'] = $nav_menus['oksung-child']['primary']['en'] ?? 23;

@@ -21,6 +21,15 @@ $forms = get_posts( [
 	'order'          => 'ASC',
 	'fields'         => 'ids',
 ] );
+
+$form_id = $forms ? $forms[0] : 0;
+if ( function_exists( 'pll_current_language' ) ) {
+	$lang_forms = get_option( 'oksung_cf7_forms', [] );
+	$lang       = pll_current_language();
+	if ( $lang && isset( $lang_forms[ $lang ] ) ) {
+		$form_id = $lang_forms[ $lang ];
+	}
+}
 ?>
 
 <main id="primary" class="site-main oksung-inquiry-page">
@@ -84,7 +93,7 @@ $forms = get_posts( [
 				<article class="oksung-info-card oksung-info-card--factory">
 					<div class="oksung-info-media">
 						<img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/company/factory-exterior.jpg' ); ?>" 
-						     alt="옥성비나 (OK SUNG VINA 스마트 팩토리) 외경" 
+						     alt="<?php echo esc_attr( oksung_t( '옥성비나 (OK SUNG VINA 스마트 팩토리) 외경' ) ); ?>" 
 						     class="oksung-inquiry-factory-img" 
 						     loading="lazy" 
 						     width="600" 
@@ -148,8 +157,8 @@ $forms = get_posts( [
 
 				<div class="oksung-inquiry-form">
 					<?php
-					if ( $forms ) {
-						echo do_shortcode( '[contact-form-7 id="' . $forms[0] . '"]' );
+					if ( $form_id ) {
+						echo do_shortcode( '[contact-form-7 id="' . $form_id . '"]' );
 					} else {
 						echo '<p class="oksung-form-empty">' . esc_html( oksung_t( '문의 폼 준비 중입니다.' ) ) . '</p>';
 					}

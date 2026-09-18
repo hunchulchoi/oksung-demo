@@ -70,6 +70,7 @@ function oksung_i18n_map() {
 			'HQ &amp; R&amp;D' => 'HQ & R&D',
 			'Quick Quotation' => 'Quick Quotation',
 			'Smart Factory' => 'Smart Factory',
+			'언어 선택' => 'Select language',
 		],
 		'ja' => [
 			'가방 부품 디지털 쇼룸' => 'バッグ部品デジタルショールーム',
@@ -129,6 +130,7 @@ function oksung_i18n_map() {
 			'HQ &amp; R&amp;D' => 'HQ & R&D',
 			'Quick Quotation' => 'クイック見積もり',
 			'Smart Factory' => 'スマートファクトリー',
+			'언어 선택' => '言語を選択',
 		],
 		'zh-cn' => [
 			'가방 부품 디지털 쇼룸' => '箱包零件数字展厅',
@@ -188,6 +190,7 @@ function oksung_i18n_map() {
 			'HQ &amp; R&amp;D' => 'HQ & R&D',
 			'Quick Quotation' => '快速报价',
 			'Smart Factory' => '智能工厂',
+			'언어 선택' => '选择语言',
 		],
 	];
 

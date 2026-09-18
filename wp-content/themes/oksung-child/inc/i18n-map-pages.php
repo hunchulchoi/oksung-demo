@@ -69,6 +69,7 @@ function oksung_i18n_map_pages() {
 			'베트남 빈증성 송탄3 산업단지 (10,000㎡)' => 'Song Than 3 IP, Binh Duong, Vietnam (10,000㎡)',
 			'본사 및 공장 거점 안내' => 'HQ & factory locations',
 			'문의 양식' => 'Inquiry form',
+			'옥성비나 (OK SUNG VINA 스마트 팩토리) 외경' => 'OK SUNG VINA smart factory exterior',
 		],
 		'ja' => [
 			// ── about ──
@@ -131,6 +132,7 @@ function oksung_i18n_map_pages() {
 			'베트남 빈증성 송탄3 산업단지 (10,000㎡)' => 'ベトナム・ビンズン省ソンタン3工業団地（10,000㎡）',
 			'본사 및 공장 거점 안내' => '本社・工場拠点案内',
 			'문의 양식' => '問い合わせフォーム',
+			'옥성비나 (OK SUNG VINA 스마트 팩토리) 외경' => 'オクソンビナ（OK SUNG VINAスマートファクトリー）外観',
 		],
 		'zh-cn' => [
 			// ── about ──
@@ -193,6 +195,7 @@ function oksung_i18n_map_pages() {
 			'베트남 빈증성 송탄3 산업단지 (10,000㎡)' => '越南平阳省松田3工业园区（10,000㎡）',
 			'본사 및 공장 거점 안내' => '总部与工厂据点',
 			'문의 양식' => '咨询表单',
+			'옥성비나 (OK SUNG VINA 스마트 팩토리) 외경' => '玉成越南（OK SUNG VINA智能工厂）外观',
 		],
 	];
 }
