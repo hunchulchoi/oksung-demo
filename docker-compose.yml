@@ -22,7 +22,7 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.allownonrunning=true"
       - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}"
-      - "traefik.http.routers.oksung-demo.rule=Host(`${TRAEFIK_HOST:-oksung-demo.devfor.link}`)"
+      - "traefik.http.routers.oksung-demo.rule=Host(`${TRAEFIK_HOST:-oksung-new.devfor.link}`) || Host(`oksung-demo.devfor.link`)"
       - "traefik.http.routers.oksung-demo.entrypoints=${TRAEFIK_ENTRYPOINTS:-web,websecure}"
       - "traefik.http.routers.oksung-demo.tls=true"
       - "traefik.http.routers.oksung-demo.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
@@ -37,7 +37,7 @@ services:
       WORDPRESS_TABLE_PREFIX: "${WP_TABLE_PREFIX:-wp_}"
       WORDPRESS_DEBUG: "${WP_DEBUG:-0}"
       WP_ENVIRONMENT_TYPE: "${WP_ENVIRONMENT_TYPE:-local}"
-      WP_URL: "${WP_URL:-https://oksung-demo.devfor.link}"
+      WP_URL: "${WP_URL:-https://oksung-new.devfor.link}"
       WORDPRESS_CONFIG_EXTRA: |
         if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && strpos($$_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') !== false) {
             $$_SERVER['HTTPS'] = 'on';
