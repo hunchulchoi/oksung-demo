@@ -109,7 +109,7 @@ if ( ! $hero_img_url ) {
 		<div class="showroom-info">
 			<span class="showroom-number">INTERACTIVE VIEW / 01</span>
 			<h1 class="screen-reader-text"><?php echo esc_html( oksung_t( '가방 부품 디지털 쇼룸' ) ); ?></h1>
-			<ol class="showroom-hotspot-list" id="hotspotList">
+			<ol class="showroom-hotspot-list" id="hotspotList" aria-label="<?php echo esc_attr( oksung_t( '부품 카테고리' ) ); ?>">
 				<?php foreach ( $active_hotspots as $i => $ah ) : ?>
 					<?php $is_act = ( $initial_hotspot && $initial_hotspot['slot'] === $ah['slot'] ); ?>
 					<li>

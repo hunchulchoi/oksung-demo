@@ -3,8 +3,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// chrome 문자열 번역: Polylang 있으면 pll__, 없으면 원문
+require_once __DIR__ . '/i18n-map.php';
+
+// chrome 문자열 번역: 언어별 정적 맵 우선 → Polylang pll__ → 원문
 function oksung_t( $string ) {
+	static $map = null;
+	if ( null === $map ) {
+		$map = oksung_i18n_map();
+	}
+	$lang = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : '';
+	if ( $lang && isset( $map[ $lang ][ $string ] ) ) {
+		return $map[ $lang ][ $string ];
+	}
 	return function_exists( 'pll__' ) ? pll__( $string ) : $string;
 }
 
@@ -36,26 +46,142 @@ add_action( 'init', function () {
 	}
 } );
 
-// 네비에 언어 전환 항목 — 국기 + 언어명 (Polylang 활성 시)
+// 각 언어별 현재 페이지 번역 URL 매핑 함수
+function oksung_get_language_switcher_urls() {
+	if ( ! function_exists( 'pll_languages_list' ) ) {
+		return [];
+	}
+
+	$current_lang  = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'ko';
+	$default_lang  = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : 'ko';
+	$raw_languages = function_exists( 'pll_the_languages' ) ? pll_the_languages( [ 'raw' => 1 ] ) : [];
+
+	$current_uri = $_SERVER['REQUEST_URI'] ?? '/';
+	$parsed_path = wp_parse_url( $current_uri, PHP_URL_PATH ) ?: '/';
+
+	// 현재 path에서 기존 언어 prefix 제거하여 clean_path 추출
+	$clean_path = $parsed_path;
+	$all_slugs  = pll_languages_list( [ 'fields' => 'slug' ] );
+	foreach ( $all_slugs as $s ) {
+		if ( preg_match( '#^/' . preg_quote( $s, '#' ) . '(/.*)?$#', $clean_path, $matches ) ) {
+			$clean_path = ! empty( $matches[1] ) ? $matches[1] : '/';
+			break;
+		}
+	}
+	if ( empty( $clean_path ) ) {
+		$clean_path = '/';
+	}
+
+	$results = [];
+	foreach ( $all_slugs as $slug ) {
+		$lang_obj = PLL()->model->languages->get( $slug );
+		if ( ! $lang_obj ) {
+			continue;
+		}
+
+		$raw_info = $raw_languages[ $slug ] ?? null;
+		$url      = '';
+
+		// 1. Polylang이 제공하는 번역 URL 검사 (홈이 아니거나 현재 요청이 실제 홈인 경우 채택)
+		if ( ! empty( $raw_info['url'] ) ) {
+			$home_url = function_exists( 'pll_home_url' ) ? pll_home_url( $slug ) : home_url( '/' . $slug . '/' );
+			$is_home_request = ( $clean_path === '/' || $clean_path === '' );
+
+			if ( $is_home_request || rtrim( $raw_info['url'], '/' ) !== rtrim( $home_url, '/' ) ) {
+				$url = $raw_info['url'];
+			}
+		}
+
+		// 2. Polylang 번역본이 없거나 메인(홈)으로 fallback된 경우: 현재 clean_path 유지
+		if ( empty( $url ) ) {
+			if ( $slug === $default_lang ) {
+				$url = home_url( $clean_path );
+			} else {
+				$url = home_url( '/' . $slug . ( str_starts_with( $clean_path, '/' ) ? $clean_path : '/' . $clean_path ) );
+			}
+			$query = wp_parse_url( $current_uri, PHP_URL_QUERY );
+			if ( $query ) {
+				$url .= '?' . $query;
+			}
+		}
+
+		$labels = [
+			'ko'    => '한국어 (KO)',
+			'en'    => 'English (EN)',
+			'ja'    => '日本語 (JA)',
+			'zh-cn' => '中文 (ZH)',
+		];
+		$label = $labels[ $slug ] ?? strtoupper( $slug );
+
+		$results[ $slug ] = [
+			'slug'       => $slug,
+			'name'       => $lang_obj->name,
+			'label'      => $label,
+			'url'        => $url,
+			'flag'       => $lang_obj->flag_url,
+			'is_current' => ( $slug === $current_lang ),
+		];
+	}
+
+	return $results;
+}
+
+// 네비에 언어 전환 select 드롭다운 항목 (Polylang 활성 시)
 add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
 	if ( ( $args->theme_location ?? '' ) !== 'primary' || ! function_exists( 'pll_languages_list' ) ) {
 		return $items;
 	}
-	$current = function_exists( 'pll_current_language' ) ? pll_current_language() : '';
-	foreach ( pll_languages_list( [ 'fields' => 'slug' ] ) as $slug ) {
-		$lang = PLL()->model->languages->get( $slug );
-		if ( ! $lang ) {
-			continue;
+
+	$lang_urls = oksung_get_language_switcher_urls();
+	if ( empty( $lang_urls ) ) {
+		return $items;
+	}
+
+	$options_html   = '';
+	$compat_classes = [];
+	$current_flag   = '';
+
+	foreach ( $lang_urls as $slug => $data ) {
+		$compat_classes[] = 'lang-item-' . esc_attr( $slug );
+		if ( $data['is_current'] ) {
+			$current_flag = $data['flag'];
 		}
-		$url   = function_exists( 'pll_home_url' ) ? pll_home_url( $slug ) : home_url( '/' . $slug . '/' );
-		$items .= sprintf(
-			'<li class="menu-item lang-item lang-item-%1$s %3$s"><a href="%2$s" lang="%1$s" hreflang="%1$s"><img src="%4$s" alt="" width="18" height="12" class="lang-flag" /><span class="lang-name">%5$s</span></a></li>',
+		$selected = $data['is_current'] ? ' selected="selected"' : '';
+		$options_html .= sprintf(
+			'<option value="%1$s" class="lang-item-%2$s"%3$s>%4$s</option>',
+			esc_url( $data['url'] ),
 			esc_attr( $slug ),
-			esc_url( $url ),
-			$slug === $current ? 'current-lang' : '',
-			esc_url( $lang->flag_url ),
-			esc_html( strtoupper( $slug ) )
+			$selected,
+			esc_html( $data['label'] )
 		);
 	}
-	return $items;
+
+	if ( empty( $current_flag ) && ! empty( $lang_urls ) ) {
+		$first = reset( $lang_urls );
+		$current_flag = $first['flag'];
+	}
+
+	$flag_html = $current_flag ? sprintf(
+		'<img src="%1$s" alt="" class="lang-flag" width="18" height="12" />',
+		esc_url( $current_flag )
+	) : '';
+
+	$select_html = sprintf(
+		'<li class="menu-item lang-item lang-select-item %1$s">' .
+		'<div class="oksung-lang-wrapper">' .
+		'%4$s' .
+		'<label for="oksung-lang-select" class="screen-reader-text">%2$s</label>' .
+		'<select id="oksung-lang-select" class="oksung-lang-select" onchange="if(this.value){location.href=this.value;}" aria-label="%2$s">' .
+		'%3$s' .
+		'</select>' .
+		'</div>' .
+		'</li>',
+		esc_attr( implode( ' ', $compat_classes ) ),
+		esc_attr( oksung_t( '언어 선택' ) ),
+		$options_html,
+		$flag_html
+	);
+
+	return $items . $select_html;
 }, 10, 2 );
+
