@@ -36,17 +36,25 @@ add_action( 'init', function () {
 	}
 } );
 
-// 네비에 언어 전환 항목 (Polylang 활성 시)
+// 네비에 언어 전환 항목 — 국기 + 언어명 (Polylang 활성 시)
 add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
-	if ( ( $args->theme_location ?? '' ) !== 'primary' || ! function_exists( 'pll_the_languages' ) ) {
+	if ( ( $args->theme_location ?? '' ) !== 'primary' || ! function_exists( 'pll_languages_list' ) ) {
 		return $items;
 	}
-	foreach ( pll_the_languages( [ 'raw' => 1 ] ) as $lang ) {
+	$current = function_exists( 'pll_current_language' ) ? pll_current_language() : '';
+	foreach ( pll_languages_list( [ 'fields' => 'slug' ] ) as $slug ) {
+		$lang = PLL()->model->languages->get( $slug );
+		if ( ! $lang ) {
+			continue;
+		}
+		$url   = function_exists( 'pll_home_url' ) ? pll_home_url( $slug ) : home_url( '/' . $slug . '/' );
 		$items .= sprintf(
-			'<li class="menu-item lang-item %s"><a href="%s">%s</a></li>',
-			$lang['current_lang'] ? 'current-lang' : '',
-			esc_url( $lang['url'] ),
-			esc_html( strtoupper( $lang['slug'] ) )
+			'<li class="menu-item lang-item lang-item-%1$s %3$s"><a href="%2$s" lang="%1$s" hreflang="%1$s"><img src="%4$s" alt="" width="18" height="12" class="lang-flag" /><span class="lang-name">%5$s</span></a></li>',
+			esc_attr( $slug ),
+			esc_url( $url ),
+			$slug === $current ? 'current-lang' : '',
+			esc_url( $lang->flag_url ),
+			esc_html( strtoupper( $slug ) )
 		);
 	}
 	return $items;
