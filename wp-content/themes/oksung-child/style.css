@@ -756,6 +756,9 @@ body.home .site-main.oksung-showroom {
 	display: grid;
 	grid-template-columns: minmax(0, 1.55fr) minmax(360px, 0.75fr);
 	overflow: hidden;
+	max-width: 1200px;
+	margin-left: auto;
+	margin-right: auto;
 }
 
 .oksung-showroom .showroom-stage {
@@ -1084,6 +1087,9 @@ html.no-webgl .oksung-showroom .showroom-note {
 	grid-template-columns: 264px minmax(0, 1fr);
 	min-height: calc(100vh - 74px);
 	background: var(--paper);
+	max-width: 1200px;
+	margin-left: auto;
+	margin-right: auto;
 }
 
 .oksung-showroom .sidebar {
