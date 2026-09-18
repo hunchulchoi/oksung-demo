@@ -156,6 +156,7 @@ if ( ! $hero_img_url ) {
 		'products'    => [],
 		'inquiryUrl'  => $inquiry_url,
 		'productsUrl' => home_url( '/products/' ),
+		'i18n'        => oksung_js_i18n(),
 	], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS );
 	?>
 	</script>

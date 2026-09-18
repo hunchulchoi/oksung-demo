@@ -12,7 +12,9 @@ function oksung_showroom_payload_vars() {
 	// 숨김 처리된 유형 ID 목록
 	$hidden_type_ids = oksung_hidden_part_type_ids();
 
-	$payload = get_transient( 'oksung_showroom_payload' );
+	// UI 문자열이 언어별로 달라지므로 transient 키에 언어 포함
+	$payload_lang = function_exists( 'pll_current_language' ) ? pll_current_language() : '';
+	$payload      = get_transient( 'oksung_showroom_payload_' . ( $payload_lang ?: 'ko' ) );
 	if ( false === $payload ) {
 
 // 1. 핫스팟 정의 및 매칭 (존재하는 term만 렌더)
@@ -90,9 +92,9 @@ foreach ( $hotspot_defs as $def ) {
 			'normal'        => $def['normal'],
 			'badge'         => $def['badge'],
 			'category_slug' => $matched_term->slug,
-			'category_name' => $matched_term->name,
-			'title'         => $matched_term->name,
-			'copy'          => $def['default_copy'],
+			'category_name' => oksung_t( $matched_term->name ),
+			'title'         => oksung_t( $matched_term->name ),
+			'copy'          => oksung_t( $def['default_copy'] ),
 			'count'         => (int) $matched_term->count,
 		];
 	}
@@ -165,12 +167,12 @@ if ( $parts_query->have_posts() ) {
 		$pid = get_the_ID();
 
 		$terms = wp_get_post_terms( $pid, 'part_type' );
-		$first_term_name = '기타';
+		$first_term_name = oksung_t( '기타' );
 		$first_term_slug = 'others';
 		if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
 			foreach ( $terms as $tm ) {
 				if ( ! in_array( (int) $tm->term_id, $hidden_type_ids, true ) ) {
-					$first_term_name = $tm->name;
+					$first_term_name = oksung_t( $tm->name );
 					$first_term_slug = $tm->slug;
 					break;
 				}
@@ -265,7 +267,7 @@ $all_terms = get_terms( [
 $categories = [
 	[
 		'id'    => 'all',
-		'label' => '전체 부품',
+		'label' => oksung_t( '전체 부품' ),
 		'count' => count( $products ),
 		'group' => '',
 	],
@@ -286,12 +288,12 @@ if ( ! is_wp_error( $all_terms ) ) {
 		if ( $term_count === 0 ) {
 			continue;
 		}
-		$group_name = '부품 유형';
+		$group_name = oksung_t( '부품 유형' );
 		if ( $has_hierarchy ) {
 			if ( $t->parent > 0 ) {
 				$parent_term = get_term( $t->parent, 'part_type' );
 				$parent_ok   = $parent_term && ! is_wp_error( $parent_term ) && ! in_array( (int) $parent_term->term_id, $hidden_type_ids, true );
-				$group_name  = $parent_ok ? $parent_term->name : '기타 부품';
+				$group_name  = $parent_ok ? oksung_t( $parent_term->name ) : oksung_t( '기타 부품' );
 			} else {
 				// 보이는 자식이 있는 부모 텀 자체는 건너뜀 (자식들이 나타나므로)
 				$children         = get_terms( [
@@ -311,7 +313,7 @@ if ( ! is_wp_error( $all_terms ) ) {
 
 		$categories[] = [
 			'id'    => $t->slug,
-			'label' => $t->name,
+			'label' => oksung_t( $t->name ),
 			'count' => $term_count,
 			'group' => $group_name,
 		];
@@ -327,7 +329,7 @@ if ( ! is_wp_error( $all_terms ) ) {
 		'unique_colors'     => $unique_colors,
 		'categories'        => $categories,
 	];
-	set_transient( 'oksung_showroom_payload', $payload, 10 * MINUTE_IN_SECONDS );
+	set_transient( 'oksung_showroom_payload_' . ( $payload_lang ?: 'ko' ), $payload, 10 * MINUTE_IN_SECONDS );
 	}
 
 	$payload['hidden_type_ids'] = $hidden_type_ids;

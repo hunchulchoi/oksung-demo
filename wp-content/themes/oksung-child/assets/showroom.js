@@ -24,7 +24,19 @@ document.addEventListener('DOMContentLoaded', () => {
 		return;
 	}
 
-	const { categories = [], products = [], inquiryUrl = '/inquiry/', productsUrl = '/products/' } = showroomData;
+	const { categories = [], products = [], inquiryUrl = '/inquiry/', productsUrl = '/products/', i18n = {} } = showroomData;
+
+	// 번역 포맷: %1$s/%1$d/%s/%d 순서 치환, 키 없으면 ko 기본값
+	const t = (key, fallback, ...args) => {
+		let s = i18n[key] || fallback || '';
+		args.forEach((a, i) => {
+			s = s.split('%' + (i + 1) + '$s').join(a).split('%' + (i + 1) + '$d').join(a);
+		});
+		args.forEach((a) => {
+			s = s.replace('%s', a).replace('%d', a);
+		});
+		return s;
+	};
 
 	let selectedCategory = 'all';
 	let selectedHotspot = '';
@@ -112,11 +124,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		const emptyEl = $('#empty');
 
 		if (resultTitleEl) {
-			resultTitleEl.textContent = currentCat ? currentCat.label : '전체 부품';
+			resultTitleEl.textContent = currentCat ? currentCat.label : t('allParts', '전체 부품');
 		}
 		if (resultCountEl) {
 			const totalInCat = currentCat ? currentCat.count : products.length;
-			resultCountEl.textContent = `${list.length}개 표시 / 총 ${totalInCat}개`;
+			resultCountEl.textContent = t('countFmt', '%1$d개 표시 / 총 %2$d개', list.length, totalInCat);
 		}
 
 		if (gridEl) {
@@ -162,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	function cardHtml(p) {
 		const imgHtml = p.image
-			? `<img src="${esc(p.image)}" alt="${esc(p.name)} 제품 이미지" loading="lazy">`
+			? `<img src="${esc(p.image)}" alt="${esc(t('imgAltFmt', '%s 제품 이미지', p.name))}" loading="lazy">`
 			: `<div class="card-no-img"><span>${esc(p.category)}</span></div>`;
 
 		const specsBadges = [p.material, p.size, p.color]
@@ -171,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			.join('');
 
 		return (
-			`<button type="button" class="card" data-code="${esc(p.code)}" aria-label="${esc(p.name)} (${esc(p.code)}) 상세 보기">` +
+			`<button type="button" class="card" data-code="${esc(p.code)}" aria-label="${esc(t('detailFmt', '%1$s (%2$s) 상세 보기', p.name, p.code))}">` +
 			`<div class="card-image">` +
 			imgHtml +
 			`<span class="card-no">${esc(p.code)}</span>` +
@@ -246,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		const cat = categories.find((c) => c.id === selectedHotspot);
 		const count = cat ? cat.count : button.dataset.count || 0;
 		if (findBtn) {
-			findBtn.textContent = `${button.dataset.title || '해당 부품'} ${count}개 보기`;
+			findBtn.textContent = t('viewFmt', '%1$s %2$d개 보기', button.dataset.title || t('thisPart', '해당 부품'), count);
 		}
 	}
 
@@ -294,7 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		if (detailImg) {
 			detailImg.src = p.image || '';
-			detailImg.alt = `${p.name} 제품 이미지`;
+			detailImg.alt = t('imgAltFmt', '%s 제품 이미지', p.name);
 			detailImg.style.display = p.image ? 'block' : 'none';
 		}
 		if (detailCode) {
@@ -311,9 +323,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			const rows = Array.isArray(p.specs) && p.specs.length > 0
 				? p.specs
 				: [
-						{ key: '재질', value: p.material || '-' },
-						{ key: '규격', value: p.size || '-' },
-						{ key: '색상', value: p.color || '-' },
+						{ key: t('specMaterial', '재질'), value: p.material || '-' },
+						{ key: t('specSize', '규격'), value: p.size || '-' },
+						{ key: t('specColor', '색상'), value: p.color || '-' },
 				  ];
 			specTable.innerHTML = rows
 				.map(
@@ -473,7 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		const note = $('.showroom-note');
 		if (note) note.style.display = 'none';
 		const help = $('.showroom-help');
-		if (help) help.textContent = '가방 이미지의 마커를 클릭하거나 아래 목록에서 부품을 확인하세요.';
+		if (help) help.textContent = t('fallbackHelp', '가방 이미지의 마커를 클릭하거나 아래 목록에서 부품을 확인하세요.');
 		initFallbackHotspots();
 	}
 
@@ -499,9 +511,9 @@ document.addEventListener('DOMContentLoaded', () => {
 					const copyEl = $('#hotspotCopy');
 					const findBtn = $('#findProducts');
 					if (titleEl) titleEl.textContent = matchedCat.label;
-					if (copyEl) copyEl.textContent = `${matchedCat.label} 컬렉션을 탐색합니다.`;
+					if (copyEl) copyEl.textContent = t('exploreFmt', '%s 컬렉션을 탐색합니다.', matchedCat.label);
 					if (findBtn) {
-						findBtn.textContent = `${matchedCat.label} ${matchedCat.count}개 보기`;
+						findBtn.textContent = t('viewFmt', '%1$s %2$d개 보기', matchedCat.label, matchedCat.count);
 					}
 
 					hotspots.forEach((other) => other.classList.toggle('is-active', other === hs));
