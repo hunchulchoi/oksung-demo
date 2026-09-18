@@ -118,10 +118,11 @@ $parts_args = [
 if ( ! empty( $hidden_type_ids ) ) {
 	$parts_args['tax_query'] = [
 		[
-			'taxonomy' => 'part_type',
-			'field'    => 'term_id',
-			'terms'    => $hidden_type_ids,
-			'operator' => 'NOT IN',
+			'taxonomy'         => 'part_type',
+			'field'            => 'term_id',
+			'terms'            => $hidden_type_ids,
+			'operator'         => 'NOT IN',
+			'include_children' => false,
 		],
 	];
 }

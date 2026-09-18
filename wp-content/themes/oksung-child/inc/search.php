@@ -48,6 +48,7 @@ add_action( 'pre_get_posts', function ( $q ) {
 			'field'    => 'term_id',
 			'terms'    => $hidden,
 			'operator' => 'NOT IN',
+			'include_children' => false,
 		] ] );
 	}
 } );
@@ -83,10 +84,11 @@ add_action( 'rest_api_init', function () {
 			$hidden = oksung_hidden_part_type_ids();
 			if ( $hidden ) {
 				$args['tax_query'] = [ [
-					'taxonomy' => 'part_type',
-					'field'    => 'term_id',
-					'terms'    => $hidden,
-					'operator' => 'NOT IN',
+					'taxonomy'         => 'part_type',
+					'field'            => 'term_id',
+					'terms'            => $hidden,
+					'operator'         => 'NOT IN',
+					'include_children' => false,
 				] ];
 			}
 			$out = [];
