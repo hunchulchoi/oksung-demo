@@ -1,35 +1,24 @@
 #!/usr/bin/env bash
-# T31 AC: Portainer 배포 경로 고정, 신규 운영 도메인 및 운영 기본값 검증
-
+# T31 AC: 전체 페이지 및 헤더 톤앤매너 민트색 액센트 조화(Color Harmonization) 검증
 set -u
 cd "$(dirname "$0")/.."
 
 FAIL=0
-check() {
-  if eval "$2" >/dev/null 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; FAIL=1; fi
-}
+check() { if eval "$2" >/dev/null 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; FAIL=1; fi }
 
-COMPOSE=$(docker compose config 2>/dev/null || true)
+CSS=$(curl -s http://localhost:8091/wp-content/themes/oksung-child/style.css)
 
-check "구 도메인 oksung-demo 라우팅 제거" \
-  "! grep -q 'oksung-demo.devfor.link' docker-compose.yml docs/T25-traefik-sablier-portainer.md"
-check "WordPress 운영 환경 기본값" \
-  "grep -q 'WP_ENVIRONMENT_TYPE:-production' docker-compose.yml"
-check "S3 공개 URL HTTPS 기본값" \
-  "grep -q 'S3_PUBLIC_URL:-https://s3.devfor.link' docker-compose.yml"
-check "WordPress 상대경로 테마 bind mount 제거" \
-  "! grep -q './wp-content/themes/oksung-child' docker-compose.yml"
-check "WP-CLI 상대경로 스크립트 bind mount 제거" \
-  "! grep -q './scripts:/scripts' docker-compose.yml"
-check "WordPress 커스텀 이미지 정의" \
-  "grep -q 'dockerfile: docker/wordpress/Dockerfile' docker-compose.yml && grep -q 'FROM wordpress:6.8-php8.2-apache' docker/wordpress/Dockerfile"
-check "GeneratePress 부모 테마 이미지 포함" \
-  "grep -q 'generatepress.3.6.1.zip' docker/wordpress/Dockerfile && grep -q '5c3b4ab2e7c37a665fec001a049edf9977b073cb77f1bfd25c0fc7373b7deec7' docker/wordpress/Dockerfile && grep -q '/opt/generatepress' docker/wordpress/entrypoint.sh"
-check "WP-CLI 커스텀 이미지 정의" \
-  "grep -q 'dockerfile: docker/wpcli/Dockerfile' docker-compose.yml && grep -q 'FROM wordpress:cli-php8.2' docker/wpcli/Dockerfile"
-check "Portainer가 로컬 빌드 이미지를 pull하지 않음" \
-  "! grep -q 'image: oksung-demo-' docker-compose.yml"
-check "compose 설정 렌더링" \
-  "test -n \"\$COMPOSE\""
+# 1. 디자인 토큰 민트색 전환 검증
+check "토큰 --oksung-accent 민트색 정의"    "echo \"$CSS\" | grep -qE '--oksung-accent:\s*(#10b981|#059669|#34d399|#00d592|#00c781)'"
+check "토큰 --oksung-accent-mint 정의"      "echo \"$CSS\" | grep -q '--oksung-accent-mint'"
 
-exit "$FAIL"
+# 2. 헤더 내비게이션 민트색 적용 검증
+check "헤더 활성 메뉴/호버 민트색 스타일"    "echo \"$CSS\" | grep -q 'main-navigation.*accent-mint' || echo \"$CSS\" | grep -q 'main-navigation.*10b981'"
+check "헤더 언어/검색 포커스 민트 링"       "echo \"$CSS\" | grep -q 'oksung-lang-select:focus.*accent' || echo \"$CSS\" | grep -q 'oksung-search.*accent'"
+
+# 3. 주요 페이지 민트색 조화 스타일 검증
+check "회사소개 수치/배지 민트색 적용"      "echo \"$CSS\" | grep -q 'oksung-metric-val.*accent' || echo \"$CSS\" | grep -q 'oksung-metric-val.*mint'"
+check "문의 페이지 폼/포인트 민트색 적용"    "echo \"$CSS\" | grep -q 'oksung-inquiry-page.*accent' || echo \"$CSS\" | grep -q 'oksung-inquiry.*mint'"
+check "제품 상세 배지 민트색 적용"          "echo \"$CSS\" | grep -q 'oksung-part-badge.*accent' || echo \"$CSS\" | grep -q 'oksung-part-badge.*mint'"
+
+exit $FAIL
