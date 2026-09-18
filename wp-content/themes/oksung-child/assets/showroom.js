@@ -120,41 +120,81 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		if (gridEl) {
-			gridEl.innerHTML = list
-				.map((p) => {
-					const imgHtml = p.image
-						? `<img src="${esc(p.image)}" alt="${esc(p.name)} 제품 이미지" loading="lazy">`
-						: `<div class="card-no-img"><span>${esc(p.category)}</span></div>`;
+			gridEl.innerHTML = '';
+			renderedCount = 0;
+			currentList = list;
+			renderBatch();
 
-					const specsBadges = [p.material, p.size, p.color]
-						.filter(Boolean)
-						.map((val) => `<span>${esc(val)}</span>`)
-						.join('');
-
-					return (
-						`<button type="button" class="card" data-code="${esc(p.code)}" aria-label="${esc(p.name)} (${esc(p.code)}) 상세 보기">` +
-						`<div class="card-image">` +
-						imgHtml +
-						`<span class="card-no">${esc(p.code)}</span>` +
-						`<i class="swatch" style="background:${safeHex(p.swatch)}" aria-hidden="true"></i>` +
-						`</div>` +
-						`<div class="card-body">` +
-						`<span class="card-kicker">${esc(p.category)}</span>` +
-						`<span class="arrow" aria-hidden="true">↗</span>` +
-						`<h3>${esc(p.name)}</h3>` +
-						`<div class="specs">${specsBadges}</div>` +
-						`</div>` +
-						`</button>`
+			if (list.length > renderedCount) {
+				let sentinel = $('#gridSentinel');
+				if (!sentinel) {
+					sentinel = document.createElement('div');
+					sentinel.id = 'gridSentinel';
+					sentinel.setAttribute('aria-hidden', 'true');
+					gridEl.after(sentinel);
+				}
+				if (!gridObserver) {
+					gridObserver = new IntersectionObserver(
+						(entries) => {
+							if (entries.some((e) => e.isIntersecting)) renderBatch();
+						},
+						{ rootMargin: '600px' }
 					);
-				})
-				.join('');
+				}
+				gridObserver.disconnect();
+				gridObserver.observe(sentinel);
+			} else {
+				const sentinel = $('#gridSentinel');
+				if (sentinel) sentinel.remove();
+				if (gridObserver) gridObserver.disconnect();
+			}
 		}
 
 		if (emptyEl) {
 			emptyEl.style.display = list.length ? 'none' : 'block';
 		}
+	}
 
-		$$('.card').forEach((card) => {
+	const BATCH = 24;
+	let currentList = [];
+	let renderedCount = 0;
+	let gridObserver = null;
+
+	function cardHtml(p) {
+		const imgHtml = p.image
+			? `<img src="${esc(p.image)}" alt="${esc(p.name)} 제품 이미지" loading="lazy">`
+			: `<div class="card-no-img"><span>${esc(p.category)}</span></div>`;
+
+		const specsBadges = [p.material, p.size, p.color]
+			.filter(Boolean)
+			.map((val) => `<span>${esc(val)}</span>`)
+			.join('');
+
+		return (
+			`<button type="button" class="card" data-code="${esc(p.code)}" aria-label="${esc(p.name)} (${esc(p.code)}) 상세 보기">` +
+			`<div class="card-image">` +
+			imgHtml +
+			`<span class="card-no">${esc(p.code)}</span>` +
+			`<i class="swatch" style="background:${safeHex(p.swatch)}" aria-hidden="true"></i>` +
+			`</div>` +
+			`<div class="card-body">` +
+			`<span class="card-kicker">${esc(p.category)}</span>` +
+			`<span class="arrow" aria-hidden="true">↗</span>` +
+			`<h3>${esc(p.name)}</h3>` +
+			`<div class="specs">${specsBadges}</div>` +
+			`</div>` +
+			`</button>`
+		);
+	}
+
+	function renderBatch() {
+		const gridEl = $('#grid');
+		if (!gridEl || renderedCount >= currentList.length) return;
+		const batch = currentList.slice(renderedCount, renderedCount + BATCH);
+		gridEl.insertAdjacentHTML('beforeend', batch.map(cardHtml).join(''));
+		renderedCount += batch.length;
+		gridEl.querySelectorAll('.card:not([data-bound])').forEach((card) => {
+			card.dataset.bound = '1';
 			card.onclick = () => openProduct(card.dataset.code);
 		});
 	}

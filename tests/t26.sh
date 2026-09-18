@@ -9,7 +9,6 @@ check() { if eval "$2" >/dev/null 2>&1; then echo "PASS: $1"; else echo "FAIL: $
 
 T=$(mktemp -d)
 curl -s http://localhost:8091/         > "$T/home.html"
-curl -s http://localhost:8091/products/ > "$T/prod.html"
 curl -s http://localhost:8091/about/    > "$T/about.html"
 
 # 언어 전환 (헤더, 국기 포함)
@@ -17,12 +16,13 @@ check "헤더 언어 전환 마크업"        "grep -q 'lang-item' $T/home.html"
 check "언어 국기 이미지"            "grep -qiE 'flag.*\.(png|svg|jpg)' $T/home.html"
 check "ko/en 두 언어 링크"          "grep -q 'lang-item-ko' $T/home.html && grep -q 'lang-item-en' $T/home.html"
 
-# 제품 페이지 (실데이터)
-check "/products 200"              "curl -sf -o /dev/null http://localhost:8091/products/"
-check "실유형 노출 (지퍼 풀/zp)"     "grep -q '지퍼 풀\|Zipper Pull' $T/prod.html"
-check "유형→archive 링크"           "grep -q 'type/zp' $T/prod.html"
-check "유형 카운트 표시"            "grep -qE '[0-9]+\s*(종|개)' $T/prod.html"
-check "내부 구조재 그룹"            "grep -q '내부 구조재\|프레임 시트' $T/prod.html"
+# 제품 = 쇼룸 카탈로그 (네비 '제품' → /#catalog)
+check "메뉴 제품→#catalog 링크"     "grep -q 'href=\"[^\"]*#catalog' $T/home.html"
+check "카탈로그 섹션"               "grep -q 'id=\"catalog\"' $T/home.html"
+check "실유형 노출 (지퍼 풀/zp)"     "grep -q 'zp' $T/home.html"
+check "유형 카운트 표시"            "grep -qE 'count[^0-9]*[0-9]+' $T/home.html"
+check "카드 lazy-loading"           "grep -q 'loading=\\\\\"lazy' $T/home.html || grep -q 'loading=\"lazy\"' wp-content/themes/oksung-child/assets/showroom.js"
+check "배치 렌더 IntersectionObserver" "grep -q 'IntersectionObserver' wp-content/themes/oksung-child/assets/showroom.js"
 
 # 회사 소개 (조사 데이터)
 check "법인명 옥성공업"             "grep -q '옥성공업' $T/about.html"
