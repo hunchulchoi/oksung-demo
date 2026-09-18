@@ -217,7 +217,7 @@ if ( $parts_query->have_posts() ) {
 			$spec_summary = [];
 			foreach ( $raw_specs as $sp ) {
 				if ( ! empty( $sp['key'] ) && ! empty( $sp['value'] ) ) {
-					$spec_summary[] = $sp['key'] . ': ' . $sp['value'];
+					$spec_summary[] = oksung_t( $sp['key'] ) . ': ' . $sp['value'];
 				}
 			}
 			$desc = ! empty( $spec_summary ) ? implode( ' · ', $spec_summary ) : $clean_title;
@@ -239,7 +239,7 @@ if ( $parts_query->have_posts() ) {
 			'image'        => $thumb_url,
 			'url'          => get_permalink( $pid ),
 			'desc'         => $desc,
-			'specs'        => $raw_specs,
+			'specs'        => array_map( fn( $sp ) => [ 'key' => ! empty( $sp['key'] ) ? oksung_t( $sp['key'] ) : $sp['key'], 'value' => $sp['value'] ], $raw_specs ),
 		];
 	}
 	wp_reset_postdata();
