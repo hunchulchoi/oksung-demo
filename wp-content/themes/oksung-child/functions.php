@@ -131,3 +131,20 @@ add_filter( 'acf/settings/load_json', function ( $paths ) {
 	$paths[] = __DIR__ . '/acf-json';
 	return $paths;
 } );
+
+// front-page 쇼룸 페이로드 캐시 무효화 (part/유형 변경 시)
+add_action( 'save_post_part', function () {
+	delete_transient( 'oksung_showroom_payload' );
+} );
+add_action( 'deleted_post', function () {
+	delete_transient( 'oksung_showroom_payload' );
+} );
+add_action( 'edited_part_type', function () {
+	delete_transient( 'oksung_showroom_payload' );
+} );
+add_action( 'created_part_type', function () {
+	delete_transient( 'oksung_showroom_payload' );
+} );
+add_action( 'delete_part_type', function () {
+	delete_transient( 'oksung_showroom_payload' );
+} );

@@ -12,6 +12,10 @@ get_header();
 // 숨김 처리된 유형 ID 목록
 $hidden_type_ids = oksung_hidden_part_type_ids();
 
+// 카탈로그 페이로드 캐시 — attachment URL 생성이 원격 호출을 유발해 전체 빌드가 느림
+$payload = get_transient( 'oksung_showroom_payload' );
+if ( false === $payload ) {
+
 // 1. 핫스팟 정의 및 매칭 (존재하는 term만 렌더)
 $hotspot_defs = [
 	[
@@ -313,6 +317,26 @@ if ( ! is_wp_error( $all_terms ) ) {
 			'group' => $group_name,
 		];
 	}
+}
+
+	$payload = [
+		'active_hotspots'   => $active_hotspots,
+		'initial_hotspot'   => $initial_hotspot,
+		'products'          => $products,
+		'unique_materials'  => $unique_materials,
+		'unique_sizes'      => $unique_sizes,
+		'unique_colors'     => $unique_colors,
+		'categories'        => $categories,
+	];
+	set_transient( 'oksung_showroom_payload', $payload, 10 * MINUTE_IN_SECONDS );
+} else {
+	$active_hotspots  = $payload['active_hotspots'];
+	$initial_hotspot  = $payload['initial_hotspot'];
+	$products         = $payload['products'];
+	$unique_materials = $payload['unique_materials'];
+	$unique_sizes     = $payload['unique_sizes'];
+	$unique_colors    = $payload['unique_colors'];
+	$categories       = $payload['categories'];
 }
 
 $model_url = get_stylesheet_directory_uri() . '/assets/vendor/backpack.glb';
