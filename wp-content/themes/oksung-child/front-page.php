@@ -339,7 +339,7 @@ if ( ! is_wp_error( $all_terms ) ) {
 	$categories       = $payload['categories'];
 }
 
-$model_url = get_stylesheet_directory_uri() . '/assets/vendor/backpack.glb';
+$model_url = get_stylesheet_directory_uri() . '/assets/vendor/backpack-web.glb';
 $inquiry_url = home_url( '/inquiry/' );
 
 $hero_img_url = '';
