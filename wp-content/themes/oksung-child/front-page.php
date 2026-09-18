@@ -362,8 +362,8 @@ if ( ! $hero_img_url ) {
 		function checkWebGL() {
 			try {
 				var canvas = document.createElement('canvas');
-				var gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true }) ||
-				         canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: true });
+				var gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: false }) ||
+				         canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: false });
 				var ok = !!(gl && gl instanceof WebGLRenderingContext);
 				if (gl && gl.getExtension) {
 					var ext = gl.getExtension('WEBGL_lose_context');

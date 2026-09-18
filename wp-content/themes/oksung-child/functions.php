@@ -43,7 +43,7 @@ add_action( 'wp_enqueue_scripts', function () {
 			'oksung-showroom',
 			get_stylesheet_directory_uri() . '/assets/showroom.js',
 			[ 'oksung-front' ],
-			wp_get_theme()->get( 'Version' ),
+			wp_get_theme()->get( 'Version' ) . '.' . filemtime( get_stylesheet_directory() . '/assets/showroom.js' ),
 			true
 		);
 	}

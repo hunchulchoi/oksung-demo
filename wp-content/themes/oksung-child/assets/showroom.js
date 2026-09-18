@@ -404,8 +404,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	function hasWebGL() {
 		try {
 			const canvas = document.createElement('canvas');
-			const gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true }) ||
-			         canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: true });
+			const gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: false }) ||
+			         canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: false });
 			const ok = Boolean(gl && gl instanceof WebGLRenderingContext);
 			if (gl && gl.getExtension) {
 				const ext = gl.getExtension('WEBGL_lose_context');
