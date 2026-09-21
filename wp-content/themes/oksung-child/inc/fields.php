@@ -67,13 +67,13 @@ add_action( 'init', function () {
 // 3D 모델의 핫스팟 슬롯 — 지오메트리는 GLB 모델에 종속이라 코드에서 관리
 function oksung_bag_map_slots() {
 	return [
-		'handle' => [ 'position' => '0m .42m .22m',    'normal' => '0m 0m 1m',     'badge' => '01 / HANDLE',      'label' => '상단 핸들' ],
-		'zipper' => [ 'position' => '0m .08m .41m',    'normal' => '0m 0m 1m',     'badge' => '02 / ZIPPER PULL', 'label' => '전면 지퍼' ],
-		'buckle' => [ 'position' => '-.43m -.02m .12m', 'normal' => '-.7m 0m .7m',  'badge' => '03 / BUCKLE',     'label' => '좌측 버클' ],
-		'ring'   => [ 'position' => '.43m -.03m .12m', 'normal' => '.7m 0m .7m',   'badge' => '04 / RING',       'label' => '우측 링' ],
-		'hook'   => [ 'position' => '-.28m -.27m .29m','normal' => '0m 0m 1m',     'badge' => '05 / KEY HOOK',   'label' => '하단 후크' ],
-		'frame'  => [ 'position' => '.18m .19m .22m',  'normal' => '0m 0m 1m',     'badge' => '06 / FRAME',      'label' => '내부 프레임' ],
-		'strap'  => [ 'position' => '.42m .10m -.12m', 'normal' => '.85m .2m .35m', 'badge' => '07 / STRAP',      'label' => '숄더 스트랩' ],
+		'handle' => [ 'position' => '0.00033m 0.47558m -0.00012m',    'normal' => '0.16497m 0.98451m -0.05929m',     'badge' => '01 / HANDLE',      'label' => '상단 핸들' ],
+		'zipper' => [ 'position' => '-0.28075m 0.30048m 0.32843m',    'normal' => '-0.37677m 0.2399m 0.8947m',     'badge' => '02 / ZIPPER PULL', 'label' => '전면 지퍼' ],
+		'buckle' => [ 'position' => '0.02666m 0.06544m 0.36974m', 'normal' => '0.82812m 0.21752m 0.51662m',  'badge' => '03 / BUCKLE',     'label' => '전면 버클' ],
+		'ring'   => [ 'position' => '0.3647m 0.28006m -0.08m', 'normal' => '0.99956m 0.02978m 0.00142m',   'badge' => '04 / RING',       'label' => '우측 링' ],
+		'hook'   => [ 'position' => '-0.28042m -0.23032m 0.33272m','normal' => '-0.20866m -0.16084m 0.96467m',     'badge' => '05 / KEY HOOK',   'label' => '하단 후크' ],
+		'frame'  => [ 'position' => '0.00033m 0.12024m -0.23931m',  'normal' => '0.16513m 0.12249m -0.97864m',     'badge' => '06 / FRAME',      'label' => '내부 프레임' ],
+		'strap'  => [ 'position' => '0.23013m 0.2002m -0.23562m', 'normal' => '0.064m 0.09806m -0.99312m', 'badge' => '07 / STRAP',      'label' => '어깨끈 / 숄더 패드' ],
 	];
 }
 

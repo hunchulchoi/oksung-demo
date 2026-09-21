@@ -80,9 +80,11 @@ if ( ! $hero_img_url ) {
 					<?php foreach ( $active_hotspots as $ah ) : ?>
 						<?php $is_act = ( $initial_hotspot && $initial_hotspot['slot'] === $ah['slot'] ); ?>
 						<button slot="<?php echo esc_attr( $ah['slot'] ); ?>"
-								class="part-dot<?php echo $is_act ? ' active' : ''; ?>"
+								type="button" aria-haspopup="dialog" aria-controls="partsPanel" class="part-dot<?php echo $is_act ? ' active' : ''; ?>"
 								data-position="<?php echo esc_attr( $ah['position'] ); ?>"
+								data-visibility-attribute="visible"
 								data-normal="<?php echo esc_attr( $ah['normal'] ); ?>"
+								data-slot="<?php echo esc_attr( $ah['slot'] ); ?>"
 								data-category="<?php echo esc_attr( $ah['category_slug'] ); ?>"
 								data-category-name="<?php echo esc_attr( $ah['category_name'] ); ?>"
 								data-title="<?php echo esc_attr( $ah['title'] ); ?>"
@@ -91,7 +93,7 @@ if ( ! $hero_img_url ) {
 								data-url="<?php echo esc_attr( $ah['url'] ?? '' ); ?>"
 								aria-pressed="<?php echo $is_act ? 'true' : 'false'; ?>"
 								aria-label="<?php echo esc_attr( sprintf( '%s 제품 보기', $ah['title'] ) ); ?>">
-							<span><?php echo esc_html( $ah['badge'] ); ?></span>
+							<span><?php echo esc_html( $ah['category_name'] ?: $ah['title'] ); ?></span>
 						</button>
 					<?php endforeach; ?>
 				</model-viewer>
@@ -119,14 +121,15 @@ if ( ! $hero_img_url ) {
 					<?php $is_act = ( $initial_hotspot && $initial_hotspot['slot'] === $ah['slot'] ); ?>
 					<li>
 						<button type="button"
-								class="hotspot-item<?php echo $is_act ? ' active' : ''; ?>"
+								aria-haspopup="dialog" aria-controls="partsPanel" class="hotspot-item<?php echo $is_act ? ' active' : ''; ?>"
+								data-slot="<?php echo esc_attr( $ah['slot'] ); ?>"
 								data-category="<?php echo esc_attr( $ah['category_slug'] ); ?>"
 								data-title="<?php echo esc_attr( $ah['title'] ); ?>"
 								data-copy="<?php echo esc_attr( $ah['copy'] ); ?>"
 								data-count="<?php echo (int) $ah['count']; ?>"
 								data-url="<?php echo esc_attr( $ah['url'] ?? '' ); ?>"
 								aria-pressed="<?php echo $is_act ? 'true' : 'false'; ?>">
-							<span class="hotspot-num"><?php echo esc_html( $ah['badge'] ); ?></span>
+							<span class="hotspot-num"><?php echo esc_html( substr( $ah['badge'], 0, 2 ) ); ?></span>
 							<span class="hotspot-name"><?php echo esc_html( $ah['title'] ); ?></span>
 							<span class="hotspot-count"><?php echo esc_html( sprintf( oksung_t( '%d개' ), $ah['count'] ) ); ?></span>
 						</button>
@@ -134,7 +137,7 @@ if ( ! $hero_img_url ) {
 				<?php endforeach; ?>
 			</ol>
 			<div class="selected-part" aria-live="polite">
-				<small>Selected component</small>
+				<small><?php echo esc_html( oksung_t( '선택한 부품' ) ); ?></small>
 				<h2 id="hotspotTitle"><?php echo esc_html( $initial_hotspot ? $initial_hotspot['title'] : oksung_t( '부품을 선택하세요' ) ); ?></h2>
 				<p id="hotspotCopy"><?php echo esc_html( $initial_hotspot ? $initial_hotspot['copy'] : oksung_t( '3D 가방 모델에서 부품 마커를 클릭하세요.' ) ); ?></p>
 				<a id="hotspotDetail" class="hotspot-detail" href="<?php echo esc_url( $initial_hotspot['url'] ?? '' ); ?>"<?php echo empty( $initial_hotspot['url'] ) ? ' hidden' : ''; ?>>
@@ -147,7 +150,7 @@ if ( ! $hero_img_url ) {
 				</button>
 				<button type="button" class="browse-all" id="browseAll"><?php echo esc_html( oksung_t( '전체 컬렉션' ) ); ?></button>
 			</div>
-			<p class="showroom-help"><?php echo esc_html( oksung_t( '가방을 드래그하여 회전하거나 휠로 확대한 뒤 마커를 클릭하세요.' ) ); ?></p>
+			<p class="showroom-help"><?php echo esc_html( oksung_t( '부품을 선택하면 왼쪽에서 관련 제품을 확인할 수 있습니다.' ) ); ?></p>
 		</div>
 	</section>
 
@@ -159,12 +162,14 @@ if ( ! $hero_img_url ) {
 		</a>
 	</section>
 
+	<?php get_template_part( 'template-parts/showroom', 'panel' ); ?>
+
 	<!-- 쇼룸 클라이언트 데이터 인라인 주입 -->
 	<script id="oksung-showroom-data" type="application/json">
 	<?php
 	echo wp_json_encode( [
 		'categories'  => $categories,
-		'products'    => [],
+		'products'    => $v['products'],
 		'inquiryUrl'  => $inquiry_url,
 		'productsUrl' => oksung_page_url( 'products' ),
 		'i18n'        => oksung_js_i18n(),

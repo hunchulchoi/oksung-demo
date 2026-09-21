@@ -21,6 +21,10 @@ function oksung_t( $string ) {
 // showroom.js용 번역 문자열 번들 — front-page/products JSON에 주입
 function oksung_js_i18n() {
 	return [
+		'panelCount'   => oksung_t( '%1$d개 표시 / 총 %2$d개' ),
+		'specs'        => oksung_t( '스펙' ),
+		'viewDetails'  => oksung_t( '자세히 보기' ),
+		'inquirePart'  => oksung_t( '이 부품 문의' ),
 		'allParts'     => oksung_t( '전체 부품' ),
 		'countFmt'     => oksung_t( '%1$d개 표시 / 총 %2$d개' ),
 		'viewFmt'      => oksung_t( '%1$s %2$d개 보기' ),

@@ -3546,3 +3546,58 @@ html.no-webgl .oksung-showroom .model-badge {
 	background: var(--oksung-accent, #e5ff48);
 }
 .oksung-showroom .load-more[hidden] { display: none; }
+
+/* Showroom selection -> left product list -> product inquiry. */
+.oksung-showroom .parts-panel {
+	position: fixed;
+	inset: 0 auto 0 0;
+	margin: 0;
+	width: 440px;
+	max-width: 100vw;
+	height: 100vh;
+	height: 100dvh;
+	max-height: 100dvh;
+	padding: 0;
+	border: 0;
+	background: #fff;
+	color: #202421;
+	box-shadow: 16px 0 64px #14251b26;
+}
+.oksung-showroom .parts-panel[open] { display: flex; flex-direction: column; animation: parts-panel-enter .24s ease-out; }
+.parts-panel::backdrop { background: #14251b66; }
+.oksung-showroom .parts-panel-header { padding: 24px 24px 12px; border-bottom: 1px solid #e5e8e3; }
+.oksung-showroom .parts-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.oksung-showroom .parts-panel-heading small { color: #66705f; font-size: 12px; }
+.oksung-showroom .parts-panel-heading h2 { margin: 4px 0 12px; font-size: 26px; line-height: 1.3; }
+.oksung-showroom .parts-panel-close { flex: 0 0 44px; width: 44px; height: 44px; border: 1px solid #dee3da; border-radius: 50%; background: #fff; color: #202421; font-size: 26px; line-height: 1; }
+.oksung-showroom #partsPanelCopy { margin: 0 0 16px; color: #596052; font-size: 13px; line-height: 1.6; word-break: keep-all; }
+.oksung-showroom .parts-panel-header label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.oksung-showroom #partsPanelSearch { width: 100%; min-height: 44px; margin: 0; border: 1px solid #ccd3c8; border-radius: 8px; background: #f8faf6; color: #202421; }
+.oksung-showroom .parts-panel-count { margin: 10px 0 0; font-size: 12px; color: #596052; }
+.oksung-showroom .parts-panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 24px 24px; }
+.oksung-showroom .parts-panel-list { list-style: none; padding: 0; margin: 0; }
+.oksung-showroom .parts-panel-card { padding: 20px 0; border-bottom: 1px solid #e5e8e3; }
+.oksung-showroom .parts-panel-product { display: grid; grid-template-columns: 88px minmax(0,1fr); gap: 16px; align-items: center; }
+.oksung-showroom .parts-panel-product img, .oksung-showroom .parts-panel-placeholder { width: 88px; height: 88px; object-fit: contain; background: #f5f7f2; border-radius: 8px; }
+.oksung-showroom .parts-panel-placeholder { display: grid; place-items: center; color: #687362; }
+.oksung-showroom .parts-panel-product small { font-size: 11px; color: #596052; overflow-wrap: anywhere; }
+.oksung-showroom .parts-panel-product h3 { font-size: 16px; line-height: 1.4; margin: 4px 0; overflow-wrap: anywhere; }
+.oksung-showroom .parts-panel-product p { font-size: 12px; margin: 0; color: #596052; overflow-wrap: anywhere; }
+.oksung-showroom .parts-panel-card details { margin-top: 12px; font-size: 12px; }
+.oksung-showroom .parts-panel-card summary { cursor: pointer; padding: 10px 0; }
+.oksung-showroom .parts-panel-card dl { margin: 0; }
+.oksung-showroom .parts-panel-card dl div { display: grid; grid-template-columns: 80px 1fr; gap: 8px; padding: 4px 0; }
+.oksung-showroom .parts-panel-card dd { margin: 0; overflow-wrap: anywhere; }
+.oksung-showroom .parts-panel-card-actions { display: flex; gap: 8px; margin-top: 12px; }
+.oksung-showroom .parts-panel-card-actions a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px; border: 1px solid #cdd5c6; border-radius: 6px; text-decoration: none; color: #202421; font-size: 13px; font-weight: 600; }
+.oksung-showroom .parts-panel-card-actions .parts-panel-inquiry { background: #d5ebbc; border-color: #d5ebbc; }
+.oksung-showroom .parts-panel-footer { padding: 16px 24px max(16px,env(safe-area-inset-bottom)); border-top: 1px solid #e5e8e3; }
+.oksung-showroom .parts-panel-footer a { display: inline-flex; align-items: center; min-height: 44px; color: #202421; font-size: 13px; }
+.oksung-showroom .parts-panel-more { width: 100%; min-height: 44px; margin-top: 16px; border: 1px solid #ccd3c8; border-radius: 6px; background: #f8faf6; color: #202421; }
+.oksung-showroom .part-dot { width: 32px; height: 32px; border: 5px solid #fff; background: #718765; box-shadow: 0 0 0 5px #ffffff3d; }
+.oksung-showroom .part-dot.active { background: #d5ebbc; box-shadow: 0 0 0 8px #d5ebbc55; }
+.oksung-showroom .part-dot span { font-weight: 600; letter-spacing: 0; }
+@keyframes parts-panel-enter { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@media (max-width: 480px) { .oksung-showroom .parts-panel { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .oksung-showroom .parts-panel[open] { animation: none; } }
+.oksung-showroom .part-dot:not([data-visible]) { visibility: hidden; pointer-events: none; }

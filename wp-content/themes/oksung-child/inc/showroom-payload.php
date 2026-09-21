@@ -8,6 +8,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+function oksung_showroom_slot_copy( $slot ) {
+	$copy = [
+		'handle' => '상단 손잡이 적용 위치입니다. 모델은 적용 예시이며 실제 제품 형상과 다를 수 있습니다.',
+		'zipper' => '수납부 개폐선의 지퍼 풀 적용 예시입니다. 모델에 지퍼가 표현되어 있지는 않습니다.',
+		'buckle' => '전면 스트랩 고정부의 버클 적용 위치입니다. 실제 제품의 형상과 규격을 확인하세요.',
+		'ring'   => '측면 스트랩 연결부의 링 적용 예시입니다. 모델에 링이 표현되어 있지는 않습니다.',
+		'hook'   => '전면 액세서리 연결부의 키 훅 적용 예시입니다. 모델에 훅이 표현되어 있지는 않습니다.',
+		'frame'  => '등판 내부 보강재의 적용 예시입니다. 내부 부품은 모델 표면에서 위치만 안내합니다.',
+		'strap'  => '어깨끈의 숄더 패드 적용 위치입니다. 실제 제품의 형상과 규격을 확인하세요.',
+	];
+	return $copy[ $slot ] ?? '모델은 적용 예시이며 실제 제품 형상과 다를 수 있습니다.';
+}
+
 function oksung_showroom_payload_vars() {
 	// 숨김 처리된 유형 ID 목록
 	$hidden_type_ids = oksung_hidden_part_type_ids();
@@ -15,7 +28,7 @@ function oksung_showroom_payload_vars() {
 	// UI 문자열이 언어별로 달라지므로 transient 키에 언어 포함
 	$payload_lang = function_exists( 'pll_current_language' ) ? pll_current_language() : '';
 	$payload      = get_transient( 'oksung_showroom_payload_' . ( $payload_lang ?: 'ko' ) );
-	if ( false === $payload ) {
+	if ( false === $payload || ( $payload['schema_version'] ?? 0 ) !== 2 ) {
 
 // 1. 핫스팟 빌드 — bag_map 슬롯 지정 행 우선, 없으면 slug 매칭 폴백
 $slot_defs = oksung_bag_map_slots();
@@ -47,8 +60,8 @@ if ( $map_id ) {
 			'badge'         => $slot_defs[ $slot ]['badge'],
 			'category_slug' => $matched_term ? $matched_term->slug : '',
 			'category_name' => $matched_term ? oksung_t( $matched_term->name ) : '',
-			'title'         => oksung_t( $h['label'] ),
-			'copy'          => get_the_excerpt( $h['part_id'] ) ?: ( $matched_term ? oksung_t( $matched_term->name ) : '' ),
+			'title'         => $matched_term ? oksung_t( $matched_term->name ) : oksung_t( $h['label'] ),
+			'copy'          => oksung_t( oksung_showroom_slot_copy( $slot ) ),
 			'count'         => $matched_term ? (int) $matched_term->count : 0,
 			'url'           => wp_make_link_relative( get_permalink( $h['part_id'] ) ),
 		];
@@ -60,8 +73,8 @@ if ( ! $active_hotspots ) {
 $hotspot_defs = [
 	[
 		'slot'          => 'hotspot-handle',
-		'position'      => '0m .42m .22m',
-		'normal'        => '0m 0m 1m',
+		'position'     => $slot_defs[ 'handle' ]['position'],
+		'normal'       => $slot_defs[ 'handle' ]['normal'],
 		'slugs'         => [ 'wh-1', 'webbing-handle', 'handle' ],
 		'default_title' => '웨빙 핸들',
 		'default_copy'  => '가방 상단의 운반용 핸들과 보강 웨빙',
@@ -69,8 +82,8 @@ $hotspot_defs = [
 	],
 	[
 		'slot'          => 'hotspot-zipper',
-		'position'      => '0m .08m .41m',
-		'normal'        => '0m 0m 1m',
+		'position'     => $slot_defs[ 'zipper' ]['position'],
+		'normal'       => $slot_defs[ 'zipper' ]['normal'],
 		'slugs'         => [ 'zp', 'zipper-pull', 'zipper' ],
 		'default_title' => '지퍼 풀러',
 		'default_copy'  => '메인 수납부와 전면 포켓을 여닫는 지퍼 풀러',
@@ -78,8 +91,8 @@ $hotspot_defs = [
 	],
 	[
 		'slot'          => 'hotspot-buckle',
-		'position'      => '-.43m -.02m .12m',
-		'normal'        => '-.7m 0m .7m',
+		'position'     => $slot_defs[ 'buckle' ]['position'],
+		'normal'       => $slot_defs[ 'buckle' ]['normal'],
 		'slugs'         => [ 'buckle-1', 'buckle' ],
 		'default_title' => '버클',
 		'default_copy'  => '숄더 및 체스트 스트랩을 고정하는 퀵 버클',
@@ -87,27 +100,27 @@ $hotspot_defs = [
 	],
 	[
 		'slot'          => 'hotspot-ring',
-		'position'      => '.43m -.03m .12m',
-		'normal'        => '.7m 0m .7m',
-		'slugs'         => [ 'ring-1', 'ring', 'strap', 'stud' ],
+		'position'     => $slot_defs[ 'ring' ]['position'],
+		'normal'       => $slot_defs[ 'ring' ]['normal'],
+		'slugs'         => [ 'ring-1', 'ring' ],
 		'default_title' => '링 / 연결 부속',
 		'default_copy'  => '스트랩과 액세서리를 연결하는 D형·O형 링',
 		'badge'         => '04 / RING',
 	],
 	[
 		'slot'          => 'hotspot-hook',
-		'position'      => '-.28m -.27m .29m',
-		'normal'        => '0m 0m 1m',
-		'slugs'         => [ 'key-hook-1', 'key-hook', 'basket', 'hook' ],
+		'position'     => $slot_defs[ 'hook' ]['position'],
+		'normal'       => $slot_defs[ 'hook' ]['normal'],
+		'slugs'         => [ 'key-hook-1', 'key-hook' ],
 		'default_title' => '키 후크',
 		'default_copy'  => '소형 파우치와 키 액세서리를 고정하는 후크',
 		'badge'         => '05 / KEY HOOK',
 	],
 	[
 		'slot'          => 'hotspot-frame',
-		'position'      => '.18m .19m .22m',
-		'normal'        => '0m 0m 1m',
-		'slugs'         => [ 'frame-sheet-1', 'frame-sheet', 'inner', 'frame' ],
+		'position'     => $slot_defs[ 'frame' ]['position'],
+		'normal'       => $slot_defs[ 'frame' ]['normal'],
+		'slugs'         => [ 'frame-sheet-1', 'frame-sheet' ],
 		'default_title' => '프레임 시트',
 		'default_copy'  => '등판의 형태와 하중 분산을 담당하는 내부 구조재',
 		'badge'         => '06 / FRAME',
@@ -132,24 +145,12 @@ foreach ( $hotspot_defs as $def ) {
 			'category_slug' => $matched_term->slug,
 			'category_name' => oksung_t( $matched_term->name ),
 			'title'         => oksung_t( $matched_term->name ),
-			'copy'          => oksung_t( $def['default_copy'] ),
+			'copy'          => oksung_t( oksung_showroom_slot_copy( substr( $def['slot'], 8 ) ) ),
 			'count'         => (int) $matched_term->count,
 			'url'           => ( $link = get_term_link( $matched_term ) ) && ! is_wp_error( $link ) ? wp_make_link_relative( $link ) : '',
 		];
 	}
 }
-}
-
-// 기본 활성화 핫스팟: zipper 우선, 없으면 첫 번째
-$initial_hotspot = null;
-if ( ! empty( $active_hotspots ) ) {
-	$initial_hotspot = $active_hotspots[0];
-	foreach ( $active_hotspots as $ah ) {
-		if ( $ah['slot'] === 'hotspot-zipper' ) {
-			$initial_hotspot = $ah;
-			break;
-		}
-	}
 }
 
 // 2. 전체 부품 데이터 조회
@@ -320,6 +321,18 @@ foreach ( $active_hotspots as $i => $ah ) {
 	$active_hotspots[ $i ]['count'] = $count_by_slug[ $ah['category_slug'] ] ?? 0;
 }
 
+// 기본 활성화 핫스팟: zipper 우선, 없으면 첫 번째
+$initial_hotspot = null;
+if ( ! empty( $active_hotspots ) ) {
+	$initial_hotspot = $active_hotspots[0];
+	foreach ( $active_hotspots as $ah ) {
+		if ( $ah['slot'] === 'hotspot-zipper' ) {
+			$initial_hotspot = $ah;
+			break;
+		}
+	}
+}
+
 // 3. 사이드바 카테고리 구성 (부모 있으면 그룹 라벨로)
 $all_terms = get_terms( [
 	'taxonomy'   => 'part_type',
@@ -386,6 +399,7 @@ if ( ! is_wp_error( $all_terms ) ) {
 }
 
 	$payload = [
+		'schema_version'    => 2,
 		'active_hotspots'   => $active_hotspots,
 		'initial_hotspot'   => $initial_hotspot,
 		'products'          => $products,

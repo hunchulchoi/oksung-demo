@@ -41,9 +41,13 @@ document.addEventListener('DOMContentLoaded', () => {
 	let selectedCategory = 'all';
 	let selectedHotspot = '';
 	let lastFocusedCard = null;
+	let selectedSlot = '';
+	let selectedSource = null;
 
 	const $ = (s) => document.querySelector(s);
 	const $$ = (s) => [...document.querySelectorAll(s)];
+	const partsPanel = $('#partsPanel') && window.OksungPartsPanel
+		? window.OksungPartsPanel.create($('#partsPanel'), { products, inquiryUrl, t }) : null;
 
 	// Check if reduced motion is requested
 	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,6 +57,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	const activeDot = $('.oksung-showroom .part-dot.active') || templateDot || $('.oksung-showroom .part-dot');
 	if (activeDot) {
 		selectedHotspot = activeDot.dataset.category || '';
+		selectedSlot = activeDot.dataset.slot || '';
+		selectedSource = activeDot;
 	}
 
 	function renderCategories() {
@@ -246,7 +252,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	function chooseHotspot(button, opts) {
-		selectedHotspot = button.dataset.category;
+		selectedHotspot = button.dataset.category || '';
+		selectedSlot = button.dataset.slot || '';
+		selectedSource = button;
 		const viewer = $('.bag-model');
 		if (viewer && !(opts && opts.keepRotation)) {
 			viewer.autoRotate = false;
@@ -255,11 +263,12 @@ document.addEventListener('DOMContentLoaded', () => {
 			focusCamera(button);
 		}
 		$$('.part-dot').forEach((dot) => {
-			dot.classList.toggle('active', dot === button);
-			dot.setAttribute('aria-pressed', dot === button ? 'true' : 'false');
+			const on = dot === button || (selectedSlot && dot.dataset.slot === selectedSlot);
+			dot.classList.toggle('active', Boolean(on));
+			dot.setAttribute('aria-pressed', on ? 'true' : 'false');
 		});
 		$$('#hotspotList .hotspot-item').forEach((item) => {
-			const on = item.dataset.category === selectedHotspot;
+			const on = item === button || (selectedSlot && item.dataset.slot === selectedSlot);
 			item.classList.toggle('active', on);
 			item.setAttribute('aria-pressed', on ? 'true' : 'false');
 		});
@@ -275,6 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const url = button.dataset.url || '';
 			detailEl.hidden = !url;
 			if (url) detailEl.href = url;
+			else detailEl.removeAttribute('href');
 		}
 
 		const cat = categories.find((c) => c.id === selectedHotspot);
@@ -282,6 +292,12 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (findBtn) {
 			findBtn.textContent = t('viewFmt', '%1$s %2$d개 보기', button.dataset.title || t('thisPart', '해당 부품'), count);
 		}
+	}
+
+	function openSelectedParts(source) {
+		if (!partsPanel) return moveToProducts(selectedHotspot || 'all');
+		const cat = categories.find(c => c.id === selectedHotspot);
+		partsPanel.open({ category: selectedHotspot, title: cat?.label || selectedSource?.dataset.title || '', copy: selectedSource?.dataset.copy || '' }, source);
 	}
 
 	function moveToProducts(categorySlug) {
@@ -418,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	const findBtn = $('#findProducts');
 	if (findBtn) {
-		findBtn.onclick = () => moveToProducts(selectedHotspot || 'all');
+		findBtn.onclick = () => openSelectedParts(findBtn);
 	}
 
 	const browseAllBtn = $('#browseAll');
@@ -536,35 +552,13 @@ document.addEventListener('DOMContentLoaded', () => {
 		hotspots.forEach((hs) => {
 			hs.onclick = (e) => {
 				const catSlug = hs.dataset.category || '';
-				const title = hs.dataset.title || hs.getAttribute('aria-label') || '';
 
-				// Direct 1:1 match by category slug, fallback to exact label match
-				let matchedCat = catSlug ? categories.find((c) => c.id === catSlug) : null;
-				if (!matchedCat && title) {
-					matchedCat = categories.find((c) => c.label.trim().toLowerCase() === title.trim().toLowerCase());
-				}
-
-				if (matchedCat) {
-					e.preventDefault();
-					selectedHotspot = matchedCat.id;
-					moveToProducts(matchedCat.id);
-
-					const titleEl = $('#hotspotTitle');
-					const copyEl = $('#hotspotCopy');
-					const findBtn = $('#findProducts');
-					const detailEl = $('#hotspotDetail');
-					if (titleEl) titleEl.textContent = matchedCat.label;
-					if (copyEl) copyEl.textContent = t('exploreFmt', '%s 컬렉션을 탐색합니다.', matchedCat.label);
-					if (findBtn) {
-						findBtn.textContent = t('viewFmt', '%1$s %2$d개 보기', matchedCat.label, matchedCat.count);
-					}
-					if (detailEl && hs.href) {
-						detailEl.hidden = false;
-						detailEl.href = hs.href;
-					}
-
-					hotspots.forEach((other) => other.classList.toggle('is-active', other === hs));
-				}
+				if (!partsPanel || !catSlug) return; // Keep the ordinary link without panel support.
+				e.preventDefault();
+				hs.dataset.url = hs.href;
+				chooseHotspot(hs);
+				hotspots.forEach(other => other.classList.toggle('is-active', other === hs));
+				openSelectedParts(hs);
 			};
 		});
 	}
@@ -632,12 +626,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 			// Bind 3D hotspot events
 			mount.querySelectorAll('.part-dot').forEach((dot) => {
-				dot.onclick = () => chooseHotspot(dot);
+				dot.onclick = () => { chooseHotspot(dot); openSelectedParts(dot); };
 			});
 
 			const activeDot = mount.querySelector('.part-dot.active') || mount.querySelector('.part-dot');
 			if (activeDot) {
 				selectedHotspot = activeDot.dataset.category || '';
+				selectedSlot = activeDot.dataset.slot || '';
+				selectedSource = activeDot;
 			}
 		} catch (e) {
 			console.warn('Failed to initialize 3D model:', e);
@@ -647,35 +643,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	if ($('#modelMount')) initModel();
 
-	// 핫스팟 목록 클릭 → 해당 마커 선택
-	let tourPausedUntil = 0;
-	const pauseTour = () => { tourPausedUntil = Date.now() + 15000; };
-	$$('#hotspotList .hotspot-item').forEach((item) => {
+	// A list item works before model load and in 2D mode; identity is the slot, not category.
+	$$('#hotspotList .hotspot-item').forEach(item => {
 		item.addEventListener('click', () => {
-			pauseTour();
-			const dot = $(`#modelMount .part-dot[data-category="${item.dataset.category}"]`);
-			const fb = $(`.oksung-bag-map .oksung-hotspot[data-category="${item.dataset.category}"]`);
-			if (dot) {
-				chooseHotspot(dot, { focus: true });
-			} else if (fb) {
-				fb.click();
-			}
+			chooseHotspot(item);
+			const dot = $$('#modelMount .part-dot').find(dot => dot.dataset.slot === item.dataset.slot);
+			if (dot) focusCamera(dot);
+			openSelectedParts(item);
 		});
 	});
-
-	// 자동 투어: 마커를 순서대로 순회 (reduced-motion이면 비활성)
-	if (!prefersReducedMotion) {
-		let tourIdx = -1;
-		const stage = $('.showroom-stage');
-		if (stage) stage.addEventListener('pointerdown', pauseTour);
-		setInterval(() => {
-			if (document.hidden || Date.now() < tourPausedUntil) return;
-			const dots = $$('#modelMount .part-dot');
-			if (dots.length < 2) return;
-			tourIdx = (tourIdx + 1) % dots.length;
-			chooseHotspot(dots[tourIdx], { focus: true });
-		}, 3500);
-	}
 
 	// Global error safety net for WebGL / model-viewer unhandled errors & promise rejections
 	const mvAlive = () => {
