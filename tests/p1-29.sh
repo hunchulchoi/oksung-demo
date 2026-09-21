@@ -30,7 +30,7 @@ if [ "$SKIP_SUBMIT" != "1" ]; then
       -F "your-message=P1-29 inquiry regression test" \
       -F "part-name=${PART_SLUG}" \
       -F "_wpcf7_unit_tag=wpcf7-f${FORM_ID}-o1" 2>/dev/null || true)
-    check "CF7 테스트 제출이 처리됨" "printf '%s' \"\$RESPONSE\" | grep -Eq '\"status\":\"mail_sent\"|\"status\":\"validation_failed\"'"
+    check "CF7 테스트 제출과 메일 발송이 성공함" "printf '%s' \"\$RESPONSE\" | grep -q '\"status\":\"mail_sent\"'"
   fi
 fi
 

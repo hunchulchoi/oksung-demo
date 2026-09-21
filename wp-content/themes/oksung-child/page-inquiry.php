@@ -30,6 +30,7 @@ if ( function_exists( 'pll_current_language' ) ) {
 		$form_id = $lang_forms[ $lang ];
 	}
 }
+$form_id = absint( $form_id );
 ?>
 
 <main id="primary" class="site-main oksung-inquiry-page">
