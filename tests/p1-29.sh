@@ -19,7 +19,12 @@ printf '%s' "$INQUIRY" | grep -q 'wpcf7-form'; result "CF7 폼이 렌더링됨" 
 printf '%s' "$INQUIRY" | grep -Eq "name=['\"]part-name['\"][^>]*value=['\"]${PART_SLUG}['\"]|value=['\"]${PART_SLUG}['\"][^>]*name=['\"]part-name['\"]"; result "part query가 폼에 prefill됨" "$?"
 printf '%s' "$INQUIRY" | grep -Eq 'id="oksung-inquiry-toast"[^>]*role="status"[^>]*aria-live="polite"'; result "접근 가능한 demo toast가 렌더링됨" "$?"
 
-FRONT_JS=$(curl -fsSL "${BASE_URL}/wp-content/themes/oksung-child/assets/front.js" 2>/dev/null || true)
+FRONT_JS_URL=$(printf '%s' "$INQUIRY" | sed -nE "s/.*<script[^>]+src=['\"]([^'\"]*\/assets\/front\.js[^'\"]*)['\"].*/\1/p" | head -n 1 | sed 's/&#038;/\&/g')
+case "$FRONT_JS_URL" in
+  http://*|https://*) ;;
+  /*) FRONT_JS_URL="${BASE_URL}${FRONT_JS_URL}" ;;
+esac
+FRONT_JS=$(curl -fsSL "$FRONT_JS_URL" 2>/dev/null || true)
 printf '%s' "$FRONT_JS" | grep -q 'event.preventDefault()'; result "문의 submit 기본 동작을 차단함" "$?"
 printf '%s' "$FRONT_JS" | grep -q '현재 데모 버전으로 실제 문의 메일은 발송되지 않습니다.'; result "demo 미발송 안내 문구가 포함됨" "$?"
 
