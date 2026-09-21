@@ -26,7 +26,7 @@ get_header();
 			<nav class="oksung-breadcrumb" aria-label="breadcrumb">
 				<ol>
 					<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( oksung_t( '홈' ) ); ?></a></li>
-					<li><a href="<?php echo esc_url( home_url( '/products/' ) ); ?>"><?php echo esc_html( oksung_t( '부품 카탈로그' ) ); ?></a></li>
+					<li><a href="<?php echo esc_url( oksung_page_url( 'products' ) ); ?>"><?php echo esc_html( oksung_t( '부품 카탈로그' ) ); ?></a></li>
 					<?php if ( $term ) : ?>
 						<li><a href="<?php echo esc_url( get_term_link( $term ) ); ?>"><?php echo esc_html( $term->name ); ?></a></li>
 					<?php endif; ?>
@@ -94,7 +94,7 @@ get_header();
 
 					<!-- CTA Action -->
 					<div class="oksung-part-action">
-						<a class="oksung-inquiry-cta" href="<?php echo esc_url( home_url( '/inquiry/?part=' . $slug ) ); ?>">
+						<a class="oksung-inquiry-cta" href="<?php echo esc_url( add_query_arg( 'part', $slug, oksung_page_url( 'inquiry' ) ) ); ?>">
 							<?php echo esc_html( $cta ); ?>
 						</a>
 					</div>

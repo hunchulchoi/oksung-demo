@@ -398,6 +398,6 @@ if ( ! is_wp_error( $all_terms ) ) {
 	}
 
 	$payload['hidden_type_ids'] = $hidden_type_ids;
-	$payload['inquiry_url']     = wp_make_link_relative( home_url( '/inquiry/' ) );
+	$payload['inquiry_url']     = oksung_page_url( 'inquiry' );
 	return $payload;
 }

@@ -255,7 +255,7 @@ $company_asset_dir = $theme_uri . '/assets/company';
 				<?php echo esc_html( oksung_t( '50년 제조 노하우와 396개 이상의 자체 규격 금형 라이브러리, 초정밀 5축 CNC 가공 인프라로 고객사의 프로젝트에 최적화된 맞춤형 솔루션을 제공합니다.' ) ); ?>
 			</p>
 			<div class="oksung-about-cta-action">
-				<a href="<?php echo esc_url( home_url( '/inquiry/' ) ); ?>" class="oksung-cta-btn">
+				<a href="<?php echo esc_url( oksung_page_url( 'inquiry' ) ); ?>" class="oksung-cta-btn">
 					<?php echo esc_html( oksung_t( '제작·견적 문의하기' ) ); ?>
 					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<line x1="5" y1="12" x2="19" y2="12"></line>

@@ -64,6 +64,22 @@ add_action( 'init', function () {
 	}
 } );
 
+// ko 페이지 slug → 현재 언어 번역 페이지의 상대 URL (Polylang 연결 기준).
+// 번역 없으면 ko 페이지, Polylang 없으면 /{slug}/ 폴백.
+function oksung_page_url( $slug ) {
+	$page = get_page_by_path( trim( $slug, '/' ), OBJECT, 'page' );
+	if ( ! $page ) {
+		return '/' . trim( $slug, '/' ) . '/';
+	}
+	if ( function_exists( 'pll_get_post' ) && function_exists( 'pll_current_language' ) ) {
+		$tid = pll_get_post( $page->ID, pll_current_language( 'slug' ) );
+		if ( $tid ) {
+			return wp_make_link_relative( get_permalink( $tid ) );
+		}
+	}
+	return wp_make_link_relative( get_permalink( $page->ID ) );
+}
+
 // 각 언어별 현재 페이지 번역 URL 매핑 함수
 function oksung_get_language_switcher_urls() {
 	if ( ! function_exists( 'pll_languages_list' ) ) {

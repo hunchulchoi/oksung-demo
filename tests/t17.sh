@@ -29,6 +29,12 @@ check "en chrome 翻訳"                "curl -sf http://localhost:8091/en/ | gr
 check "언어 전환 링크 존재"            "curl -s http://localhost:8091/ | grep -q 'lang-item\|/en/'"
 check "ko inquiry ?part= 프리필 유지" \
   "curl -s 'http://localhost:8091/inquiry/?part=abc-123' | grep -q 'abc-123'"
+check "en 문의 CTA → en 페이지" \
+  "curl -s http://localhost:8091/en/ | grep -q 'oksung-inquiry-cta\" href=\"/en/inquiry-en/\"'"
+check "ja 문의 CTA → ja 페이지" \
+  "curl -s http://localhost:8091/ja/ | grep -q 'oksung-inquiry-cta\" href=\"/ja/inquiry-ja/\"'"
+check "zh-cn 문의 CTA → zh-cn 페이지" \
+  "curl -s http://localhost:8091/zh-cn/ | grep -q 'oksung-inquiry-cta\" href=\"/zh-cn/inquiry-zh-cn/\"'"
 check "spec 데이터 ko 원문 유지" \
   "$WP eval '\$ok=0; foreach(get_posts([\"post_type\"=>\"part\",\"posts_per_page\"=>50,\"fields\"=>\"ids\"]) as \$id){ \$s=oksung_part_specs(\$id); if(\$s && preg_match(\"/[가-힣]/\",\$s[0][\"key\"])){ \$ok=1; break; } } exit(\$ok?0:1);'"
 

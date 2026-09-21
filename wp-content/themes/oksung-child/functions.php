@@ -122,7 +122,7 @@ add_filter( 'generate_copyright', function ( $copyright ) {
 	$notice = sprintf(
 		'<p class="oksung-footer-notice">%s <a href="%s">%s</a></p>',
 		esc_html( oksung_t( '본 사이트는 가방 부품 인터랙티브 쇼룸 데모입니다.' ) ),
-		esc_url( home_url( '/inquiry/' ) ),
+		esc_url( oksung_page_url( 'inquiry' ) ),
 		esc_html( oksung_t( '부품 문의' ) )
 	);
 	return $copyright . $notice;
