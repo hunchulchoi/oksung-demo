@@ -1678,6 +1678,13 @@ html.no-webgl .oksung-showroom .model-badge {
 		display: flex;
 		gap: 7px;
 		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		/* 스와이프 가능 표시 — 우측 페이드 */
+		-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent);
+		mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent);
+	}
+	.oksung-showroom .sidebar .category {
+		scroll-snap-align: start;
 	}
 	.oksung-showroom .side-label,
 	.oksung-showroom .group-divider {
