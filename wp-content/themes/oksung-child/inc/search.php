@@ -57,6 +57,15 @@ add_action( 'pre_get_posts', function ( $q ) {
 		return;
 	}
 	$q->set( 'post_type', [ 'part' ] );
+	// part는 비번역 CPT — Polylang이 이미 주입한 language tax 절은 언어 term 없는
+	// part를 전부 제외하므로 걷어내고, 명시적으로 전 언어 검색.
+	$q->set( 'lang', '' );
+	$tax = $q->get( 'tax_query' );
+	if ( is_array( $tax ) ) {
+		$q->set( 'tax_query', array_values( array_filter( $tax, function ( $c ) {
+			return ( $c['taxonomy'] ?? '' ) !== 'language';
+		} ) ) );
+	}
 	$hidden = oksung_hidden_part_type_ids();
 	if ( $hidden ) {
 		$q->set( 'tax_query', [ [
@@ -68,6 +77,43 @@ add_action( 'pre_get_posts', function ( $q ) {
 		] ] );
 	}
 } );
+
+// 네이티브 폴백 한계 보완 — part_type 유형명 + specs 메타도 검색 대상에 포함.
+// (Relevanssi 없는 배포 환경에서도 "버클"/재질 검색이 동작하도록)
+add_filter( 'posts_join', function ( $join, $q ) {
+	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() || function_exists( 'relevanssi_do_query' ) ) {
+		return $join;
+	}
+	global $wpdb;
+	return $join . " LEFT JOIN {$wpdb->term_relationships} oks_tr ON {$wpdb->posts}.ID = oks_tr.object_id"
+		. " LEFT JOIN {$wpdb->term_taxonomy} oks_tt ON oks_tr.term_taxonomy_id = oks_tt.term_taxonomy_id AND oks_tt.taxonomy = 'part_type'"
+		. " LEFT JOIN {$wpdb->terms} oks_t ON oks_tt.term_id = oks_t.term_id"
+		. " LEFT JOIN {$wpdb->postmeta} oks_pm ON {$wpdb->posts}.ID = oks_pm.post_id AND oks_pm.meta_key = 'specs'";
+}, 10, 2 );
+
+add_filter( 'posts_where', function ( $where, $q ) {
+	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() || function_exists( 'relevanssi_do_query' ) ) {
+		return $where;
+	}
+	$s = $q->get( 's' );
+	if ( '' === $s ) {
+		return $where;
+	}
+	global $wpdb;
+	// $where는 " AND ..." 형태로 끝나므로, OR 분기는 최상위 결합이 되어
+	// (기존 조건 전체) OR (part+publish+매칭) 구조가 됨.
+	// OR 분기에도 숨김 유형 제외를 걸어 우회 차단 (part_type 미지정 part는 통과).
+	$like   = '%' . $wpdb->esc_like( $s ) . '%';
+	$hidden = oksung_hidden_part_type_ids();
+	$not_hidden = '1=1';
+	if ( $hidden ) {
+		$not_hidden = '( oks_tt.term_id IS NULL OR oks_tt.term_id NOT IN ('
+			. implode( ',', array_map( 'intval', $hidden ) ) . ') )';
+	}
+	return $where . " OR ( {$wpdb->posts}.post_type = 'part' AND {$wpdb->posts}.post_status = 'publish' AND $not_hidden AND ( "
+		. $wpdb->prepare( "oks_t.name LIKE %s OR oks_pm.meta_value LIKE %s", $like, $like )
+		. ' ) )';
+}, 10, 2 );
 
 // 헤더(primary 메뉴)에 검색 폼 추가
 add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
