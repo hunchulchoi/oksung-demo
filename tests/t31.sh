@@ -15,6 +15,8 @@ check "구 도메인 oksung-demo 라우팅 제거" \
   "! grep -q 'oksung-demo.devfor.link' docker-compose.yml docs/T25-traefik-sablier-portainer.md"
 check "WordPress 운영 환경 기본값" \
   "grep -q 'WP_ENVIRONMENT_TYPE:-production' docker-compose.yml"
+check "프록시 원본 Host를 WordPress 사이트 URL에 사용" \
+  "grep -q 'HTTP_X_FORWARDED_HOST' docker-compose.yml"
 check "S3 공개 URL HTTPS 기본값" \
   "grep -q 'S3_PUBLIC_URL:-https://s3.devfor.link' docker-compose.yml"
 check "WordPress 상대경로 테마 bind mount 제거" \
