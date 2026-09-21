@@ -28,7 +28,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		'oksung-front',
 		get_stylesheet_directory_uri() . '/assets/front.js',
 		[],
-		wp_get_theme()->get( 'Version' ),
+		wp_get_theme()->get( 'Version' ) . '.' . filemtime( get_stylesheet_directory() . '/assets/front.js' ),
 		true
 	);
 	if ( is_front_page() || is_page_template( 'page-products.php' ) ) {

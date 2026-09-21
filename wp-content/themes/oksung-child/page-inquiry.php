@@ -165,6 +165,7 @@ $form_id = absint( $form_id );
 					}
 					?>
 				</div>
+				<div id="oksung-inquiry-toast" class="oksung-inquiry-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 			</section>
 		</div>
 
