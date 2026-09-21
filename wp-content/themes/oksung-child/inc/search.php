@@ -50,16 +50,24 @@ add_filter( 'relevanssi_custom_field_value', function ( $value, $field, $post_id
 	return $out;
 }, 10, 3 );
 
-// 검색은 part만 + 숨김 유형 제외. Relevanssi 없으면 네이티브 LIKE 폴백
-// (배포 환경에 플러그인 미설치일 수 있음 — 결과 0건 강제는 최악의 UX)
+// Polylang은 parse_query priority 6에서 현재 언어 taxonomy를 주입한다.
+// 언어 term이 없는 part도 검색되도록 그보다 먼저 전 언어 검색을 명시한다.
+add_action( 'parse_query', function ( $q ) {
+	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() ) {
+		return;
+	}
+	$q->set( 'post_type', [ 'part' ] );
+	$q->set( 'lang', '' );
+}, 5 );
+
+// 검색은 part만 + 숨김 유형 제외. Relevanssi 없으면 네이티브 LIKE 폴백.
 add_action( 'pre_get_posts', function ( $q ) {
 	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() ) {
 		return;
 	}
 	$q->set( 'post_type', [ 'part' ] );
-	// part는 비번역 CPT — Polylang이 이미 주입한 language tax 절은 언어 term 없는
-	// part를 전부 제외하므로 걷어내고, 명시적으로 전 언어 검색.
 	$q->set( 'lang', '' );
+	// 다른 플러그인이 먼저 추가한 language 절도 방어적으로 제거한다.
 	$tax = $q->get( 'tax_query' );
 	if ( is_array( $tax ) ) {
 		$q->set( 'tax_query', array_values( array_filter( $tax, function ( $c ) {
@@ -95,32 +103,44 @@ add_filter( 'posts_join', function ( $join, $q ) {
 		. " LEFT JOIN {$wpdb->postmeta} oks_pm ON {$wpdb->posts}.ID = oks_pm.post_id AND oks_pm.meta_key = 'specs'";
 }, 10, 2 );
 
-add_filter( 'posts_where', function ( $where, $q ) {
+add_filter( 'posts_search', function ( $search, $q ) {
 	if ( is_admin() || ! $q->is_search() || function_exists( 'relevanssi_do_query' ) ) {
-		return $where;
+		return $search;
 	}
 	$pt = $q->get( 'post_type' );
 	if ( $pt !== 'part' && $pt !== [ 'part' ] ) {
-		return $where;
+		return $search;
 	}
-	$s = $q->get( 's' );
-	if ( '' === $s ) {
-		return $where;
+	$terms = $q->get( 'search_terms' );
+	if ( ! is_array( $terms ) || ! $terms ) {
+		$terms = [ trim( (string) $q->get( 's' ) ) ];
 	}
 	global $wpdb;
-	// $where는 " AND ..." 형태로 끝나므로, OR 분기는 최상위 결합이 되어
-	// (기존 조건 전체) OR (part+publish+매칭) 구조가 됨.
-	// OR 분기에도 숨김 유형 제외를 걸어 우회 차단 (part_type 미지정 part는 통과).
-	$like   = '%' . $wpdb->esc_like( $s ) . '%';
-	$hidden = oksung_hidden_part_type_ids();
-	$not_hidden = '1=1';
-	if ( $hidden ) {
-		$not_hidden = '( oks_tt.term_id IS NULL OR oks_tt.term_id NOT IN ('
-			. implode( ',', array_map( 'intval', $hidden ) ) . ') )';
+	$groups = [];
+	foreach ( array_filter( $terms, 'strlen' ) as $term ) {
+		$like = '%' . $wpdb->esc_like( $term ) . '%';
+		$groups[] = $wpdb->prepare(
+			"({$wpdb->posts}.post_title LIKE %s OR {$wpdb->posts}.post_excerpt LIKE %s OR {$wpdb->posts}.post_content LIKE %s OR oks_t.name LIKE %s OR oks_pm.meta_value LIKE %s)",
+			$like,
+			$like,
+			$like,
+			$like,
+			$like
+		);
 	}
-	return $where . " OR ( {$wpdb->posts}.post_type = 'part' AND {$wpdb->posts}.post_status = 'publish' AND $not_hidden AND ( "
-		. $wpdb->prepare( "oks_t.name LIKE %s OR oks_pm.meta_value LIKE %s", $like, $like )
-		. ' ) )';
+	if ( ! $groups ) {
+		return $search;
+	}
+	$password = is_user_logged_in() ? '' : " AND ({$wpdb->posts}.post_password = '')";
+	return ' AND (' . implode( ' AND ', $groups ) . ')' . $password;
+}, 10, 2 );
+
+add_filter( 'posts_distinct', function ( $distinct, $q ) {
+	if ( is_admin() || ! $q->is_search() || function_exists( 'relevanssi_do_query' ) ) {
+		return $distinct;
+	}
+	$pt = $q->get( 'post_type' );
+	return ( $pt === 'part' || $pt === [ 'part' ] ) ? 'DISTINCT' : $distinct;
 }, 10, 2 );
 
 // 헤더(primary 메뉴)에 검색 폼 추가
@@ -149,6 +169,7 @@ add_action( 'rest_api_init', function () {
 				'post_type'      => 'part',
 				'post_status'    => 'publish',
 				'posts_per_page' => 8,
+				'lang'           => '',
 			];
 			if ( function_exists( 'relevanssi_do_query' ) ) {
 				$args['relevanssi'] = true;
@@ -196,9 +217,9 @@ add_action( 'wp_enqueue_scripts', function () {
 	);
 }, 30 );
 
-// Relevanssi 미설치/비활성 → 관리자 경고 (조용한 폴백 금지)
+// Relevanssi 미설치/비활성 → 네이티브 검색 폴백 상태 안내.
 add_action( 'admin_notices', function () {
 	if ( ! function_exists( 'relevanssi_do_query' ) ) {
-		echo '<div class="notice notice-error"><p>Relevanssi 플러그인이 비활성 상태입니다 — 부품 검색이 동작하지 않습니다. 활성화 후 「Rebuild index」를 실행하세요.</p></div>';
+		echo '<div class="notice notice-warning"><p>Relevanssi 플러그인이 비활성 상태입니다 — 부품명·본문은 WordPress 기본 검색으로 제공되며, 사양·유형명 검색을 사용하려면 플러그인 활성화 후 「Rebuild index」를 실행하세요.</p></div>';
 	}
 } );

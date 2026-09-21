@@ -5,7 +5,7 @@
 - **헤더 폼**: `wp_nav_menu_items` 필터 — primary 메뉴 끝에 `get_search_form()` li 추가 (`oksung-search-item`). 라벨은 시각 숨김(스크린리더 유지).
 - **REST**: `GET /wp-json/oksung/v1/search-parts?q=…` → `[{id,title,type[],thumb,url}]` 최대 8건.
   - publish `part`만, 숨김 `part_type` `NOT IN` 제외.
-  - Relevanssi 비활성 시 `[]` 반환 (조용한 네이티브 폴백 없음 — 관리자 경고는 T18 admin_notices).
+  - Relevanssi 비활성 시 제목·본문·사양·유형명 검색으로 폴백하며, `lang=''`로 Polylang 언어 term 없는 part도 포함.
 - **`assets/search.js`**: 모든 `.oksung-search input`에 부착. 200ms debounce → fetch → 드롭다운.
   - 썸네일 44px + 제목(매치 `<mark>` 하이라이트) + 유형 배지.
   - a11y: `aria-autocomplete=list`, `aria-expanded`, `role=listbox/option`, `aria-activedescendant`, ArrowUp/Down/Enter/Esc, blur 시 닫기.

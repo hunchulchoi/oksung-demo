@@ -2,7 +2,7 @@
 
 ## 구성
 
-- **플러그인**: Relevanssi (free) — 필수 의존. 미설치/비활성 시 `admin_notices`로 명시적 경고. 네이티브 검색 조용한 폴백 없음.
+- **플러그인**: Relevanssi (free) — 선택 의존. 활성 시 인덱스 검색, 미설치/비활성 시 제목·본문·사양·유형명 SQL 검색으로 폴백하고 `admin_notices`로 상태를 안내.
 - **`inc/search.php`**:
   - `init` — 최초 1회(`oksung_search_configured` 플래그) 인덱스 설정:
     - `relevanssi_index_post_types = [part]` (bag_map 제외)
@@ -10,8 +10,9 @@
     - `relevanssi_index_fields = specs`
     - `relevanssi_min_word_length = 2` — 한글 2글자 토큰(재질/부품 등) 인덱스용
   - `relevanssi_custom_field_value` 필터 — `specs` JSON 메타를 `oksung_part_specs()`로 디코드, `key value` 문자열 배열 반환 (배열 필수 — 문자열 반환 시 Relevanssi가 스킵)
+  - `parse_query` priority 5 — Polylang의 priority 6 언어 필터보다 먼저 `lang=''`을 지정하여 language term 없는 part도 검색
   - `pre_get_posts` — 프론트 메인 검색을 `post_type=part`로 고정 + 숨김 `part_type`(`is_visible=0`) `NOT IN` 제외
-  - `admin_notices` — `relevanssi_do_query()` 없으면 관리자 에러 notice
+  - `admin_notices` — `relevanssi_do_query()` 없으면 네이티브 폴백 및 기능 축소 warning notice
 - **`searchform.php`** — `role=search`, `<label>`+`input[type=search]`+submit 버튼, `get_search_query()`로 검색어 유지. 홈(`front-page.php` search band)과 `taxonomy-part_type.php` 헤더에 배치.
 - **`search.php`** — 결과 `part-card` 그리드 렌더(썸네일·제목·유형·링크), `the_posts_pagination()`, 빈 결과 시 "검색 결과가 없습니다."
 
@@ -44,10 +45,12 @@ docker compose exec -T -u root wpcli wp --allow-root eval 'relevanssi_build_inde
 2. Polylang이 프론트 검색 쿼리에 주입한 `language` tax 절이 언어 term 없는 part를 전부 제외
 
 수정 (`inc/search.php`):
-- `pre_get_posts`: `post_type=part` + `lang=''` + tax_query에서 `language` 절 제거
-- Relevanssi 없으면 네이티브 LIKE 폴백 + `posts_join`/`posts_where`로 part_type
-  유형명·specs 메타 OR 매칭 (숨김 유형 우회 차단 포함)
+- `parse_query` priority 5: Polylang priority 6보다 먼저 `lang=''` 지정
+- `pre_get_posts`: `post_type=part` + tax_query에서 잔여 `language` 절 제거
+- Relevanssi 없으면 `posts_join`/`posts_search`로 제목·본문·part_type 유형명·specs를
+  하나의 괄호 조건으로 검색하고 `posts_distinct`로 JOIN 중복 제거
 - 자동완성 REST(`search-parts`)도 동일 폴백, JOIN 중복 행 ID dedupe
+- `tests/t36.sh`: Relevanssi 미설치 + language term 없는 part의 페이지/REST 검색 회귀 검증
 
 라이브 검증: `?s=WH-01`→1건, `버클`→10건, `TPU`→10건, `PAD`→6건.
 Relevanssi 설치되면 `relevanssi_do_query` 경로로 자동 전환.
