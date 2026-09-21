@@ -21,6 +21,7 @@
 - 제품 카탈로그의 en/ja/zh-cn 번역과 언어별 쇼룸 페이로드 캐시 처리를 복원했다.
 - Polylang 언어 목록이 비어 있거나 `false`인 경우 PHP 경고 없이 처리하고, 캐시 무효화는 알려진 4개 언어를 항상 포함한다.
 - Polylang이 저장한 이전 `localhost:8091` URL은 현재 공개 도메인과 다르면 버리고, 현재 페이지의 공개 도메인 경로로 다시 만든다.
+- Sablier/프록시가 프런트 요청의 `Host`를 내부 `localhost:8091`로 바꾸는 경우에도 `X-Forwarded-Host`의 공개 도메인을 WordPress URL 기준으로 사용한다.
 
 ## 검증
 
