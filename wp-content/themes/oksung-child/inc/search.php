@@ -81,7 +81,11 @@ add_action( 'pre_get_posts', function ( $q ) {
 // 네이티브 폴백 한계 보완 — part_type 유형명 + specs 메타도 검색 대상에 포함.
 // (Relevanssi 없는 배포 환경에서도 "버클"/재질 검색이 동작하도록)
 add_filter( 'posts_join', function ( $join, $q ) {
-	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() || function_exists( 'relevanssi_do_query' ) ) {
+	if ( is_admin() || ! $q->is_search() || function_exists( 'relevanssi_do_query' ) ) {
+		return $join;
+	}
+	$pt = $q->get( 'post_type' );
+	if ( $pt !== 'part' && $pt !== [ 'part' ] ) {
 		return $join;
 	}
 	global $wpdb;
@@ -92,7 +96,11 @@ add_filter( 'posts_join', function ( $join, $q ) {
 }, 10, 2 );
 
 add_filter( 'posts_where', function ( $where, $q ) {
-	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() || function_exists( 'relevanssi_do_query' ) ) {
+	if ( is_admin() || ! $q->is_search() || function_exists( 'relevanssi_do_query' ) ) {
+		return $where;
+	}
+	$pt = $q->get( 'post_type' );
+	if ( $pt !== 'part' && $pt !== [ 'part' ] ) {
 		return $where;
 	}
 	$s = $q->get( 's' );
@@ -155,8 +163,13 @@ add_action( 'rest_api_init', function () {
 					'include_children' => false,
 				] ];
 			}
-			$out = [];
+			$out  = [];
+			$seen = [];
 			foreach ( ( new WP_Query( $args ) )->posts as $p ) {
+				if ( isset( $seen[ $p->ID ] ) ) {
+					continue; // 폴백 JOIN은 중복 행을 만들 수 있음
+				}
+				$seen[ $p->ID ] = true;
 				$types = wp_get_post_terms( $p->ID, 'part_type', [ 'fields' => 'names' ] );
 				$thumb = get_post_thumbnail_id( $p->ID );
 				$src   = $thumb ? wp_get_attachment_image_src( $thumb, 'thumbnail' ) : null;
