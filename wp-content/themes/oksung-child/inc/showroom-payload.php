@@ -48,7 +48,7 @@ if ( $map_id ) {
 			'title'         => oksung_t( $h['label'] ),
 			'copy'          => get_the_excerpt( $h['part_id'] ) ?: ( $matched_term ? oksung_t( $matched_term->name ) : '' ),
 			'count'         => $matched_term ? (int) $matched_term->count : 0,
-			'url'           => get_permalink( $h['part_id'] ),
+			'url'           => wp_make_link_relative( get_permalink( $h['part_id'] ) ),
 		];
 	}
 }
@@ -83,7 +83,7 @@ if ( ! $active_hotspots ) {
 				'title'         => oksung_t( $matched_term->name ),
 				'copy'          => oksung_t( $def['copy'] ),
 				'count'         => (int) $matched_term->count,
-				'url'           => ( $link = get_term_link( $matched_term ) ) && ! is_wp_error( $link ) ? $link : '',
+				'url'           => ( $link = get_term_link( $matched_term ) ) && ! is_wp_error( $link ) ? wp_make_link_relative( $link ) : '',
 			];
 		}
 	}
@@ -251,7 +251,7 @@ if ( $parts_query->have_posts() ) {
 			'color'        => $color,
 			'swatch'       => $swatch_hex,
 			'image'        => $thumb_url,
-			'url'          => get_permalink( $pid ),
+			'url'          => wp_make_link_relative( get_permalink( $pid ) ),
 			'desc'         => $desc,
 			'specs'        => array_map( fn( $sp ) => [ 'key' => ! empty( $sp['key'] ) ? oksung_t( $sp['key'] ) : $sp['key'], 'value' => $sp['value'] ], $raw_specs ),
 		];
@@ -347,6 +347,6 @@ if ( ! is_wp_error( $all_terms ) ) {
 	}
 
 	$payload['hidden_type_ids'] = $hidden_type_ids;
-	$payload['inquiry_url']     = home_url( '/inquiry/' );
+	$payload['inquiry_url']     = wp_make_link_relative( home_url( '/inquiry/' ) );
 	return $payload;
 }

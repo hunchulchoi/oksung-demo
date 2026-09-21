@@ -106,12 +106,13 @@ foreach ( $labels as $lang => $names ) {
 		continue;
 	}
 
-	$urls = [
+	// 메뉴 커스텀 링크는 상대경로로 저장 — 배포 도메인이 바뀌어도 same-origin 유지
+	$urls = array_map( 'wp_make_link_relative', [
 		pll_home_url( $lang ),
 		get_permalink( pll_get_post( get_page_by_path( 'products' )->ID ?? 0, $lang ) ),
 		get_permalink( pll_get_post( get_page_by_path( 'about' )->ID ?? 0, $lang ) ),
 		get_permalink( pll_get_post( get_page_by_path( 'inquiry' )->ID ?? 0, $lang ) ),
-	];
+	] );
 
 	// 기존 항목 제거 후 재생성 (멱등)
 	foreach ( (array) wp_get_nav_menu_items( $menu_id ) as $item ) {
