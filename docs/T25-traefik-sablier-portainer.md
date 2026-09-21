@@ -29,7 +29,9 @@
 
 ### 2.3 Portainer Stack 환경 변수
 * `env_file: .env`를 사용하지 않고, 포테이너 Stack 변수(`WORDPRESS_DB_*`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `S3_*`, `AWS_*` 등)를 치환하여 동작하도록 구성.
-* `WORDPRESS_CONFIG_EXTRA` 내에 `HTTP_X_FORWARDED_PROTO`와 `HTTP_X_FORWARDED_HOST`를 감지해 동적 `WP_HOME`/`WP_SITEURL`을 처리한다. Sablier가 내부 `localhost:8091` Host를 전달해도 공개 도메인 링크를 유지한다.
+* `WORDPRESS_CONFIG_EXTRA`는 `WP_URL`이 있으면 `WP_HOME`/`WP_SITEURL`을 해당 값으로 고정해 내부 헬스체크 Host의 캐시 오염을 차단한다. `WP_URL`이 없을 때만 `HTTP_X_FORWARDED_PROTO`와 `HTTP_X_FORWARDED_HOST` 기반 동적 URL로 폴백한다.
+* 공식 WordPress 이미지는 볼륨에 기존 `wp-config.php`가 있으면 `WORDPRESS_CONFIG_EXTRA`를 다시 반영하지 않는다. 커스텀 엔트리포인트는 DB/URL/config 관련 환경값의 SHA-256 지문을 `/var/www/html/.oksung-wp-config.env.sha256`에 저장하고, 지문이 바뀌거나 최초 도입 시에만 기존 `wp-config.php`를 제거해 공식 엔트리포인트가 재생성하도록 한다. 동일 환경 재시작은 파일과 인증 salt를 유지한다.
+* `wordpress`와 `wpcli` 서비스는 동일한 `WP_URL` 및 `WORDPRESS_CONFIG_EXTRA` YAML anchor를 사용하므로 `wp eval 'echo WP_HOME;'` 검증도 실제 웹 컨테이너와 동일하게 동작한다.
 * demo 문의는 클라이언트 toast와 서버 `wpcf7_skip_mail`로 차단하므로 Mailpit 서비스와 포트 노출은 운영 Compose에서 제거했다.
 
 ## 3. Portainer Git 배포 이미지화 (2026-09-21)
@@ -54,4 +56,5 @@
 ### 3.4 Portainer 주의사항
 * Stack 설정에서 Git pull 후 이미지 재빌드가 수행되도록 `Pull and redeploy`를 사용해야 함.
 * 운영 변수에는 `S3_PUBLIC_URL=https://s3.devfor.link`, `WP_ENVIRONMENT_TYPE=production`을 명시할 것.
+* 운영은 `WP_URL=https://oksung-new.devfor.link`, 개발은 해당 개발 도메인을 `WP_URL`로 지정한다. 이 변경은 재배포 시 지문 차이로 자동 반영되므로 수동 `wp-config.php` 삭제는 필요 없다.
 * Cloudflare가 정적 에셋을 `max-age=14400`(4시간)으로 캐시한다. 테마 `Version`이나 에셋 `ver` 파라미터가 바뀌지 않으면 엣지/브라우저에 최대 4시간 옛 파일이 남을 수 있으니, 배포 후 바로 확인이 필요하면 CF 캐시 퍼지 또는 버전 범프를 사용한다.
