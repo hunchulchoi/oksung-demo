@@ -17,7 +17,9 @@
 - 기존 Portainer 배포 테스트와 라임 색상 테스트의 파일 번호 충돌을 분리했다.
 - `tests/t32.sh`에 헤더 언어 선택기와 쇼룸 로딩 UI 보존 회귀 테스트를 추가했다.
 - 쇼룸 로딩 마크업, 스피너 스타일, 모델 `load` 완료 처리, GLB preload를 복원했다.
+- 모델 엘리먼트 누락 또는 12초 동안 `load`/`error`가 오지 않는 경우 2D 폴백으로 전환한다.
 - 제품 카탈로그의 en/ja/zh-cn 번역과 언어별 쇼룸 페이로드 캐시 처리를 복원했다.
+- Polylang 언어 목록이 비어 있거나 `false`인 경우 PHP 경고 없이 처리하고, 캐시 무효화는 알려진 4개 언어를 항상 포함한다.
 
 ## 검증
 
@@ -25,6 +27,7 @@
 - `node --check wp-content/themes/oksung-child/assets/showroom.js`
 - `docker compose config --quiet`
 - `git diff --check`
+- Cursor/Agy 리뷰에서 확인된 3D 무한 로딩과 Polylang 빈 반환값 위험을 보완했다.
 - 운영 배포 후 홈 HTML에서 `showroom-loading`, `oksung-lang-select`를 재확인한다.
 
 ## 추적

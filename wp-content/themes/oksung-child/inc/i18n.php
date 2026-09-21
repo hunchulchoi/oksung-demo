@@ -79,6 +79,9 @@ function oksung_get_language_switcher_urls() {
 	// 현재 path에서 기존 언어 prefix 제거하여 clean_path 추출
 	$clean_path = $parsed_path;
 	$all_slugs  = pll_languages_list( [ 'fields' => 'slug' ] );
+	if ( ! is_array( $all_slugs ) || empty( $all_slugs ) ) {
+		return [];
+	}
 	foreach ( $all_slugs as $s ) {
 		if ( preg_match( '#^/' . preg_quote( $s, '#' ) . '(/.*)?$#', $clean_path, $matches ) ) {
 			$clean_path = ! empty( $matches[1] ) ? $matches[1] : '/';
@@ -201,4 +204,3 @@ add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
 
 	return $items . $select_html;
 }, 10, 2 );
-

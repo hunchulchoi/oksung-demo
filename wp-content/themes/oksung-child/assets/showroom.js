@@ -553,19 +553,27 @@ document.addEventListener('DOMContentLoaded', () => {
 			mount.appendChild(clone);
 
 			const modelViewer = mount.querySelector('.bag-model');
-			if (modelViewer) {
-				modelViewer.addEventListener('error', (err) => {
-					console.warn('model-viewer failed to load 3D model:', err);
-					showFallback('model-load-error');
-				});
-				modelViewer.addEventListener('load', () => {
-					const loading = $('#showroomLoading');
-					if (loading) loading.style.display = 'none';
-					if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-						modelViewer.autoRotate = false;
-					}
-				});
+			if (!modelViewer) {
+				showFallback('missing-model-viewer');
+				return;
 			}
+
+			const modelLoadTimeout = setTimeout(() => {
+				showFallback('model-load-timeout');
+			}, 12000);
+			modelViewer.addEventListener('error', (err) => {
+				clearTimeout(modelLoadTimeout);
+				console.warn('model-viewer failed to load 3D model:', err);
+				showFallback('model-load-error');
+			});
+			modelViewer.addEventListener('load', () => {
+				clearTimeout(modelLoadTimeout);
+				const loading = $('#showroomLoading');
+				if (loading) loading.style.display = 'none';
+				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					modelViewer.autoRotate = false;
+				}
+			});
 
 			// Hide fallback, show 3D badge
 			if (fallback) {

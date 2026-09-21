@@ -147,11 +147,13 @@ add_filter( 'acf/settings/load_json', function ( $paths ) {
 
 // front-page 쇼룸 페이로드 캐시 무효화 (part/유형 변경 시) — 언어별 키 전부 삭제
 function oksung_flush_showroom_payload() {
-	$langs = function_exists( 'pll_languages_list' ) ? pll_languages_list( [ 'fields' => 'slug' ] ) : [ 'ko' ];
+	$registered_langs = function_exists( 'pll_languages_list' ) ? pll_languages_list( [ 'fields' => 'slug' ] ) : [];
+	$registered_langs = is_array( $registered_langs ) ? $registered_langs : [];
+	$langs            = array_unique( array_merge( [ 'ko', 'en', 'ja', 'zh-cn' ], $registered_langs ) );
 	foreach ( $langs as $l ) {
 		delete_transient( 'oksung_showroom_payload_' . $l );
 	}
-	delete_transient( 'oksung_showroom_payload_ko' );
+	delete_transient( 'oksung_showroom_payload' );
 }
 add_action( 'save_post_part', 'oksung_flush_showroom_payload' );
 add_action( 'deleted_post', 'oksung_flush_showroom_payload' );
