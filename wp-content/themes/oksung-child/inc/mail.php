@@ -33,10 +33,24 @@ add_filter( 'request', function ( $vars ) {
 	return $vars;
 } );
 
-// ?part={slug} → CF7 part-name 필드 프리필
+// ?part={slug} → CF7 part-name 필드 프리필.
+// CF7 6.1+는 필터에 배열을 전달하고, 이전 버전은 WPCF7_FormTag 객체를 전달한다.
 add_filter( 'wpcf7_form_tag', function ( $tag ) {
-	if ( $tag->name === 'part-name' && isset( $_GET['part'] ) ) {
-		$tag->values = [ sanitize_text_field( wp_unslash( $_GET['part'] ) ) ];
+	$name = is_array( $tag ) ? ( $tag['name'] ?? '' ) : ( $tag->name ?? '' );
+	if ( 'part-name' !== $name || ! isset( $_GET['part'] ) ) {
+		return $tag;
 	}
+
+	$value = sanitize_text_field( wp_unslash( $_GET['part'] ) );
+	if ( is_array( $tag ) ) {
+		$tag['raw_values'] = [ $value ];
+		$tag['values']     = [ $value ];
+		$tag['labels']     = [ $value ];
+	} else {
+		$tag->raw_values = [ $value ];
+		$tag->values     = [ $value ];
+		$tag->labels     = [ $value ];
+	}
+
 	return $tag;
 } );
