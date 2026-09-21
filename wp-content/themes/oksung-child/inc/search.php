@@ -5,13 +5,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Relevanssi 인덱스 설정: part 제목 + specs + part_type 유형명 (매 요청 assert — 동일 값이면 쓰기 없음)
 add_action( 'init', function () {
-	// 플러그인 파일은 있으나 비활성이면 1회 자동 활성화 (배포 DB에 active_plugins 누락 대비)
-	if ( ! function_exists( 'relevanssi_do_query' ) && ! get_option( 'oksung_relevanssi_activated' ) ) {
+	// 이미지에 포함된 플러그인이 비활성이면 자동 활성화한다. 실패 시 다음 요청에서 재시도한다.
+	if ( ! function_exists( 'relevanssi_do_query' ) ) {
 		$rel = WP_PLUGIN_DIR . '/relevanssi/relevanssi.php';
 		if ( file_exists( $rel ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			activate_plugin( 'relevanssi/relevanssi.php' );
-			update_option( 'oksung_relevanssi_activated', 1 );
 		}
 	}
 	if ( ! function_exists( 'relevanssi_do_query' ) ) {
@@ -35,6 +34,15 @@ add_action( 'init', function () {
 	if ( get_option( 'relevanssi_polylang_all_languages' ) !== 'on' ) {
 		// part는 비번역 CPT — 언어 필터 걸리면 전부 제외됨
 		update_option( 'relevanssi_polylang_all_languages', 'on' );
+	}
+
+	// 설정이 적용된 인덱스를 최초 1회 생성한다. 완료되지 않으면 다음 요청에서 재시도한다.
+	$index_version = '4.28.3-oksung-1';
+	if ( get_option( 'oksung_relevanssi_index_version' ) !== $index_version && function_exists( 'relevanssi_build_index' ) ) {
+		$result = relevanssi_build_index( false, false );
+		if ( is_array( $result ) && ! empty( $result[0] ) ) {
+			update_option( 'oksung_relevanssi_index_version', $index_version );
+		}
 	}
 } );
 

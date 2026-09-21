@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 
-sync_theme() {
+sync_directory() {
 	source_path="$1"
 	target_path="$2"
 	rm -rf "$target_path"
@@ -9,7 +9,8 @@ sync_theme() {
 	cp -a "$source_path" "$target_path"
 }
 
-sync_theme /opt/generatepress /var/www/html/wp-content/themes/generatepress
-sync_theme /opt/oksung-child /var/www/html/wp-content/themes/oksung-child
+sync_directory /opt/generatepress /var/www/html/wp-content/themes/generatepress
+sync_directory /opt/oksung-child /var/www/html/wp-content/themes/oksung-child
+sync_directory /opt/relevanssi /var/www/html/wp-content/plugins/relevanssi
 
 exec /usr/local/bin/docker-entrypoint.sh "$@"

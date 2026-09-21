@@ -2,13 +2,14 @@
 
 ## 구성
 
-- **플러그인**: Relevanssi (free) — 선택 의존. 활성 시 인덱스 검색, 미설치/비활성 시 제목·본문·사양·유형명 SQL 검색으로 폴백하고 `admin_notices`로 상태를 안내.
+- **플러그인**: Relevanssi 4.28.3 (free) — WordPress 이미지에 기본 포함하며 자동 활성화·인덱싱. 비활성/오류 시 제목·본문·사양·유형명 SQL 검색으로 폴백하고 `admin_notices`로 상태를 안내.
 - **`inc/search.php`**:
-  - `init` — 최초 1회(`oksung_search_configured` 플래그) 인덱스 설정:
+  - `init` — 플러그인 자동 활성화 후 인덱스 설정:
     - `relevanssi_index_post_types = [part]` (bag_map 제외)
     - `relevanssi_index_taxonomies_list = [part_type]`
     - `relevanssi_index_fields = specs`
     - `relevanssi_min_word_length = 2` — 한글 2글자 토큰(재질/부품 등) 인덱스용
+    - 설정 버전(`oksung_relevanssi_index_version`) 변경 시 인덱스를 자동 재생성하고, 실패하면 다음 요청에서 재시도
   - `relevanssi_custom_field_value` 필터 — `specs` JSON 메타를 `oksung_part_specs()`로 디코드, `key value` 문자열 배열 반환 (배열 필수 — 문자열 반환 시 Relevanssi가 스킵)
   - `parse_query` priority 5 — Polylang의 priority 6 언어 필터보다 먼저 `lang=''`을 지정하여 language term 없는 part도 검색
   - `pre_get_posts` — 프론트 메인 검색을 `post_type=part`로 고정 + 숨김 `part_type`(`is_visible=0`) `NOT IN` 제외
@@ -54,3 +55,11 @@ docker compose exec -T -u root wpcli wp --allow-root eval 'relevanssi_build_inde
 
 라이브 검증: `?s=WH-01`→1건, `버클`→10건, `TPU`→10건, `PAD`→6건.
 Relevanssi 설치되면 `relevanssi_do_query` 경로로 자동 전환.
+
+## 이미지 기본 포함 (2026-09-21)
+
+- 공식 WordPress.org Relevanssi 4.28.3 ZIP을 Docker 빌드 단계에서 다운로드한다.
+- SHA-256 `d4e8c443cbde3964f7912543d0f6e0de994f965c9082a4247b44838278464689` 검증 실패 시 이미지 빌드를 중단한다.
+- 컨테이너 시작마다 `/opt/relevanssi`를 영속 볼륨의 `wp-content/plugins/relevanssi`에 동기화해 Portainer 신규/기존 Stack 모두 동일 버전을 보장한다.
+- 테마 초기화 시 비활성 상태를 자동 복구하고, 설정 적용 후 인덱스를 최초 1회 생성한다.
+- `tests/t37.sh`에서 버전·체크섬 고정, 볼륨 동기화, 재시도 가능한 활성화, 자동 인덱싱을 검증한다.

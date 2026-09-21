@@ -8,9 +8,15 @@ WP="docker compose exec -T -u root wpcli wp --allow-root"
 FAIL=0
 FIXTURE_ID=""
 RELEVANSSI_WAS_ACTIVE=0
+RELEVANSSI_HIDDEN=0
 
 cleanup() {
   [ -n "$FIXTURE_ID" ] && $WP post delete "$FIXTURE_ID" --force >/dev/null 2>&1 || true
+  if [ "$RELEVANSSI_HIDDEN" -eq 1 ]; then
+    docker compose exec -T wordpress mv \
+      /var/www/html/wp-content/plugins/relevanssi.t36-disabled \
+      /var/www/html/wp-content/plugins/relevanssi >/dev/null 2>&1 || true
+  fi
   [ "$RELEVANSSI_WAS_ACTIVE" -eq 1 ] && $WP plugin activate relevanssi >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -22,6 +28,14 @@ check() {
 if $WP plugin is-active relevanssi >/dev/null 2>&1; then
   RELEVANSSI_WAS_ACTIVE=1
   $WP plugin deactivate relevanssi >/dev/null 2>&1
+fi
+
+# 이미지 기본 포함 환경에서도 실제 "미설치" 폴백 경로를 검증한다.
+if docker compose exec -T wordpress test -d /var/www/html/wp-content/plugins/relevanssi; then
+  docker compose exec -T wordpress mv \
+    /var/www/html/wp-content/plugins/relevanssi \
+    /var/www/html/wp-content/plugins/relevanssi.t36-disabled
+  RELEVANSSI_HIDDEN=1
 fi
 
 FIXTURE_ID=$($WP post create \
