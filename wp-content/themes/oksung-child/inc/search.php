@@ -50,13 +50,10 @@ add_filter( 'relevanssi_custom_field_value', function ( $value, $field, $post_id
 	return $out;
 }, 10, 3 );
 
-// 검색은 part만 + 숨김 유형 제외. Relevanssi 비활성 시 네이티브 폴백 차단(결과 0건)
+// 검색은 part만 + 숨김 유형 제외. Relevanssi 없으면 네이티브 LIKE 폴백
+// (배포 환경에 플러그인 미설치일 수 있음 — 결과 0건 강제는 최악의 UX)
 add_action( 'pre_get_posts', function ( $q ) {
 	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() ) {
-		return;
-	}
-	if ( ! function_exists( 'relevanssi_do_query' ) ) {
-		$q->set( 'post__in', [ 0 ] );
 		return;
 	}
 	$q->set( 'post_type', [ 'part' ] );
@@ -90,7 +87,7 @@ add_action( 'rest_api_init', function () {
 		'args'                => [ 'q' => [ 'type' => 'string', 'required' => true ] ],
 		'callback'            => function ( $req ) {
 			$q = trim( (string) $req->get_param( 'q' ) );
-			if ( $q === '' || ! function_exists( 'relevanssi_do_query' ) ) {
+			if ( $q === '' ) {
 				return rest_ensure_response( [] );
 			}
 			$args = [
@@ -98,8 +95,10 @@ add_action( 'rest_api_init', function () {
 				'post_type'      => 'part',
 				'post_status'    => 'publish',
 				'posts_per_page' => 8,
-				'relevanssi'     => true,
 			];
+			if ( function_exists( 'relevanssi_do_query' ) ) {
+				$args['relevanssi'] = true;
+			}
 			$hidden = oksung_hidden_part_type_ids();
 			if ( $hidden ) {
 				$args['tax_query'] = [ [
