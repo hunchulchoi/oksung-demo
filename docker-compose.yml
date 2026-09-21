@@ -3,7 +3,6 @@ services:
     build:
       context: .
       dockerfile: docker/wordpress/Dockerfile
-    image: oksung-demo-wordpress:latest
     restart: "no"
     healthcheck:
       test: ["CMD-SHELL", "curl -f -s http://localhost/ || exit 1"]
@@ -75,7 +74,6 @@ services:
     build:
       context: .
       dockerfile: docker/wpcli/Dockerfile
-    image: oksung-demo-wpcli:latest
     depends_on:
       - wordpress
     networks:

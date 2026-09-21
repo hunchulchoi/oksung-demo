@@ -41,6 +41,7 @@
 * WordPress와 WP-CLI를 각각 Dockerfile로 빌드하도록 변경함.
 * GeneratePress 3.6.1 부모 테마와 Oksung 자식 테마를 WordPress 이미지에 포함하고 컨테이너 시작 시 `/var/www/html` 볼륨 안으로 동기화함.
 * WP-CLI 스크립트는 WP-CLI 이미지의 `/scripts`에 포함함.
+* Compose 서비스에는 레지스트리에 존재하지 않는 로컬 `image:` 이름을 지정하지 않아 Portainer의 pull 단계가 실패하지 않도록 함.
 * 따라서 Portainer의 `Pull and redeploy` 시 Git checkout 경로와 Docker daemon 호스트 경로가 달라도 최신 코드가 이미지 빌드에 반영됨.
 
 ### 3.3 부모 테마 누락 장애 및 수정
