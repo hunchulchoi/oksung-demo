@@ -3,7 +3,7 @@ Theme Name:   Oksung Child
 Theme URI:    https://devfor.link
 Description:  가방 부품 디지털 쇼룸 — GeneratePress child theme
 Template:     generatepress
-Version:      0.2.9
+Version:      0.3.0
 */
 
 /* --- brand logo / favicon --- */
@@ -647,6 +647,20 @@ body.home::before {
 	font-size: 0.875rem;
 	color: var(--oksung-muted);
 	word-break: keep-all;
+}
+
+/* --- demo notice banner (BAGSHOW-38) --- */
+.oksung-demo-banner {
+	margin: 0;
+	padding: 0.45rem 1rem;
+	background: var(--oksung-accent-lime);
+	color: #1a2e05;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	text-align: center;
+	word-break: keep-all;
+	position: relative;
+	z-index: 60;
 }
 
 /* --- scroll reveal (progressive: visible without JS) --- */

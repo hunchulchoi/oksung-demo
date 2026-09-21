@@ -118,6 +118,13 @@ add_filter( 'generate_site_title_output', function ( $output ) {
 	return $output;
 } );
 
+// 상단 데모 안내 배너 (BAGSHOW-38) — 전 페이지, 언어별 번역
+add_action( 'wp_body_open', function () {
+	echo '<p class="oksung-demo-banner" role="note">'
+		. esc_html( oksung_t( '쇼룸 데모 사이트입니다 — 실제 주문·결제는 지원하지 않습니다.' ) )
+		. '</p>';
+} );
+
 add_filter( 'generate_copyright', function ( $copyright ) {
 	$notice = sprintf(
 		'<p class="oksung-footer-notice">%s <a href="%s">%s</a></p>',
