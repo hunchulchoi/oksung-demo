@@ -35,6 +35,8 @@ check "Polylang 미설정 시 캐시 flush 언어 가드" \
 	"grep -q 'is_array(.*registered_langs' \"$THEME/functions.php\" && grep -q \"'zh-cn'\" \"$THEME/functions.php\""
 check "Polylang 빈 언어 목록 렌더링 가드" \
 	"grep -q 'is_array(.*all_slugs' \"$THEME/inc/i18n.php\""
+check "Polylang localhost URL 공개 도메인 폴백" \
+	"grep -q 'raw_url_host' \"$THEME/inc/i18n.php\" && grep -q 'site_host' \"$THEME/inc/i18n.php\""
 check "문의 demo toast 동작 보존" \
 	"grep -q '현재 데모 버전으로 실제 문의 메일은 발송되지 않습니다.' \"$THEME/assets/front.js\" && grep -q 'wpcf7_skip_mail' \"$THEME/inc/mail.php\""
 

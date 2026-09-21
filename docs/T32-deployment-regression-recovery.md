@@ -20,6 +20,7 @@
 - 모델 엘리먼트 누락 또는 12초 동안 `load`/`error`가 오지 않는 경우 2D 폴백으로 전환한다.
 - 제품 카탈로그의 en/ja/zh-cn 번역과 언어별 쇼룸 페이로드 캐시 처리를 복원했다.
 - Polylang 언어 목록이 비어 있거나 `false`인 경우 PHP 경고 없이 처리하고, 캐시 무효화는 알려진 4개 언어를 항상 포함한다.
+- Polylang이 저장한 이전 `localhost:8091` URL은 현재 공개 도메인과 다르면 버리고, 현재 페이지의 공개 도메인 경로로 다시 만든다.
 
 ## 검증
 
@@ -29,6 +30,7 @@
 - `git diff --check`
 - Cursor/Agy 리뷰에서 확인된 3D 무한 로딩과 Polylang 빈 반환값 위험을 보완했다.
 - 운영 배포 후 홈 HTML에서 `showroom-loading`, `oksung-lang-select`를 재확인한다.
+- 운영에서 누락된 Polylang 플러그인을 설치·활성화해 ko/en/ja/zh-cn 언어 목록을 복구했다.
 
 ## 추적
 

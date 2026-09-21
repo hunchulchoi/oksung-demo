@@ -93,6 +93,7 @@ function oksung_get_language_switcher_urls() {
 	}
 
 	$results = [];
+	$site_host = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
 	foreach ( $all_slugs as $slug ) {
 		$lang_obj = PLL()->model->languages->get( $slug );
 		if ( ! $lang_obj ) {
@@ -104,11 +105,16 @@ function oksung_get_language_switcher_urls() {
 
 		// 1. Polylang이 제공하는 번역 URL 검사 (홈이 아니거나 현재 요청이 실제 홈인 경우 채택)
 		if ( ! empty( $raw_info['url'] ) ) {
+			$raw_url      = $raw_info['url'];
+			$raw_url_host = wp_parse_url( $raw_url, PHP_URL_HOST );
+			if ( $site_host && $raw_url_host && $raw_url_host !== $site_host ) {
+				$raw_url = '';
+			}
 			$home_url = function_exists( 'pll_home_url' ) ? pll_home_url( $slug ) : home_url( '/' . $slug . '/' );
 			$is_home_request = ( $clean_path === '/' || $clean_path === '' );
 
-			if ( $is_home_request || rtrim( $raw_info['url'], '/' ) !== rtrim( $home_url, '/' ) ) {
-				$url = $raw_info['url'];
+			if ( $raw_url && ( $is_home_request || rtrim( $raw_url, '/' ) !== rtrim( $home_url, '/' ) ) ) {
+				$url = $raw_url;
 			}
 		}
 
