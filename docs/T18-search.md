@@ -36,3 +36,18 @@ docker compose exec -T -u root wpcli wp --allow-root eval 'relevanssi_build_inde
 
 - 검색 대상은 `part`만. post/page/bag_map 제외 (AC: bag_map 인덱스 금지).
 - spec 키·값 모두 토큰화 — `재질 PP`, `크기 145mm` 등으로 검색 가능.
+
+## 라이브 폴백 수정 (issue #31 후속, 2026-09-21)
+
+라이브에서 검색 0건 — 원인 2개:
+1. Relevanssi 플러그인 미설치 (플러그인은 git 배포 대상 아님) + `post__in=[0]` 강제 차단
+2. Polylang이 프론트 검색 쿼리에 주입한 `language` tax 절이 언어 term 없는 part를 전부 제외
+
+수정 (`inc/search.php`):
+- `pre_get_posts`: `post_type=part` + `lang=''` + tax_query에서 `language` 절 제거
+- Relevanssi 없으면 네이티브 LIKE 폴백 + `posts_join`/`posts_where`로 part_type
+  유형명·specs 메타 OR 매칭 (숨김 유형 우회 차단 포함)
+- 자동완성 REST(`search-parts`)도 동일 폴백, JOIN 중복 행 ID dedupe
+
+라이브 검증: `?s=WH-01`→1건, `버클`→10건, `TPU`→10건, `PAD`→6건.
+Relevanssi 설치되면 `relevanssi_do_query` 경로로 자동 전환.
