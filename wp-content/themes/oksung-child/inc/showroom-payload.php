@@ -17,7 +17,46 @@ function oksung_showroom_payload_vars() {
 	$payload      = get_transient( 'oksung_showroom_payload_' . ( $payload_lang ?: 'ko' ) );
 	if ( false === $payload ) {
 
-// 1. 핫스팟 정의 및 매칭 (존재하는 term만 렌더)
+// 1. 핫스팟 빌드 — bag_map 슬롯 지정 행 우선, 없으면 slug 매칭 폴백
+$slot_defs = oksung_bag_map_slots();
+$active_hotspots = [];
+$used_slots      = [];
+
+$map_id = oksung_default_bag_map();
+if ( $map_id ) {
+	foreach ( oksung_bag_map( $map_id )['hotspots'] as $h ) {
+		$slot = $h['slot'] ?? '';
+		if ( ! $slot || isset( $used_slots[ $slot ] ) || ! isset( $slot_defs[ $slot ] ) || ! oksung_part_is_public_visible( $h['part_id'] ) ) {
+			continue;
+		}
+		$used_slots[ $slot ] = true;
+		$terms        = wp_get_post_terms( $h['part_id'], 'part_type' );
+		$matched_term = null;
+		if ( ! is_wp_error( $terms ) ) {
+			foreach ( $terms as $tm ) {
+				if ( ! in_array( (int) $tm->term_id, $hidden_type_ids, true ) ) {
+					$matched_term = $tm;
+					break;
+				}
+			}
+		}
+		$active_hotspots[] = [
+			'slot'          => 'hotspot-' . $slot,
+			'position'      => $slot_defs[ $slot ]['position'],
+			'normal'        => $slot_defs[ $slot ]['normal'],
+			'badge'         => $slot_defs[ $slot ]['badge'],
+			'category_slug' => $matched_term ? $matched_term->slug : '',
+			'category_name' => $matched_term ? oksung_t( $matched_term->name ) : '',
+			'title'         => oksung_t( $h['label'] ),
+			'copy'          => get_the_excerpt( $h['part_id'] ) ?: ( $matched_term ? oksung_t( $matched_term->name ) : '' ),
+			'count'         => $matched_term ? (int) $matched_term->count : 0,
+			'url'           => wp_make_link_relative( get_permalink( $h['part_id'] ) ),
+		];
+	}
+}
+
+if ( ! $active_hotspots ) {
+// 레거시 slug 매칭: bag_map 슬롯이 지정되지 않은 기존 데이터도 유지한다.
 $hotspot_defs = [
 	[
 		'slot'          => 'hotspot-handle',
@@ -75,7 +114,6 @@ $hotspot_defs = [
 	],
 ];
 
-$active_hotspots = [];
 foreach ( $hotspot_defs as $def ) {
 	$matched_term = null;
 	foreach ( $def['slugs'] as $slug_cand ) {
@@ -96,8 +134,10 @@ foreach ( $hotspot_defs as $def ) {
 			'title'         => oksung_t( $matched_term->name ),
 			'copy'          => oksung_t( $def['default_copy'] ),
 			'count'         => (int) $matched_term->count,
+			'url'           => ( $link = get_term_link( $matched_term ) ) && ! is_wp_error( $link ) ? wp_make_link_relative( $link ) : '',
 		];
 	}
+}
 }
 
 // 기본 활성화 핫스팟: zipper 우선, 없으면 첫 번째
@@ -262,7 +302,7 @@ if ( $parts_query->have_posts() ) {
 			'color'        => $color,
 			'swatch'       => $swatch_hex,
 			'image'        => $thumb_url,
-			'url'          => get_permalink( $pid ),
+			'url'          => wp_make_link_relative( get_permalink( $pid ) ),
 			'desc'         => $desc,
 			'specs'        => array_map( fn( $sp ) => [ 'key' => ! empty( $sp['key'] ) ? oksung_t( $sp['key'] ) : $sp['key'], 'value' => $sp['value'] ], $raw_specs ),
 		];
@@ -358,6 +398,6 @@ if ( ! is_wp_error( $all_terms ) ) {
 	}
 
 	$payload['hidden_type_ids'] = $hidden_type_ids;
-	$payload['inquiry_url']     = home_url( '/inquiry/' );
+	$payload['inquiry_url']     = wp_make_link_relative( home_url( '/inquiry/' ) );
 	return $payload;
 }

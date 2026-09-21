@@ -3491,3 +3491,19 @@ html.no-webgl .oksung-showroom .model-badge {
 		}
 	}
 }
+
+.hotspot-detail {
+	display: inline-block;
+	margin-top: 10px;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: .04em;
+	color: var(--oksung-accent, #e5ff48);
+	text-decoration: none;
+	border-bottom: 1px solid transparent;
+}
+.hotspot-detail:hover,
+.hotspot-detail:focus-visible {
+	border-bottom-color: currentColor;
+}
+.hotspot-detail[hidden] { display: none; }
