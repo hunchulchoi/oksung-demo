@@ -17,6 +17,12 @@ check "WordPress 운영 환경 기본값" \
   "grep -q 'WP_ENVIRONMENT_TYPE:-production' docker-compose.yml"
 check "프록시 원본 Host를 WordPress 사이트 URL에 사용" \
   "grep -q 'HTTP_X_FORWARDED_HOST' docker-compose.yml"
+check "기존 볼륨 wp-config를 환경 변경 시 재생성" \
+  "grep -q 'oksung-wp-config.env.sha256' docker/wordpress/entrypoint.sh && grep -q 'WORDPRESS_CONFIG_EXTRA' docker/wordpress/entrypoint.sh && grep -q 'rm -f.*wp-config.php' docker/wordpress/entrypoint.sh"
+check "동일 환경 재시작은 wp-config와 인증 salt 유지" \
+  "grep -q 'stored_fingerprint.*config_fingerprint' docker/wordpress/entrypoint.sh"
+check "WP-CLI에서도 WP_URL 상수 설정을 동일하게 로드" \
+  "awk '/^  wpcli:/{service=1} service && /WP_URL:/{url=1} service && /WORDPRESS_CONFIG_EXTRA:/{extra=1} END{exit !(url && extra)}' docker-compose.yml"
 check "S3 공개 URL HTTPS 기본값" \
   "grep -q 'S3_PUBLIC_URL:-https://s3.devfor.link' docker-compose.yml"
 check "WordPress 상대경로 테마 bind mount 제거" \
