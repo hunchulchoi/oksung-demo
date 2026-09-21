@@ -57,14 +57,29 @@ add_action( 'init', function () {
 			'y'       => [ 'type' => 'number' ],
 			'w'       => [ 'type' => 'number' ],
 			'h'       => [ 'type' => 'number' ],
+			'slot'    => [ 'type' => 'string' ],
 		] ),
 		'sanitize_callback' => 'oksung_sanitize_hotspots',
 		'auth_callback'     => $can_edit,
 	] );
 } );
 
+// 3D 모델의 핫스팟 슬롯 — 지오메트리는 GLB 모델에 종속이라 코드에서 관리
+function oksung_bag_map_slots() {
+	return [
+		'handle' => [ 'position' => '0m .42m .22m',    'normal' => '0m 0m 1m',     'badge' => '01 / HANDLE',      'label' => '상단 핸들' ],
+		'zipper' => [ 'position' => '0m .08m .41m',    'normal' => '0m 0m 1m',     'badge' => '02 / ZIPPER PULL', 'label' => '전면 지퍼' ],
+		'buckle' => [ 'position' => '-.43m -.02m .12m', 'normal' => '-.7m 0m .7m',  'badge' => '03 / BUCKLE',     'label' => '좌측 버클' ],
+		'ring'   => [ 'position' => '.43m -.03m .12m', 'normal' => '.7m 0m .7m',   'badge' => '04 / RING',       'label' => '우측 링' ],
+		'hook'   => [ 'position' => '-.28m -.27m .29m','normal' => '0m 0m 1m',     'badge' => '05 / KEY HOOK',   'label' => '하단 후크' ],
+		'frame'  => [ 'position' => '.18m .19m .22m',  'normal' => '0m 0m 1m',     'badge' => '06 / FRAME',      'label' => '내부 프레임' ],
+		'strap'  => [ 'position' => '.30m .22m -.10m', 'normal' => '.8m .4m .3m',  'badge' => '07 / STRAP',      'label' => '숄더 스트랩' ],
+	];
+}
+
 function oksung_sanitize_hotspots( $rows ) {
 	$clamp = fn( $v ) => max( 0, min( 100, (float) $v ) );
+	$slots = array_keys( oksung_bag_map_slots() );
 	$out   = [];
 	foreach ( (array) $rows as $r ) {
 		$pid = absint( $r['part_id'] ?? 0 );
@@ -72,11 +87,13 @@ function oksung_sanitize_hotspots( $rows ) {
 			continue;
 		}
 		$label = sanitize_text_field( $r['label'] ?? '' );
+		$slot  = sanitize_key( $r['slot'] ?? '' );
 		$out[] = [
 			'label'   => $label !== '' ? $label : get_the_title( $pid ),
 			'part_id' => $pid,
 			'x' => $clamp( $r['x'] ?? 0 ), 'y' => $clamp( $r['y'] ?? 0 ),
 			'w' => $clamp( $r['w'] ?? 0 ), 'h' => $clamp( $r['h'] ?? 0 ),
+			'slot' => in_array( $slot, $slots, true ) ? $slot : '',
 		];
 	}
 	return $out;
@@ -100,16 +117,26 @@ function oksung_bag_map( $post_id ) {
 	];
 }
 
-// 홈에서 사용할 게시된 bag_map 1건
+// 홈에서 사용할 게시된 bag_map 1건 (tN- 테스트 픽스처보다 시드/실맵 우선)
 function oksung_default_bag_map() {
 	$maps = get_posts( [
 		'post_type'      => 'bag_map',
 		'post_status'    => 'publish',
-		'posts_per_page' => 1,
+		'posts_per_page' => 20,
 		'orderby'        => 'date',
 		'order'          => 'DESC',
 	] );
-	return $maps ? $maps[0]->ID : 0;
+	$fallback = 0;
+	foreach ( $maps as $m ) {
+		if ( preg_match( '/^t[0-9]+-/', $m->post_name ) ) {
+			if ( ! $fallback ) {
+				$fallback = (int) $m->ID;
+			}
+			continue;
+		}
+		return (int) $m->ID;
+	}
+	return $fallback;
 }
 
 // publish + 숨김 유형 미포함일 때만 핫스팟 렌더 대상
@@ -210,10 +237,10 @@ function oksung_bag_map_meta_box( $post ) {
 		<button type="button" class="button oksung-clear-image">삭제</button>
 	</div>
 
-	<p><strong>핫스팟</strong> — 좌표·크기는 % 값</p>
+	<p><strong>핫스팟</strong> — 좌표·크기는 % 값 (2D 이미지용). 3D 슬롯을 지정하면 3D 모델 마커로도 노출</p>
 	<table class="widefat oksung-rows" data-row="hotspot">
 		<thead>
-			<tr><th>라벨</th><th>연결 부품</th><th>X%</th><th>Y%</th><th>W%</th><th>H%</th><th></th></tr>
+			<tr><th>라벨</th><th>연결 부품</th><th>3D 슬롯</th><th>X%</th><th>Y%</th><th>W%</th><th>H%</th><th></th></tr>
 		</thead>
 		<tbody>
 			<?php foreach ( array_merge( $map['hotspots'], [ [] ] ) as $r ) : ?>
@@ -225,6 +252,16 @@ function oksung_bag_map_meta_box( $post ) {
 							<?php foreach ( $parts as $p ) : ?>
 								<option value="<?php echo esc_attr( $p->ID ); ?>" <?php selected( (int) ( $r['part_id'] ?? 0 ), $p->ID ); ?>>
 									<?php echo esc_html( $p->post_title ); ?>
+								</option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+					<td>
+						<select name="hs_slot[]">
+							<option value="">2D 전용</option>
+							<?php foreach ( oksung_bag_map_slots() as $slot_key => $slot_def ) : ?>
+								<option value="<?php echo esc_attr( $slot_key ); ?>" <?php selected( $r['slot'] ?? '', $slot_key ); ?>>
+									<?php echo esc_html( $slot_def['label'] ); ?>
 								</option>
 							<?php endforeach; ?>
 						</select>
@@ -289,6 +326,7 @@ add_action( 'save_post_bag_map', function ( $post_id, $post ) {
 
 	$labels = (array) ( $_POST['hs_label'] ?? [] );
 	$parts  = (array) ( $_POST['hs_part'] ?? [] );
+	$slots  = (array) ( $_POST['hs_slot'] ?? [] );
 	$num    = fn( $k ) => (array) ( $_POST[ $k ] ?? [] );
 	$xs = $num( 'hs_x' ); $ys = $num( 'hs_y' ); $ws = $num( 'hs_w' ); $hs = $num( 'hs_h' );
 
@@ -297,6 +335,7 @@ add_action( 'save_post_bag_map', function ( $post_id, $post ) {
 		$rows[] = [
 			'label'   => $l,
 			'part_id' => $parts[ $i ] ?? 0,
+			'slot'    => $slots[ $i ] ?? '',
 			'x' => $xs[ $i ] ?? 0, 'y' => $ys[ $i ] ?? 0,
 			'w' => $ws[ $i ] ?? 0, 'h' => $hs[ $i ] ?? 0,
 		];

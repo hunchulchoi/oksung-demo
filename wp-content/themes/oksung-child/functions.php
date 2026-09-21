@@ -154,6 +154,7 @@ function oksung_flush_showroom_payload() {
 	delete_transient( 'oksung_showroom_payload_ko' );
 }
 add_action( 'save_post_part', 'oksung_flush_showroom_payload' );
+add_action( 'save_post_bag_map', 'oksung_flush_showroom_payload' );
 add_action( 'deleted_post', 'oksung_flush_showroom_payload' );
 add_action( 'edited_part_type', 'oksung_flush_showroom_payload' );
 add_action( 'created_part_type', 'oksung_flush_showroom_payload' );

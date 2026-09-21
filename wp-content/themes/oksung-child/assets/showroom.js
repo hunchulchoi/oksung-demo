@@ -251,9 +251,15 @@ document.addEventListener('DOMContentLoaded', () => {
 		const titleEl = $('#hotspotTitle');
 		const copyEl = $('#hotspotCopy');
 		const findBtn = $('#findProducts');
+		const detailEl = $('#hotspotDetail');
 
 		if (titleEl) titleEl.textContent = button.dataset.title || button.dataset.categoryName || '';
 		if (copyEl) copyEl.textContent = button.dataset.copy || '';
+		if (detailEl) {
+			const u = button.dataset.url || '';
+			detailEl.hidden = !u;
+			if (u) detailEl.href = u;
+		}
 
 		const cat = categories.find((c) => c.id === selectedHotspot);
 		const count = cat ? cat.count : button.dataset.count || 0;
@@ -510,6 +516,11 @@ document.addEventListener('DOMContentLoaded', () => {
 					const titleEl = $('#hotspotTitle');
 					const copyEl = $('#hotspotCopy');
 					const findBtn = $('#findProducts');
+					const detailEl = $('#hotspotDetail');
+					if (detailEl && hs.href) {
+						detailEl.hidden = false;
+						detailEl.href = hs.href;
+					}
 					if (titleEl) titleEl.textContent = matchedCat.label;
 					if (copyEl) copyEl.textContent = t('exploreFmt', '%s 컬렉션을 탐색합니다.', matchedCat.label);
 					if (findBtn) {

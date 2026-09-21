@@ -88,6 +88,7 @@ if ( ! $hero_img_url ) {
 								data-title="<?php echo esc_attr( $ah['title'] ); ?>"
 								data-copy="<?php echo esc_attr( $ah['copy'] ); ?>"
 								data-count="<?php echo (int) $ah['count']; ?>"
+							data-url="<?php echo esc_attr( $ah['url'] ?? '' ); ?>"
 								aria-pressed="<?php echo $is_act ? 'true' : 'false'; ?>"
 								aria-label="<?php echo esc_attr( sprintf( '%s 제품 보기', $ah['title'] ) ); ?>">
 							<span><?php echo esc_html( $ah['badge'] ); ?></span>
@@ -133,6 +134,9 @@ if ( ! $hero_img_url ) {
 				<small>Selected component</small>
 				<h2 id="hotspotTitle"><?php echo esc_html( $initial_hotspot ? $initial_hotspot['title'] : oksung_t( '부품을 선택하세요' ) ); ?></h2>
 				<p id="hotspotCopy"><?php echo esc_html( $initial_hotspot ? $initial_hotspot['copy'] : oksung_t( '3D 가방 모델에서 부품 마커를 클릭하세요.' ) ); ?></p>
+				<a id="hotspotDetail" class="hotspot-detail" href="<?php echo esc_url( $initial_hotspot['url'] ?? '' ); ?>"<?php echo empty( $initial_hotspot['url'] ) ? ' hidden' : ''; ?>>
+					<?php echo esc_html( oksung_t( '자세히 보기' ) ); ?> →
+				</a>
 			</div>
 			<div class="showroom-actions">
 				<button type="button" class="find-products" id="findProducts">
