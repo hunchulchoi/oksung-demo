@@ -20,14 +20,16 @@ function oksung_showroom_payload_vars() {
 // 1. 핫스팟 빌드 — bag_map 슬롯 지정 행 우선, 없으면 slug 매칭 폴백
 $slot_defs = oksung_bag_map_slots();
 $active_hotspots = [];
+$used_slots      = [];
 
 $map_id = oksung_default_bag_map();
 if ( $map_id ) {
 	foreach ( oksung_bag_map( $map_id )['hotspots'] as $h ) {
 		$slot = $h['slot'] ?? '';
-		if ( ! $slot || ! isset( $slot_defs[ $slot ] ) || ! oksung_part_is_public_visible( $h['part_id'] ) ) {
+		if ( ! $slot || isset( $used_slots[ $slot ] ) || ! isset( $slot_defs[ $slot ] ) || ! oksung_part_is_public_visible( $h['part_id'] ) ) {
 			continue;
 		}
+		$used_slots[ $slot ] = true;
 		$terms        = wp_get_post_terms( $h['part_id'], 'part_type' );
 		$matched_term = null;
 		if ( ! is_wp_error( $terms ) ) {
@@ -54,42 +56,91 @@ if ( $map_id ) {
 }
 
 if ( ! $active_hotspots ) {
-	// bag_map 슬롯 미설정 시 레거시 slug 매칭
-	$legacy_defs = [
-		'handle' => [ 'slugs' => [ 'wh-1', 'webbing-handle', 'handle' ],          'copy' => '가방 상단의 운반용 핸들과 보강 웨빙' ],
-		'zipper' => [ 'slugs' => [ 'zp', 'zipper-pull', 'zipper' ],               'copy' => '메인 수납부와 전면 포켓을 여닫는 지퍼 풀러' ],
-		'buckle' => [ 'slugs' => [ 'buckle-1', 'buckle' ],                        'copy' => '숄더 및 체스트 스트랩을 고정하는 퀵 버클' ],
-		'ring'   => [ 'slugs' => [ 'ring-1', 'ring', 'strap', 'stud' ],           'copy' => '스트랩과 액세서리를 연결하는 D형·O형 링' ],
-		'hook'   => [ 'slugs' => [ 'key-hook-1', 'key-hook', 'basket', 'hook' ],  'copy' => '소형 파우치와 키 액세서리를 고정하는 후크' ],
-		'frame'  => [ 'slugs' => [ 'frame-sheet-1', 'frame-sheet', 'inner', 'frame' ], 'copy' => '등판의 형태와 하중 분산을 담당하는 내부 구조재' ],
-	];
-	foreach ( $legacy_defs as $slot => $def ) {
-		$matched_term = null;
-		foreach ( $def['slugs'] as $slug_cand ) {
-			$term = get_term_by( 'slug', $slug_cand, 'part_type' );
-			if ( $term && ! is_wp_error( $term ) && ! in_array( (int) $term->term_id, $hidden_type_ids, true ) ) {
-				$matched_term = $term;
-				break;
-			}
-		}
-		if ( $matched_term ) {
-			$active_hotspots[] = [
-				'slot'          => 'hotspot-' . $slot,
-				'position'      => $slot_defs[ $slot ]['position'],
-				'normal'        => $slot_defs[ $slot ]['normal'],
-				'badge'         => $slot_defs[ $slot ]['badge'],
-				'category_slug' => $matched_term->slug,
-				'category_name' => oksung_t( $matched_term->name ),
-				'title'         => oksung_t( $matched_term->name ),
-				'copy'          => oksung_t( $def['copy'] ),
-				'count'         => (int) $matched_term->count,
-				'url'           => ( $link = get_term_link( $matched_term ) ) && ! is_wp_error( $link ) ? wp_make_link_relative( $link ) : '',
-			];
+// 레거시 slug 매칭: bag_map 슬롯이 지정되지 않은 기존 데이터도 유지한다.
+$hotspot_defs = [
+	[
+		'slot'          => 'hotspot-handle',
+		'position'      => '0m .42m .22m',
+		'normal'        => '0m 0m 1m',
+		'slugs'         => [ 'wh-1', 'webbing-handle', 'handle' ],
+		'default_title' => '웨빙 핸들',
+		'default_copy'  => '가방 상단의 운반용 핸들과 보강 웨빙',
+		'badge'         => '01 / HANDLE',
+	],
+	[
+		'slot'          => 'hotspot-zipper',
+		'position'      => '0m .08m .41m',
+		'normal'        => '0m 0m 1m',
+		'slugs'         => [ 'zp', 'zipper-pull', 'zipper' ],
+		'default_title' => '지퍼 풀러',
+		'default_copy'  => '메인 수납부와 전면 포켓을 여닫는 지퍼 풀러',
+		'badge'         => '02 / ZIPPER PULL',
+	],
+	[
+		'slot'          => 'hotspot-buckle',
+		'position'      => '-.43m -.02m .12m',
+		'normal'        => '-.7m 0m .7m',
+		'slugs'         => [ 'buckle-1', 'buckle' ],
+		'default_title' => '버클',
+		'default_copy'  => '숄더 및 체스트 스트랩을 고정하는 퀵 버클',
+		'badge'         => '03 / BUCKLE',
+	],
+	[
+		'slot'          => 'hotspot-ring',
+		'position'      => '.43m -.03m .12m',
+		'normal'        => '.7m 0m .7m',
+		'slugs'         => [ 'ring-1', 'ring', 'strap', 'stud' ],
+		'default_title' => '링 / 연결 부속',
+		'default_copy'  => '스트랩과 액세서리를 연결하는 D형·O형 링',
+		'badge'         => '04 / RING',
+	],
+	[
+		'slot'          => 'hotspot-hook',
+		'position'      => '-.28m -.27m .29m',
+		'normal'        => '0m 0m 1m',
+		'slugs'         => [ 'key-hook-1', 'key-hook', 'basket', 'hook' ],
+		'default_title' => '키 후크',
+		'default_copy'  => '소형 파우치와 키 액세서리를 고정하는 후크',
+		'badge'         => '05 / KEY HOOK',
+	],
+	[
+		'slot'          => 'hotspot-frame',
+		'position'      => '.18m .19m .22m',
+		'normal'        => '0m 0m 1m',
+		'slugs'         => [ 'frame-sheet-1', 'frame-sheet', 'inner', 'frame' ],
+		'default_title' => '프레임 시트',
+		'default_copy'  => '등판의 형태와 하중 분산을 담당하는 내부 구조재',
+		'badge'         => '06 / FRAME',
+	],
+];
+
+foreach ( $hotspot_defs as $def ) {
+	$matched_term = null;
+	foreach ( $def['slugs'] as $slug_cand ) {
+		$term = get_term_by( 'slug', $slug_cand, 'part_type' );
+		if ( $term && ! is_wp_error( $term ) && ! in_array( (int) $term->term_id, $hidden_type_ids, true ) ) {
+			$matched_term = $term;
+			break;
 		}
 	}
+	if ( $matched_term ) {
+		$active_hotspots[] = [
+			'slot'          => $def['slot'],
+			'position'      => $def['position'],
+			'normal'        => $def['normal'],
+			'badge'         => $def['badge'],
+			'category_slug' => $matched_term->slug,
+			'category_name' => oksung_t( $matched_term->name ),
+			'title'         => oksung_t( $matched_term->name ),
+			'copy'          => oksung_t( $def['default_copy'] ),
+			'count'         => (int) $matched_term->count,
+			'url'           => ( $link = get_term_link( $matched_term ) ) && ! is_wp_error( $link ) ? wp_make_link_relative( $link ) : '',
+		];
+	}
+}
 }
 
-// 기본 활성화 핫스팟: zipper 슬롯 우선, 없으면 첫 번째
+// 기본 활성화 핫스팟: zipper 우선, 없으면 첫 번째
 $initial_hotspot = null;
 if ( ! empty( $active_hotspots ) ) {
 	$initial_hotspot = $active_hotspots[0];

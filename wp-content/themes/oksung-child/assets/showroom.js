@@ -272,9 +272,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (titleEl) titleEl.textContent = button.dataset.title || button.dataset.categoryName || '';
 		if (copyEl) copyEl.textContent = button.dataset.copy || '';
 		if (detailEl) {
-			const u = button.dataset.url || '';
-			detailEl.hidden = !u;
-			if (u) detailEl.href = u;
+			const url = button.dataset.url || '';
+			detailEl.hidden = !url;
+			if (url) detailEl.href = url;
 		}
 
 		const cat = categories.find((c) => c.id === selectedHotspot);
@@ -553,14 +553,14 @@ document.addEventListener('DOMContentLoaded', () => {
 					const copyEl = $('#hotspotCopy');
 					const findBtn = $('#findProducts');
 					const detailEl = $('#hotspotDetail');
-					if (detailEl && hs.href) {
-						detailEl.hidden = false;
-						detailEl.href = hs.href;
-					}
 					if (titleEl) titleEl.textContent = matchedCat.label;
 					if (copyEl) copyEl.textContent = t('exploreFmt', '%s 컬렉션을 탐색합니다.', matchedCat.label);
 					if (findBtn) {
 						findBtn.textContent = t('viewFmt', '%1$s %2$d개 보기', matchedCat.label, matchedCat.count);
+					}
+					if (detailEl && hs.href) {
+						detailEl.hidden = false;
+						detailEl.href = hs.href;
 					}
 
 					hotspots.forEach((other) => other.classList.toggle('is-active', other === hs));
@@ -600,19 +600,27 @@ document.addEventListener('DOMContentLoaded', () => {
 			mount.appendChild(clone);
 
 			const modelViewer = mount.querySelector('.bag-model');
-			if (modelViewer) {
-				modelViewer.addEventListener('error', (err) => {
-					console.warn('model-viewer failed to load 3D model:', err);
-					showFallback('model-load-error');
-				});
-				modelViewer.addEventListener('load', () => {
-					const loading = $('#showroomLoading');
-					if (loading) loading.style.display = 'none';
-					if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-						modelViewer.autoRotate = false;
-					}
-				});
+			if (!modelViewer) {
+				showFallback('missing-model-viewer');
+				return;
 			}
+
+			const modelLoadTimeout = setTimeout(() => {
+				showFallback('model-load-timeout');
+			}, 12000);
+			modelViewer.addEventListener('error', (err) => {
+				clearTimeout(modelLoadTimeout);
+				console.warn('model-viewer failed to load 3D model:', err);
+				showFallback('model-load-error');
+			});
+			modelViewer.addEventListener('load', () => {
+				clearTimeout(modelLoadTimeout);
+				const loading = $('#showroomLoading');
+				if (loading) loading.style.display = 'none';
+				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					modelViewer.autoRotate = false;
+				}
+			});
 
 			// Hide fallback, show 3D badge
 			if (fallback) {

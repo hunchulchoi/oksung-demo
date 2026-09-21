@@ -1,6 +1,8 @@
 services:
   wordpress:
-    image: wordpress:6.8-php8.2-apache
+    build:
+      context: .
+      dockerfile: docker/wordpress/Dockerfile
     restart: "no"
     healthcheck:
       test: ["CMD-SHELL", "curl -f -s http://localhost/ || exit 1"]
@@ -22,7 +24,7 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.allownonrunning=true"
       - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}"
-      - "traefik.http.routers.oksung-demo.rule=Host(`${TRAEFIK_HOST:-oksung-new.devfor.link}`) || Host(`oksung-demo.devfor.link`)"
+      - "traefik.http.routers.oksung-demo.rule=Host(`${TRAEFIK_HOST:-oksung-new.devfor.link}`)"
       - "traefik.http.routers.oksung-demo.entrypoints=${TRAEFIK_ENTRYPOINTS:-web,websecure}"
       - "traefik.http.routers.oksung-demo.tls=true"
       - "traefik.http.routers.oksung-demo.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
@@ -36,16 +38,22 @@ services:
       WORDPRESS_DB_NAME: "${DB_NAME:-oksung-demo}"
       WORDPRESS_TABLE_PREFIX: "${WP_TABLE_PREFIX:-wp_}"
       WORDPRESS_DEBUG: "${WP_DEBUG:-0}"
-      WP_ENVIRONMENT_TYPE: "${WP_ENVIRONMENT_TYPE:-local}"
+      WP_ENVIRONMENT_TYPE: "${WP_ENVIRONMENT_TYPE:-production}"
       WP_URL: "${WP_URL:-https://oksung-new.devfor.link}"
+      OKSUNG_DEMO_MODE: "${OKSUNG_DEMO_MODE:-1}"
       WORDPRESS_CONFIG_EXTRA: |
         if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && strpos($$_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') !== false) {
             $$_SERVER['HTTPS'] = 'on';
         }
-        if (isset($$_SERVER['HTTP_HOST'])) {
+        if (isset($$_SERVER['HTTP_X_FORWARDED_HOST'])) {
+            $$host = trim(explode(',', $$_SERVER['HTTP_X_FORWARDED_HOST'])[0]);
+        } elseif (isset($$_SERVER['HTTP_HOST'])) {
+            $$host = $$_SERVER['HTTP_HOST'];
+        }
+        if (isset($$host)) {
             $$proto = (isset($$_SERVER['HTTPS']) && $$_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
-            define('WP_HOME', $$proto . '://' . $$_SERVER['HTTP_HOST']);
-            define('WP_SITEURL', $$proto . '://' . $$_SERVER['HTTP_HOST']);
+            define('WP_HOME', $$proto . '://' . $$host);
+            define('WP_SITEURL', $$proto . '://' . $$host);
         } elseif (getenv('WP_URL')) {
             define('WP_HOME', getenv('WP_URL'));
             define('WP_SITEURL', getenv('WP_URL'));
@@ -67,10 +75,11 @@ services:
       AWS_S3_FORCE_PATH_STYLE: "${AWS_S3_FORCE_PATH_STYLE:-${S3_FORCE_PATH_STYLE:-true}}"
     volumes:
       - wp_data:/var/www/html
-      - ./wp-content/themes/oksung-child:/var/www/html/wp-content/themes/oksung-child
 
   wpcli:
-    image: wordpress:cli-php8.2
+    build:
+      context: .
+      dockerfile: docker/wpcli/Dockerfile
     depends_on:
       - wordpress
     networks:
@@ -84,7 +93,7 @@ services:
       WORDPRESS_DB_PASSWORD: "${DB_PASSWORD}"
       WORDPRESS_DB_NAME: "${DB_NAME:-oksung-demo}"
       WORDPRESS_TABLE_PREFIX: "${WP_TABLE_PREFIX:-wp_}"
-      WP_ENVIRONMENT_TYPE: "${WP_ENVIRONMENT_TYPE:-local}"
+      WP_ENVIRONMENT_TYPE: "${WP_ENVIRONMENT_TYPE:-production}"
       S3_ENDPOINT: "${S3_ENDPOINT:-http://minio:9000}"
       S3_PUBLIC_URL: "${S3_PUBLIC_URL:-https://s3.devfor.link}"
       S3_BUCKET: "${S3_BUCKET:-oksung-demo}"
@@ -101,16 +110,7 @@ services:
       AWS_S3_FORCE_PATH_STYLE: "${AWS_S3_FORCE_PATH_STYLE:-${S3_FORCE_PATH_STYLE:-true}}"
     volumes:
       - wp_data:/var/www/html
-      - ./wp-content/themes/oksung-child:/var/www/html/wp-content/themes/oksung-child
-      - ./scripts:/scripts
     entrypoint: ["tail", "-f", "/dev/null"]
-
-  mailpit:
-    image: axllent/mailpit:latest
-    ports:
-      - "${MAILPIT_PORT:-8025}:8025"
-    networks:
-      - default
 
 volumes:
   wp_data:

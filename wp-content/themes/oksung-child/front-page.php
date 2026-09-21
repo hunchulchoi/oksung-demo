@@ -88,7 +88,7 @@ if ( ! $hero_img_url ) {
 								data-title="<?php echo esc_attr( $ah['title'] ); ?>"
 								data-copy="<?php echo esc_attr( $ah['copy'] ); ?>"
 								data-count="<?php echo (int) $ah['count']; ?>"
-							data-url="<?php echo esc_attr( $ah['url'] ?? '' ); ?>"
+								data-url="<?php echo esc_attr( $ah['url'] ?? '' ); ?>"
 								aria-pressed="<?php echo $is_act ? 'true' : 'false'; ?>"
 								aria-label="<?php echo esc_attr( sprintf( '%s 제품 보기', $ah['title'] ) ); ?>">
 							<span><?php echo esc_html( $ah['badge'] ); ?></span>
@@ -122,6 +122,9 @@ if ( ! $hero_img_url ) {
 								class="hotspot-item<?php echo $is_act ? ' active' : ''; ?>"
 								data-category="<?php echo esc_attr( $ah['category_slug'] ); ?>"
 								data-title="<?php echo esc_attr( $ah['title'] ); ?>"
+								data-copy="<?php echo esc_attr( $ah['copy'] ); ?>"
+								data-count="<?php echo (int) $ah['count']; ?>"
+								data-url="<?php echo esc_attr( $ah['url'] ?? '' ); ?>"
 								aria-pressed="<?php echo $is_act ? 'true' : 'false'; ?>">
 							<span class="hotspot-num"><?php echo esc_html( $ah['badge'] ); ?></span>
 							<span class="hotspot-name"><?php echo esc_html( $ah['title'] ); ?></span>

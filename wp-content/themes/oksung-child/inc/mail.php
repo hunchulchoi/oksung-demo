@@ -15,6 +15,12 @@ add_action( 'phpmailer_init', function ( $phpmailer ) {
 	$phpmailer->SMTPAutoTLS = false;
 } );
 
+// 공개 데모에서는 우회 요청이 와도 실제 메일을 발송하지 않는다.
+add_filter( 'wpcf7_skip_mail', function ( $skip_mail ) {
+	$demo_mode = filter_var( getenv( 'OKSUNG_DEMO_MODE' ), FILTER_VALIDATE_BOOLEAN );
+	return $demo_mode ? true : $skip_mail;
+} );
+
 // 기본 wordpress@localhost는 PHPMailer 주소 검증 실패 → 유효 도메인 대체
 add_filter( 'wp_mail_from', function ( $from ) {
 	$host = parse_url( home_url(), PHP_URL_HOST ) ?: 'localhost';

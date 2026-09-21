@@ -3057,6 +3057,40 @@ html.no-webgl .oksung-showroom .model-badge {
 	color: #854d0e;
 }
 
+.oksung-inquiry-toast {
+	position: fixed;
+	left: 50%;
+	bottom: calc(1.5rem + env(safe-area-inset-bottom));
+	z-index: 10000;
+	width: max-content;
+	max-width: calc(100vw - 2rem);
+	padding: 0.9rem 1.15rem;
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-radius: 10px;
+	background: #171717;
+	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+	color: #ffffff;
+	font-size: 0.925rem;
+	font-weight: 600;
+	line-height: 1.45;
+	text-align: center;
+	opacity: 0;
+	pointer-events: none;
+	transform: translate(-50%, 1rem);
+	transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.oksung-inquiry-toast.is-visible {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.oksung-inquiry-toast {
+		transition: none;
+	}
+}
+
 }
 
 
