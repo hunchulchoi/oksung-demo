@@ -162,19 +162,32 @@ add_action( 'edited_part_type', 'oksung_flush_showroom_payload' );
 add_action( 'created_part_type', 'oksung_flush_showroom_payload' );
 add_action( 'delete_part_type', 'oksung_flush_showroom_payload' );
 
-// stale wp-config/home 옵션 대비 — home_url 계열 출력을 요청 호스트로 강제.
-// WORDPRESS_CONFIG_EXTRA의 HTTP_HOST define과 동일 의미. 배포 환경에서
-// DB siteurl이 localhost로 남아있어도 생성 링크가 same-origin으로 나감.
+// stale wp-config/home 옵션 대비 — URL 출력을 정규 호스트(home 옵션)로 강제.
+// 요청 호스트가 아닌 옵션 기준: 내부 헬스체크(Host: localhost)가 Polylang
+// transient 같은 공유 캐시를 localhost URL로 오염시키는 것을 차단.
+// 옵션 자체가 stale이면 아래 마이그레이션이 공인 도메인 요청에서 자동 교정.
 $oksung_fix_url_host = function ( $url ) {
-	static $req_host = null;
-	if ( null === $req_host ) {
+	// 정규 호스트 결정: home 옵션이 공인 도메인이면 그것(공유 캐시 오염 방지),
+	// 옵션이 localhost로 stale이면 공인 요청 호스트로 대체(마이그레이션이 옵션 교정).
+	$canon = '';
+	$opt   = get_option( 'home' );
+	if ( $opt && preg_match( '#^https?://#', $opt )
+		&& ! preg_match( '#^https?://(localhost|127\.0\.0\.1)(:\d+)?(/|$)#i', $opt ) ) {
+		$canon = $opt;
+	} else {
 		$req_host = $_SERVER['HTTP_HOST'] ?? '';
+		if ( $req_host && ! preg_match( '#^(localhost|127\.0\.0\.1)(:\d+)?$#i', $req_host ) ) {
+			$scheme = ( is_ssl() || ( $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '' ) === 'https' ) ? 'https' : 'http';
+			$canon  = $scheme . '://' . $req_host;
+		}
 	}
-	if ( ! $req_host ) {
-		return $url;
+	if ( ! $canon ) {
+		return $url; // 로컬 개발 등 — 그대로
 	}
-	$scheme = ( is_ssl() || ( $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '' ) === 'https' ) ? 'https' : 'http';
-	return preg_replace( '#^https?://[^/]+#i', $scheme . '://' . $req_host, $url, 1 );
+	$parts = wp_parse_url( $canon );
+	$base  = ( $parts['scheme'] ?? 'http' ) . '://' . $parts['host']
+		. ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
+	return preg_replace( '#^https?://[^/]+#i', $base, $url, 1 );
 };
 add_filter( 'home_url', $oksung_fix_url_host );
 add_filter( 'site_url', $oksung_fix_url_host );
