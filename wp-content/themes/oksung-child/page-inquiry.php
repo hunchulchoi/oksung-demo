@@ -157,7 +157,7 @@ if ( function_exists( 'pll_current_language' ) ) {
 
 				<div class="oksung-inquiry-form">
 					<?php
-					if ( $form_id ) {
+					if ( $form_id && shortcode_exists( 'contact-form-7' ) ) {
 						echo do_shortcode( '[contact-form-7 id="' . $form_id . '"]' );
 					} else {
 						echo '<p class="oksung-form-empty">' . esc_html( oksung_t( '문의 폼 준비 중입니다.' ) ) . '</p>';
