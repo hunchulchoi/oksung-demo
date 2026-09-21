@@ -31,6 +31,10 @@ check "WP-CLI 커스텀 이미지 정의" \
   "grep -q 'dockerfile: docker/wpcli/Dockerfile' docker-compose.yml && grep -q 'FROM wordpress:cli-php8.2' docker/wpcli/Dockerfile"
 check "Portainer가 로컬 빌드 이미지를 pull하지 않음" \
   "! grep -q 'image: oksung-demo-' docker-compose.yml"
+check "운영 Compose에 Mailpit 서비스가 없음" \
+  "! grep -q '^  mailpit:' docker-compose.yml"
+check "운영 Compose에 Mailpit 포트가 없음" \
+  "! grep -q 'MAILPIT_PORT' docker-compose.yml"
 check "compose 설정 렌더링" \
   "test -n \"\$COMPOSE\""
 

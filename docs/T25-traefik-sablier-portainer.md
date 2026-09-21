@@ -29,7 +29,8 @@
 
 ### 2.3 Portainer Stack 환경 변수
 * `env_file: .env`를 사용하지 않고, 포테이너 Stack 변수(`WORDPRESS_DB_*`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `S3_*`, `AWS_*` 등)를 치환하여 동작하도록 구성.
-* `WORDPRESS_CONFIG_EXTRA` 내에 `HTTP_X_FORWARDED_PROTO` 감지 및 동적 `WP_HOME`/`WP_SITEURL` 처리 로직을 추가하여 리버스 프록시 뒤에서도 HTTPS 리다이렉트 루프 없이 정상 동작하도록 보장.
+* `WORDPRESS_CONFIG_EXTRA` 내에 `HTTP_X_FORWARDED_PROTO`와 `HTTP_X_FORWARDED_HOST`를 감지해 동적 `WP_HOME`/`WP_SITEURL`을 처리한다. Sablier가 내부 `localhost:8091` Host를 전달해도 공개 도메인 링크를 유지한다.
+* demo 문의는 클라이언트 toast와 서버 `wpcf7_skip_mail`로 차단하므로 Mailpit 서비스와 포트 노출은 운영 Compose에서 제거했다.
 
 ## 3. Portainer Git 배포 이미지화 (2026-09-21)
 

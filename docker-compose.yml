@@ -112,13 +112,6 @@ services:
       - wp_data:/var/www/html
     entrypoint: ["tail", "-f", "/dev/null"]
 
-  mailpit:
-    image: axllent/mailpit:latest
-    ports:
-      - "${MAILPIT_PORT:-8025}:8025"
-    networks:
-      - default
-
 volumes:
   wp_data:
 
