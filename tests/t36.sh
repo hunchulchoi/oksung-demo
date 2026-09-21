@@ -9,6 +9,10 @@ FAIL=0
 FIXTURE_ID=""
 RELEVANSSI_WAS_ACTIVE=0
 RELEVANSSI_HIDDEN=0
+SITE_HOST="${WP_URL:-https://oksung-new.devfor.link}"
+SITE_HOST="${SITE_HOST#*://}"
+SITE_HOST="${SITE_HOST%%/*}"
+curl_site() { curl -s -H "Host: $SITE_HOST" -H 'X-Forwarded-Proto: https' "$@"; }
 
 cleanup() {
   [ -n "$FIXTURE_ID" ] && $WP post delete "$FIXTURE_ID" --force >/dev/null 2>&1 || true
@@ -46,8 +50,8 @@ FIXTURE_ID=$($WP post create \
   --porcelain 2>/dev/null)
 $WP post term delete "$FIXTURE_ID" language --all >/dev/null 2>&1 || true
 
-PAGE=$(curl -s 'http://localhost:8091/?s=t36fallbackneedle')
-REST=$(curl -s 'http://localhost:8091/wp-json/oksung/v1/search-parts?q=t36fallbackneedle')
+PAGE=$(curl_site 'http://localhost:8091/?s=t36fallbackneedle')
+REST=$(curl_site 'http://localhost:8091/wp-json/oksung/v1/search-parts?q=t36fallbackneedle')
 
 check "Relevanssi 비활성 시 네이티브 검색 결과" \
   "echo \"\$PAGE\" | grep -q 'part/t36-fallback-needle'"
