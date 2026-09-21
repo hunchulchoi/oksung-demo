@@ -195,6 +195,24 @@ add_filter( 'plugins_url', $oksung_fix_url_host );
 add_filter( 'content_url', $oksung_fix_url_host );
 add_filter( 'includes_url', $oksung_fix_url_host );
 
+// pll_languages_list transient는 직렬화된 PLL_Language 객체에 URL이 박혀 있어
+// 빌드 시점 호스트가 그대로 노출됨 — 읽기 시점에 정규 호스트로 재작성.
+add_filter( 'transient_pll_languages_list', function ( $langs ) use ( $oksung_fix_url_host ) {
+	if ( ! is_array( $langs ) ) {
+		return $langs;
+	}
+	foreach ( $langs as $i => $lang ) {
+		foreach ( [ 'home_url', 'search_url', 'flag_url' ] as $prop ) {
+			if ( is_array( $lang ) && isset( $lang[ $prop ] ) && is_string( $lang[ $prop ] ) ) {
+				$langs[ $i ][ $prop ] = $oksung_fix_url_host( $lang[ $prop ] );
+			} elseif ( is_object( $lang ) && isset( $lang->$prop ) && is_string( $lang->$prop ) ) {
+				$langs[ $i ]->$prop = $oksung_fix_url_host( $lang->$prop );
+			}
+		}
+	}
+	return $langs;
+} );
+
 // 매 요청: home/siteurl 옵션이 localhost로 굳어있고 요청이 공인 도메인이면 교정.
 // 버전 게이트 밖에서 실행 — 첫 요청이 내부 헬스체크(Host: localhost)여도
 // 공인 요청이 올 때까지 기다렸다가 교정 + pll transient 즉시 플러시.
