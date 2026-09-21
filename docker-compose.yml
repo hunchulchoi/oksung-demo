@@ -40,6 +40,8 @@ services:
       WORDPRESS_DEBUG: "${WP_DEBUG:-0}"
       WP_ENVIRONMENT_TYPE: "${WP_ENVIRONMENT_TYPE:-production}"
       WP_URL: "${WP_URL:-https://oksung-new.devfor.link}"
+      OKSUNG_SMTP_HOST: "${OKSUNG_SMTP_HOST:-mailpit}"
+      OKSUNG_SMTP_PORT: "${OKSUNG_SMTP_PORT:-1025}"
       WORDPRESS_CONFIG_EXTRA: |
         if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && strpos($$_SERVER['HTTP_X_FORWARDED_PROTO'], 'https') !== false) {
             $$_SERVER['HTTPS'] = 'on';

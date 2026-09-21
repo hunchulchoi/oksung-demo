@@ -3,14 +3,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// 로컬 개발: mailpit SMTP. 프로덕션은 호스트 메일/SMTP 플러그인.
+// 명시적 SMTP 호스트가 있으면 환경 종류와 무관하게 사용한다.
+// 로컬 개발은 별도 설정이 없어도 mailpit을 기본값으로 사용한다.
 add_action( 'phpmailer_init', function ( $phpmailer ) {
-	if ( wp_get_environment_type() !== 'local' ) {
+	$host = getenv( 'OKSUNG_SMTP_HOST' );
+	if ( ! $host && wp_get_environment_type() === 'local' ) {
+		$host = 'mailpit';
+	}
+	if ( ! $host ) {
 		return;
 	}
 	$phpmailer->isSMTP();
-	$phpmailer->Host        = 'mailpit';
-	$phpmailer->Port        = 1025;
+	$phpmailer->Host        = $host;
+	$phpmailer->Port        = (int) ( getenv( 'OKSUNG_SMTP_PORT' ) ?: 1025 );
 	$phpmailer->SMTPAuth    = false;
 	$phpmailer->SMTPAutoTLS = false;
 } );

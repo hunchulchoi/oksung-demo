@@ -13,6 +13,8 @@
 - `raw_values`, `values`, `labels`를 함께 설정해 `?part=` 값을 `part-name`에 사전입력한다.
 - `tests/p1-29.sh`에서 shortcode 원문 부재, 폼 렌더링, 사전입력, REST 제출과 `mail_sent`를 검증한다.
 
+이 사이트는 실제 고객 메일을 발송하지 않는 공개 위시켓 데모다. compose에 포함된 Mailpit을 의도적인 수신함으로 사용하며 `OKSUNG_SMTP_HOST`와 `OKSUNG_SMTP_PORT`로 연결한다. 실제 운영 메일 서버로 전환할 때는 인증·TLS를 지원하는 SMTP 플러그인 또는 별도 메일 전송 설정이 필요하다.
+
 ## 검증 기록
 
 Red 상태에서 운영 페이지의 shortcode 원문 노출, 폼 미렌더링, 사전입력 실패를 재현했다. CF7 설치·활성화 후 shortcode 원문 부재와 폼 렌더링은 통과했으며, 최신 CF7 배열형 필터 호환 수정은 배포 후 최종 검증한다.
