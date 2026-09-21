@@ -131,11 +131,16 @@ function oksung_get_language_switcher_urls() {
 		];
 		$label = $labels[ $slug ] ?? strtoupper( $slug );
 
+		// same-origin 보장 — wp-config/home 옵션이 stale해도 경로만 사용
+		$path  = wp_parse_url( $url, PHP_URL_PATH ) ?: '/';
+		$query = wp_parse_url( $url, PHP_URL_QUERY );
+		$rel   = $path . ( $query ? '?' . $query : '' );
+
 		$results[ $slug ] = [
 			'slug'       => $slug,
 			'name'       => $lang_obj->name,
 			'label'      => $label,
-			'url'        => $url,
+			'url'        => $rel,
 			'flag'       => $lang_obj->flag_url,
 			'is_current' => ( $slug === $current_lang ),
 		];

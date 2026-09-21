@@ -160,6 +160,23 @@ add_action( 'edited_part_type', 'oksung_flush_showroom_payload' );
 add_action( 'created_part_type', 'oksung_flush_showroom_payload' );
 add_action( 'delete_part_type', 'oksung_flush_showroom_payload' );
 
+// stale wp-config/home 옵션 대비 — home_url 계열 출력을 요청 호스트로 강제.
+// WORDPRESS_CONFIG_EXTRA의 HTTP_HOST define과 동일 의미. 배포 환경에서
+// DB siteurl이 localhost로 남아있어도 생성 링크가 same-origin으로 나감.
+$oksung_fix_url_host = function ( $url ) {
+	static $req_host = null;
+	if ( null === $req_host ) {
+		$req_host = $_SERVER['HTTP_HOST'] ?? '';
+	}
+	if ( ! $req_host ) {
+		return $url;
+	}
+	$scheme = ( is_ssl() || ( $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '' ) === 'https' ) ? 'https' : 'http';
+	return preg_replace( '#^https?://[^/]+#i', $scheme . '://' . $req_host, $url, 1 );
+};
+add_filter( 'home_url', $oksung_fix_url_host );
+add_filter( 'site_url', $oksung_fix_url_host );
+
 // 배포 시 1회 마이그레이션 — 테마 버전 변경 시 실행.
 // (1) 페이로드 transient 플러시: 캐시된 절대 URL이 이전 호스트로 새던 문제 정리
 // (2) 메뉴 커스텀 링크의 localhost/이전 호스트 절대 URL → 상대경로
