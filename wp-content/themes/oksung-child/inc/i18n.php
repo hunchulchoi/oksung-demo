@@ -32,6 +32,7 @@ function oksung_js_i18n() {
 		'specMaterial' => oksung_t( '재질' ),
 		'specSize'     => oksung_t( '규격' ),
 		'specColor'    => oksung_t( '색상' ),
+		'loadMoreFmt'  => oksung_t( '더 보기 (남은 %d개)' ),
 	];
 }
 

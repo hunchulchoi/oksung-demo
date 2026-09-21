@@ -71,12 +71,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 			<div class="results-head">
 				<h3 id="resultTitle"><?php echo esc_html( oksung_t( '전체 부품' ) ); ?></h3>
-				<span id="resultCount"></span>
+				<span id="resultCount" aria-live="polite"></span>
 			</div>
 
-			<section class="grid" id="grid" aria-live="polite">
+			<section class="grid" id="grid" aria-live="polite" role="list">
 				<!-- JS filterProducts()로 동적 주입 -->
 			</section>
+
+			<button type="button" class="load-more" id="loadMore" hidden>
+				<?php echo esc_html( oksung_t( '더 보기' ) ); ?>
+			</button>
 
 			<div class="empty" id="empty">
 				<strong><?php echo esc_html( oksung_t( '조건에 맞는 제품이 없습니다.' ) ); ?></strong><br>

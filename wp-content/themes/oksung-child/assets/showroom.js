@@ -183,6 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			.join('');
 
 		return (
+			`<div role="listitem">` +
 			`<button type="button" class="card" data-code="${esc(p.code)}" aria-label="${esc(t('detailFmt', '%1$s (%2$s) 상세 보기', p.name, p.code))}">` +
 			`<div class="card-image">` +
 			imgHtml +
@@ -195,13 +196,27 @@ document.addEventListener('DOMContentLoaded', () => {
 			`<h3>${esc(p.name)}</h3>` +
 			`<div class="specs">${specsBadges}</div>` +
 			`</div>` +
-			`</button>`
+			`</button>` +
+			`</div>`
 		);
+	}
+
+	function updateLoadMore() {
+		const btn = $('#loadMore');
+		if (!btn) return;
+		const remaining = currentList.length - renderedCount;
+		btn.hidden = remaining <= 0;
+		if (remaining > 0) {
+			btn.textContent = t('loadMoreFmt', '더 보기 (남은 %d개)', remaining);
+		}
 	}
 
 	function renderBatch() {
 		const gridEl = $('#grid');
-		if (!gridEl || renderedCount >= currentList.length) return;
+		if (!gridEl || renderedCount >= currentList.length) {
+			updateLoadMore();
+			return;
+		}
 		const batch = currentList.slice(renderedCount, renderedCount + BATCH);
 		gridEl.insertAdjacentHTML('beforeend', batch.map(cardHtml).join(''));
 		renderedCount += batch.length;
@@ -209,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			card.dataset.bound = '1';
 			card.onclick = () => openProduct(card.dataset.code);
 		});
+		updateLoadMore();
 	}
 
 	let baseRadius = null;
@@ -438,6 +454,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	// Drawer close events
+	const loadMoreBtn = $('#loadMore');
+	if (loadMoreBtn) loadMoreBtn.onclick = () => renderBatch();
+
 	const closeBtn = $('#closeDrawer');
 	if (closeBtn) closeBtn.onclick = closeDrawer;
 
@@ -445,10 +464,27 @@ document.addEventListener('DOMContentLoaded', () => {
 	if (overlay) overlay.onclick = closeDrawer;
 
 	document.addEventListener('keydown', (e) => {
+		const drawer = $('#drawer');
+		if (!drawer || !drawer.classList.contains('open')) return;
 		if (e.key === 'Escape') {
-			const drawer = $('#drawer');
-			if (drawer && drawer.classList.contains('open')) {
-				closeDrawer();
+			closeDrawer();
+			return;
+		}
+		// aria-modal 다이얼로그 — Tab 포커스를 드로어 내부로 순환
+		if (e.key === 'Tab') {
+			const focusables = drawer.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])');
+			if (!focusables.length) return;
+			const first = focusables[0];
+			const last = focusables[focusables.length - 1];
+			if (e.shiftKey && document.activeElement === first) {
+				e.preventDefault();
+				last.focus();
+			} else if (!e.shiftKey && document.activeElement === last) {
+				e.preventDefault();
+				first.focus();
+			} else if (!drawer.contains(document.activeElement)) {
+				e.preventDefault();
+				first.focus();
 			}
 		}
 	});
