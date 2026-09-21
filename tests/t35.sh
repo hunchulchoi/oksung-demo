@@ -34,5 +34,12 @@ check "배포 마이그레이션 훅"           "grep -q 'oksung_deploy_ver' wp-
 # 5. setup 스크립트도 상대경로 생성
 check "setup 스크립트 wp_make_link_relative" "grep -q 'wp_make_link_relative' scripts/setup-i18n-langs.php"
 
+# 6. 언어 선택기 same-origin — 스위처 URL path-only + URL 필터 + pll transient 플러시
+check "스위치 옵션 상대경로(home)"       "python3 -c 'import re; s=open(\"$T/home.html\").read(); vals=re.findall(r\"<option value=\\\"([^\\\"]*)\\\"\", s); assert all(v.startswith(\"/\") for v in vals if v), vals'"
+check "home_url 호스트 필터"            "grep -q 'add_filter( .home_url.' wp-content/themes/oksung-child/functions.php"
+check "plugins_url 필터(플래그)"        "grep -q 'plugins_url' wp-content/themes/oksung-child/functions.php"
+check "pll 언어 transient 플러시"       "grep -q 'pll_languages_list' wp-content/themes/oksung-child/functions.php"
+check "home/siteurl 옵션 자동 교정"     "grep -q 'update_option( \$opt' wp-content/themes/oksung-child/functions.php"
+
 rm -rf "$T"
 exit $FAIL

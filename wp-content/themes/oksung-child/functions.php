@@ -178,16 +178,37 @@ $oksung_fix_url_host = function ( $url ) {
 };
 add_filter( 'home_url', $oksung_fix_url_host );
 add_filter( 'site_url', $oksung_fix_url_host );
+add_filter( 'plugins_url', $oksung_fix_url_host );
+add_filter( 'content_url', $oksung_fix_url_host );
+add_filter( 'includes_url', $oksung_fix_url_host );
 
 // 배포 시 1회 마이그레이션 — 테마 버전 변경 시 실행.
 // (1) 페이로드 transient 플러시: 캐시된 절대 URL이 이전 호스트로 새던 문제 정리
 // (2) 메뉴 커스텀 링크의 localhost/이전 호스트 절대 URL → 상대경로
+// (3) Polylang 언어 목록 transient 삭제: 직렬화된 PLL_Language 객체에
+//     home_url/flag_url이 이전 호스트로 박혀 있어 필터로도 못 고침
 add_action( 'init', function () {
 	$ver = wp_get_theme()->get( 'Version' );
 	if ( get_option( 'oksung_deploy_ver' ) === $ver ) {
 		return;
 	}
 	oksung_flush_showroom_payload();
+	delete_transient( 'pll_languages_list' );
+	clean_taxonomy_cache( 'language' );
+
+	// home/siteurl 옵션이 localhost로 굳어있고 요청이 공인 도메인이면 옵션 교정.
+	// 컨테이너 내부 호스트/IP 요청으로는 덮어쓰지 않음.
+	$req_host = sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ?? '' ) );
+	if ( $req_host && ! preg_match( '#^(localhost|127\.0\.0\.1|[\d.]+)(:\d+)?$#', $req_host ) ) {
+		$scheme = ( is_ssl() || ( $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '' ) === 'https' ) ? 'https' : 'http';
+		$base   = $scheme . '://' . $req_host;
+		foreach ( [ 'home', 'siteurl' ] as $opt ) {
+			$cur = get_option( $opt );
+			if ( $cur && preg_match( '#^https?://(localhost|127\.0\.0\.1)(:\d+)?(/|$)#i', $cur ) ) {
+				update_option( $opt, $base );
+			}
+		}
+	}
 
 	$host = wp_parse_url( home_url(), PHP_URL_HOST );
 	foreach ( get_posts( [ 'post_type' => 'nav_menu_item', 'posts_per_page' => -1 ] ) as $it ) {
