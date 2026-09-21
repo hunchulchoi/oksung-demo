@@ -5,6 +5,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Relevanssi 인덱스 설정: part 제목 + specs + part_type 유형명 (매 요청 assert — 동일 값이면 쓰기 없음)
 add_action( 'init', function () {
+	// 플러그인 파일은 있으나 비활성이면 1회 자동 활성화 (배포 DB에 active_plugins 누락 대비)
+	if ( ! function_exists( 'relevanssi_do_query' ) && ! get_option( 'oksung_relevanssi_activated' ) ) {
+		$rel = WP_PLUGIN_DIR . '/relevanssi/relevanssi.php';
+		if ( file_exists( $rel ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			activate_plugin( 'relevanssi/relevanssi.php' );
+			update_option( 'oksung_relevanssi_activated', 1 );
+		}
+	}
+	if ( ! function_exists( 'relevanssi_do_query' ) ) {
+		return;
+	}
 	if ( get_option( 'relevanssi_index_post_types' ) !== [ 'part' ] ) {
 		update_option( 'relevanssi_index_post_types', [ 'part' ] );
 	}
@@ -16,6 +28,13 @@ add_action( 'init', function () {
 	}
 	if ( (int) get_option( 'relevanssi_min_word_length' ) !== 2 ) {
 		update_option( 'relevanssi_min_word_length', 2 ); // 한글 2글자 토큰(재질/부품 등) 인덱스
+	}
+	if ( get_option( 'relevanssi_enabled' ) !== 'on' ) {
+		update_option( 'relevanssi_enabled', 'on' ); // 검색 인터셉트 활성
+	}
+	if ( get_option( 'relevanssi_polylang_all_languages' ) !== 'on' ) {
+		// part는 비번역 CPT — 언어 필터 걸리면 전부 제외됨
+		update_option( 'relevanssi_polylang_all_languages', 'on' );
 	}
 } );
 

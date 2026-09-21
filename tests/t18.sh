@@ -65,13 +65,19 @@ check "빈 결과 메시지"                 "echo \"\$EMPTY\" | grep -q '검색
 check "Relevanssi 미설치 경고 훅 존재" \
   "grep -q 'admin_notices' wp-content/themes/oksung-child/inc/search.php && grep -q 'relevanssi' wp-content/themes/oksung-child/inc/search.php"
 
-# 비활성 시 네이티브 폴백 금지
+# 검색 인터셉트 + Polylang 전언어 옵션 (part는 비번역 CPT라 필터 걸리면 0건)
+check "relevanssi_enabled = on" \
+  "$WP eval 'exit(get_option(\"relevanssi_enabled\")===\"on\" ? 0 : 1);'"
+check "polylang all languages = on" \
+  "$WP eval 'exit(get_option(\"relevanssi_polylang_all_languages\")===\"on\" ? 0 : 1);'"
+
+# 비활성 시 자동 재활성화 (배포 환경 active_plugins 누락 대비)
 $WP plugin deactivate relevanssi >/dev/null 2>&1
-check "Relevanssi 비활성 시 결과 0건 (폴백 없음)" \
-  "! curl -s 'http://localhost:8091/?s=PAD&post_type=part' | grep -q 'oksung-part-card'"
-$WP plugin activate relevanssi >/dev/null 2>&1
-for i in 1 2 3; do $WP plugin is-active relevanssi >/dev/null 2>&1 && break; sleep 1; done
-check "재활성 후 검색 복구" \
+$WP eval 'delete_option("oksung_relevanssi_activated");' >/dev/null 2>&1
+curl -s http://localhost:8091/ >/dev/null 2>&1
+check "비활성 상태 자동 복구" \
+  "$WP plugin is-active relevanssi"
+check "자동 복구 후 검색 동작" \
   "curl -s 'http://localhost:8091/?s=PAD&post_type=part' | grep -q 'oksung-part-card'"
 
 exit $FAIL
