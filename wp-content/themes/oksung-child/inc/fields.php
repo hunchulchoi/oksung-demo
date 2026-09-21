@@ -73,7 +73,7 @@ function oksung_bag_map_slots() {
 		'ring'   => [ 'position' => '.43m -.03m .12m', 'normal' => '.7m 0m .7m',   'badge' => '04 / RING',       'label' => '우측 링' ],
 		'hook'   => [ 'position' => '-.28m -.27m .29m','normal' => '0m 0m 1m',     'badge' => '05 / KEY HOOK',   'label' => '하단 후크' ],
 		'frame'  => [ 'position' => '.18m .19m .22m',  'normal' => '0m 0m 1m',     'badge' => '06 / FRAME',      'label' => '내부 프레임' ],
-		'strap'  => [ 'position' => '.30m .22m -.10m', 'normal' => '.8m .4m .3m',  'badge' => '07 / STRAP',      'label' => '숄더 스트랩' ],
+		'strap'  => [ 'position' => '.42m .10m -.12m', 'normal' => '.85m .2m .35m', 'badge' => '07 / STRAP',      'label' => '숄더 스트랩' ],
 	];
 }
 

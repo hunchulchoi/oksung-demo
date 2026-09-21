@@ -30,7 +30,7 @@ $visible = array_values( array_filter(
 		$terms    = wp_get_post_terms( $h['part_id'], 'part_type' );
 		$cat_slug = ( ! empty( $terms ) && ! is_wp_error( $terms ) ) ? $terms[0]->slug : '';
 		$cat_name = ( ! empty( $terms ) && ! is_wp_error( $terms ) ) ? $terms[0]->name : '';
-		$label    = $h['label'] !== '' ? $h['label'] : ( $cat_name ?: get_the_title( $h['part_id'] ) );
+		$label    = $h['label'] !== '' ? oksung_t( $h['label'] ) : ( $cat_name ?: get_the_title( $h['part_id'] ) );
 		?>
 		<a class="oksung-hotspot"
 		   href="<?php echo esc_url( get_permalink( $h['part_id'] ) ); ?>"
