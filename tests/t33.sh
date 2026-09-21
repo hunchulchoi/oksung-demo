@@ -28,7 +28,10 @@ check "제품 url 상대경로"                "grep -qE '\\\\\"url\\\\\":\\\\\"
 check "핫스팟 data-url 상대경로"          "grep -qE 'data-url=\"/part/' $T/home.html"
 check "productsUrl 상대경로"             "grep -q '\"/products/\"' $T/home.html"
 
-# 4. setup 스크립트도 상대경로 생성
+# 4. 배포 마이그레이션 훅 — 버전당 1회 메뉴 정리 + 페이로드 플러시
+check "배포 마이그레이션 훅"           "grep -q 'oksung_deploy_ver' wp-content/themes/oksung-child/functions.php"
+
+# 5. setup 스크립트도 상대경로 생성
 check "setup 스크립트 wp_make_link_relative" "grep -q 'wp_make_link_relative' scripts/setup-i18n-langs.php"
 
 rm -rf "$T"

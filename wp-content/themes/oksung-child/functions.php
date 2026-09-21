@@ -159,3 +159,26 @@ add_action( 'deleted_post', 'oksung_flush_showroom_payload' );
 add_action( 'edited_part_type', 'oksung_flush_showroom_payload' );
 add_action( 'created_part_type', 'oksung_flush_showroom_payload' );
 add_action( 'delete_part_type', 'oksung_flush_showroom_payload' );
+
+// 배포 시 1회 마이그레이션 — 테마 버전 변경 시 실행.
+// (1) 페이로드 transient 플러시: 캐시된 절대 URL이 이전 호스트로 새던 문제 정리
+// (2) 메뉴 커스텀 링크의 localhost/이전 호스트 절대 URL → 상대경로
+add_action( 'init', function () {
+	$ver = wp_get_theme()->get( 'Version' );
+	if ( get_option( 'oksung_deploy_ver' ) === $ver ) {
+		return;
+	}
+	oksung_flush_showroom_payload();
+
+	$host = wp_parse_url( home_url(), PHP_URL_HOST );
+	foreach ( get_posts( [ 'post_type' => 'nav_menu_item', 'posts_per_page' => -1 ] ) as $it ) {
+		$u = get_post_meta( $it->ID, '_menu_item_url', true );
+		if ( ! $u || ! preg_match( '#^https?://([^/]+)(.*)$#', $u, $m ) ) {
+			continue;
+		}
+		if ( $m[1] === $host || preg_match( '#^(localhost|127\.0\.0\.1)(:\d+)?$#', $m[1] ) ) {
+			update_post_meta( $it->ID, '_menu_item_url', $m[2] === '' ? '/' : $m[2] );
+		}
+	}
+	update_option( 'oksung_deploy_ver', $ver );
+} );
