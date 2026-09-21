@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 set -eu
 
-THEME_TARGET=/var/www/html/wp-content/themes/oksung-child
-rm -rf "$THEME_TARGET"
-mkdir -p "$(dirname "$THEME_TARGET")"
-cp -a /opt/oksung-child "$THEME_TARGET"
+sync_theme() {
+	source_path="$1"
+	target_path="$2"
+	rm -rf "$target_path"
+	mkdir -p "$(dirname "$target_path")"
+	cp -a "$source_path" "$target_path"
+}
+
+sync_theme /opt/generatepress /var/www/html/wp-content/themes/generatepress
+sync_theme /opt/oksung-child /var/www/html/wp-content/themes/oksung-child
 
 exec /usr/local/bin/docker-entrypoint.sh "$@"

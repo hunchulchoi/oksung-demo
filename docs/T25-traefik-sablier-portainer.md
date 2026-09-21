@@ -39,11 +39,16 @@
 
 ### 3.2 수정
 * WordPress와 WP-CLI를 각각 Dockerfile로 빌드하도록 변경함.
-* 테마는 WordPress 이미지에 포함하고 컨테이너 시작 시 `/var/www/html` 볼륨 안으로 동기화함.
+* GeneratePress 3.6.1 부모 테마와 Oksung 자식 테마를 WordPress 이미지에 포함하고 컨테이너 시작 시 `/var/www/html` 볼륨 안으로 동기화함.
 * WP-CLI 스크립트는 WP-CLI 이미지의 `/scripts`에 포함함.
 * 따라서 Portainer의 `Pull and redeploy` 시 Git checkout 경로와 Docker daemon 호스트 경로가 달라도 최신 코드가 이미지 빌드에 반영됨.
 
-### 3.3 Portainer 주의사항
+### 3.3 부모 테마 누락 장애 및 수정
+* 증상: 자식 테마 `style.css`는 HTTP 200으로 제공됐지만 GeneratePress 부모 테마 파일이 404여서 WordPress가 구형 기본 레이아웃으로 폴백함.
+* 원인: 영속 `wp_data` 볼륨에 GeneratePress가 없고 커스텀 이미지에도 자식 테마만 포함되어 있었음.
+* 수정: Docker 빌드에서 공식 WordPress.org의 GeneratePress 3.6.1을 고정 설치하고, 시작 시 부모·자식 테마를 모두 볼륨에 동기화함.
+
+### 3.4 Portainer 주의사항
 * Stack 설정에서 Git pull 후 이미지 재빌드가 수행되도록 `Pull and redeploy`를 사용해야 함.
 * 운영 변수에는 `S3_PUBLIC_URL=https://s3.devfor.link`, `WP_ENVIRONMENT_TYPE=production`을 명시할 것.
 * Cloudflare가 정적 에셋을 `max-age=14400`(4시간)으로 캐시한다. 테마 `Version`이나 에셋 `ver` 파라미터가 바뀌지 않으면 엣지/브라우저에 최대 4시간 옛 파일이 남을 수 있으니, 배포 후 바로 확인이 필요하면 CF 캐시 퍼지 또는 버전 범프를 사용한다.
