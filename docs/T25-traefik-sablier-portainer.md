@@ -58,3 +58,23 @@
 * 운영 변수에는 `S3_PUBLIC_URL=https://s3.devfor.link`, `WP_ENVIRONMENT_TYPE=production`을 명시할 것.
 * 운영은 `WP_URL=https://oksung-new.devfor.link`, 개발은 해당 개발 도메인을 `WP_URL`로 지정한다. 이 변경은 재배포 시 지문 차이로 자동 반영되므로 수동 `wp-config.php` 삭제는 필요 없다.
 * Cloudflare가 정적 에셋을 `max-age=14400`(4시간)으로 캐시한다. 테마 `Version`이나 에셋 `ver` 파라미터가 바뀌지 않으면 엣지/브라우저에 최대 4시간 옛 파일이 남을 수 있으니, 배포 후 바로 확인이 필요하면 CF 캐시 퍼지 또는 버전 범프를 사용한다.
+
+## 4. CD — 태그 push 시 자동 리빌드 (2026-09-28)
+
+```
+git tag vX.Y.Z && git push origin vX.Y.Z
+  → Forgejo repo webhook (id 1, events=push, branch_filter=`refs/tags/*`)
+  → POST https://portainer.devfor.link/api/stacks/webhooks/<uuid>
+  → Portainer stack 14 auto-update: git pull + build + redeploy
+```
+
+* 스택은 `refs/heads/main`을 추적 — 태그는 트리거일 뿐 배포 대상은 main HEAD.
+* **2026-09-28 변경**: `AutoUpdate.ForceUpdate=true` + `ForcePullImage=true`.
+  이전에는 커밋 해시가 같으면 재배포를 스킵해 이미 배포된 커밋에 태그만
+  붙이면 아무 일도 안 일어났다(됐다 안됐다 원인). 이제 태그 push는
+  항상 리빌드를 발생시킨다.
+* 커밋만 push하면 배포되지 않는다 — 커밋+태그 순서가 릴리스 표준 절차.
+* webhook URL의 `<uuid>`는 인증 없는 트리거 엔드포인트 — 외부 노출 금지.
+* 수동 재배포: Portainer UI → Stacks → oksung-demo → Pull and redeploy.
+* 주의: Portainer `POST /api/stacks/{id}/git`은 body의 `env`를 통째로
+  교체한다. API로 git 설정 변경 시 기존 `Env`를 GET해 그대로 포함할 것.
