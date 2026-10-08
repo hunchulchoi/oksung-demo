@@ -78,3 +78,23 @@ git tag vX.Y.Z && git push origin vX.Y.Z
 * 수동 재배포: Portainer UI → Stacks → oksung-demo → Pull and redeploy.
 * 주의: Portainer `POST /api/stacks/{id}/git`은 body의 `env`를 통째로
   교체한다. API로 git 설정 변경 시 기존 `Env`를 GET해 그대로 포함할 것.
+
+### 4.1 end-to-end 검증 + CF 터널 장애 복구 (2026-10-08)
+
+태그 `deploy-verify-trigger-c84ca9a` push로 전체 경로를 검증했다.
+
+* webhook 발화 확인: stack 14 상태가 push 수 초 내에 updating(3)으로 전이,
+  `ConfigHash`가 `91c6a48` → `c84ca9a`(main HEAD)로 갱신, 컨테이너 재생성
+  (wordpress/wpcli created 13:11:55) 후 status 1 복귀. 약 90초 소요.
+* 검증 중 발견한 별개 장애 — 사이트가 CF 530을 반환:
+  - `~/.cloudflared/config.yml` ingress에 `oksung-new.devfor.link` 규칙이
+    없었고(백업에도 없음 — 최초 등록 누락으로 추정), devfor.link zone에
+    DNS 레코드 자체도 없었다.
+  - 복구: config.yml에 `oksung-new.devfor.link → https://localhost:443`
+    (noTLSVerify) ingress 추가 + `docker restart cloudflared`,
+    `cloudflared --origincert cert.pem tunnel route dns <tunnel-id>
+    oksung-new.devfor.link`로 CNAME(cfargotunnel) 생성.
+  - 결과: `https://oksung-new.devfor.link/` 200 (Sablier wake 페이지 →
+    실제 OKSUNG Showroom 페이지, showroom-loading/model-viewer 정상).
+* 교훈: tunnel ingress와 `tunnel route dns` CNAME은 한 쌍이다.
+  새 도메인은 config.yml 추가만으로는 부족하고 DNS route도 함께 만들어야 한다.
