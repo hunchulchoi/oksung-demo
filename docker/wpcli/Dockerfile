@@ -1,3 +1,3 @@
-FROM wordpress:cli-php8.2
+FROM wordpress:cli-php8.4
 
 COPY scripts /scripts

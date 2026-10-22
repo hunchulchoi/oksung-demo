@@ -30,11 +30,11 @@ check "WordPress 상대경로 테마 bind mount 제거" \
 check "WP-CLI 상대경로 스크립트 bind mount 제거" \
   "! grep -q './scripts:/scripts' docker-compose.yml"
 check "WordPress 커스텀 이미지 정의" \
-  "grep -q 'dockerfile: docker/wordpress/Dockerfile' docker-compose.yml && grep -q 'FROM wordpress:6.8-php8.2-apache' docker/wordpress/Dockerfile"
+  "grep -q 'dockerfile: docker/wordpress/Dockerfile' docker-compose.yml && grep -q 'FROM wordpress:6.8-php8.4-apache' docker/wordpress/Dockerfile"
 check "GeneratePress 부모 테마 이미지 포함" \
   "grep -q 'generatepress.3.6.1.zip' docker/wordpress/Dockerfile && grep -q '5c3b4ab2e7c37a665fec001a049edf9977b073cb77f1bfd25c0fc7373b7deec7' docker/wordpress/Dockerfile && grep -q '/opt/generatepress' docker/wordpress/entrypoint.sh"
 check "WP-CLI 커스텀 이미지 정의" \
-  "grep -q 'dockerfile: docker/wpcli/Dockerfile' docker-compose.yml && grep -q 'FROM wordpress:cli-php8.2' docker/wpcli/Dockerfile"
+  "grep -q 'dockerfile: docker/wpcli/Dockerfile' docker-compose.yml && grep -q 'FROM wordpress:cli-php8.4' docker/wpcli/Dockerfile"
 check "Portainer가 로컬 빌드 이미지를 pull하지 않음" \
   "! grep -q 'image: oksung-demo-' docker-compose.yml"
 check "운영 Compose에 Mailpit 서비스가 없음" \
