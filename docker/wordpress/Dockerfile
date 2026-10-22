@@ -7,7 +7,7 @@ RUN curl -fsSL https://downloads.wordpress.org/theme/generatepress.3.6.1.zip -o 
 	&& echo "d4e8c443cbde3964f7912543d0f6e0de994f965c9082a4247b44838278464689  /tmp/relevanssi.zip" | sha256sum -c - \
 	&& unzip -q /tmp/relevanssi.zip -d /tmp/plugins
 
-FROM wordpress:6.8-php8.4-apache
+FROM wordpress:7.1-php8.4-apache
 
 COPY --from=wordpress-assets /tmp/themes/generatepress /opt/generatepress
 COPY --from=wordpress-assets /tmp/plugins/relevanssi /opt/relevanssi

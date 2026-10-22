@@ -4,7 +4,7 @@
 
 | 항목 | 내용 |
 |------|------|
-| WordPress | 6.8.3 (docker `wordpress:6.8-php8.4-apache`) |
+| WordPress | 7.1.x (docker `wordpress:7.1-php8.4-apache`) |
 | PHP | 8.4.27 |
 | DB | MariaDB `dev.devfor.link:3306/oksung-demo` (`.env`) |
 | 테마 | GeneratePress 3.6.1 + child `oksung-child` |
